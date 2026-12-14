@@ -29,7 +29,7 @@ It allows customers to browse movies, view cinema showtimes, select seats, and b
 ### Admin
 - Manage movies.
 - Manage cinemas.
-- Manage rooms and seats.
+- Manage halls and seats.
 - Manage showtimes.
 - Manage bookings.
 - View dashboard.

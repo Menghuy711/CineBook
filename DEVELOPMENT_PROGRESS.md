@@ -49,7 +49,7 @@ Creating and reviewing the Entity Relationship Diagram (ERD).
 - [ ] Develop authentication.
 - [ ] Develop movie management.
 - [ ] Develop cinema management.
-- [ ] Develop room and seat management.
+- [ ] Develop hall and seat management.
 - [ ] Develop showtime management.
 - [ ] Develop seat selection.
 - [ ] Develop ticket booking.

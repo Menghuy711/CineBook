@@ -18,7 +18,7 @@ CineBook is a web-based movie ticket booking system.
 
 The system allows customers to browse available movies, view movie details, explore cinema showtimes, select available seats, and book movie tickets online.
 
-Administrators can manage movies, cinemas, cinema rooms, seats, showtimes, and bookings through an admin dashboard.
+Administrators can manage movies, cinemas, cinema halls, seats, showtimes, and bookings through an admin dashboard.
 
 The main purpose of CineBook is to make movie ticket booking easier and more convenient.
 
@@ -49,7 +49,7 @@ The main purpose of CineBook is to make movie ticket booking easier and more con
 - Admin dashboard.
 - Manage movies (Create, Read, Update, Delete).
 - Manage cinemas.
-- Manage cinema rooms.
+- Manage cinema halls.
 - Manage seats.
 - Manage showtimes.
 - Manage bookings.
@@ -62,7 +62,7 @@ The main purpose of CineBook is to make movie ticket booking easier and more con
 3. Develop user authentication.
 4. Develop customer and admin roles.
 5. Develop movie management.
-6. Develop cinema and room management.
+6. Develop cinema and hall management.
 7. Develop showtime management.
 8. Develop seat selection.
 9. Develop ticket booking.
