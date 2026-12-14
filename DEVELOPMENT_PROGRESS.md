@@ -4,7 +4,7 @@
 
 **Project:** CineBook — Movie Ticket Booking System
 
-**Overall Status:** Planning and AI setup
+**Overall Status:** Project Planning (Database Design & ERD)
 
 **Developer:** Individual Student
 
@@ -18,20 +18,23 @@
 - [x] Created the GitHub repository.
 - [x] Created PROJECT_CONTEXT.md.
 - [x] Created DEVELOPMENT_RULES.md.
+- [x] Created AI_WORKFLOW.md.
+- [x] Defined system requirements and business rules (SYSTEM_REQUIREMENTS.md).
+- [x] Identified user roles and permissions (Customer, Admin, Super Admin).
+- [x] Finalized the essential system features.
+- [x] Planned the 9 starting database tables and relationships.
 
 ## Current Stage
 
-Preparing the project documentation and AI assistants.
+Creating and reviewing the Entity Relationship Diagram (ERD).
 
 ## Pending Tasks
 
 ### Project Planning
 
-- [ ] Define project requirements.
-- [ ] Identify user roles and permissions.
-- [ ] Finalize the main system features.
-- [ ] Design the database.
 - [ ] Create an Entity Relationship Diagram (ERD).
+- [ ] Finalize database fields and constraints.
+- [ ] Review the complete database design.
 
 ### Environment Setup
 
