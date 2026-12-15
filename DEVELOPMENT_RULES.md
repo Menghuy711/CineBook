@@ -15,7 +15,7 @@ The developer is a beginner and needs clear, patient, step-by-step guidance.
 - Explain what each command does.
 - Do not assume the developer already understands programming.
 - Wait for the developer to complete a step before continuing.
-- Ask whether the developer understands before moving to difficult topics.
+- Do not quiz the developer or ask "check your understanding" questions. Explain clearly so the developer can review and understand at their own pace.
 
 ## 3. Coding Rules
 
