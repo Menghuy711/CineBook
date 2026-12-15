@@ -30,12 +30,13 @@ Use this when you start a new chat with ChatGPT or Claude:
 ```text
 Hello! I am building a Laravel, MySQL, and Bootstrap project called CineBook. It is connected to my GitHub repository.
 
-Please read these 5 files from my GitHub repository first:
+Please read these 6 files from my GitHub repository first:
 1. README.md
 2. PROJECT_CONTEXT.md
 3. DEVELOPMENT_RULES.md
-4. DEVELOPMENT_PROGRESS.md
-5. NEXT_TASK.md
+4. SYSTEM_REQUIREMENTS.md
+5. DEVELOPMENT_PROGRESS.md
+6. NEXT_TASK.md
 
 I am a beginner. Please be my patient teacher and guide me one step at a time in simple English. Do not add AI features or extra things we do not need.
 
@@ -53,7 +54,7 @@ If ChatGPT runs out of free messages, open Claude and paste this:
 ```text
 Hi Claude! I was working on my CineBook project with ChatGPT, and I ran out of free messages.
 
-Please read README.md, PROJECT_CONTEXT.md, DEVELOPMENT_RULES.md, DEVELOPMENT_PROGRESS.md, and NEXT_TASK.md from my GitHub repository.
+Please read README.md, PROJECT_CONTEXT.md, DEVELOPMENT_RULES.md, SYSTEM_REQUIREMENTS.md, DEVELOPMENT_PROGRESS.md, and NEXT_TASK.md from my GitHub repository.
 
 Here is what we were just working on: [write 1 or 2 sentences about what you were doing].
 
@@ -67,7 +68,7 @@ Please continue teaching me in simple English, one step at a time.
 Once you and ChatGPT (or Claude) agree on what to do next, paste this into Antigravity:
 
 ```text
-Please read PROJECT_CONTEXT.md, DEVELOPMENT_RULES.md, DEVELOPMENT_PROGRESS.md, and NEXT_TASK.md.
+Please read PROJECT_CONTEXT.md, DEVELOPMENT_RULES.md, SYSTEM_REQUIREMENTS.md, DEVELOPMENT_PROGRESS.md, and NEXT_TASK.md.
 
 My teacher and I want to do this step next:
 [paste the step or instructions here]
