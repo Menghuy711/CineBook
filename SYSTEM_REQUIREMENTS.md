@@ -276,7 +276,10 @@ Important constraints and rules:
 - **Unique User Email:** `users.email` must be UNIQUE.
 - **Unique Seat Identification:** The combination of `hall_id`, `seat_row`, and `seat_number` must be UNIQUE (different halls can have seats with the same row and seat number).
 - **Unique Booking Reference:** `bookings.booking_reference` must be UNIQUE.
+- **Unique Seat Type Name:** `seat_types.name` must be UNIQUE.
 - **Unique Seat Per Booking:** `booking_seats` must have a composite unique constraint `UNIQUE (booking_id, seat_id)` so the same seat cannot appear twice in one booking.
+- **Required Foreign Keys:** Foreign keys (`user_id`, `showtime_id`, `hall_id`, `seat_id`, `seat_type_id`, etc.) must not be empty (`NOT NULL`).
+- **Soft/Status Preservation:** Do not delete users, showtimes, or seats that have booking history; use `status` fields instead (`users.status`: `active` / `inactive`; `showtimes.status`: e.g. `scheduled` / `cancelled`).
 - **Duplicate Seat Booking Prevention:** Keep the 9 tables; use Laravel database transactions and database row locking when processing bookings, check whether a seat is already booked for the selected showtime, and reject duplicate bookings.
 - **Seat Release After Cancellation / Failed Payment:** Cancelled bookings remain in the database for records, and their seats become available again. Failed or unpaid bookings must not permanently block seats. Booking status must be checked when determining seat availability.
 - A seat can be booked again for a different showtime.
@@ -377,6 +380,8 @@ We will display the receipt on the website. PDF receipt generation is not includ
 - Validate user input.
 - Preserve historical booking and ticket price information.
 - Use a safe database strategy to release seats when Admin cancels bookings.
+- Showtime management: block two showtimes in the same hall at overlapping times.
+- Booking validation: check that each chosen seat belongs to the same hall as the showtime.
 
 ## 14. Features Excluded from the Project
 

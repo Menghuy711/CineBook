@@ -38,7 +38,7 @@ Environment Setup — Checking PHP, Composer, and MySQL, and installing Laravel.
 
 ### Project Planning
 
-- [ ] Finalize database fields and constraints before Laravel migrations.
+- [x] Finalized database fields, migration constraints, status values, and booking/showtime validation rules.
 
 ### Environment Setup
 
