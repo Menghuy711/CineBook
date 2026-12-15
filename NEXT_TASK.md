@@ -2,28 +2,28 @@
 
 ## Current Stage
 
-Project planning — Database Design & ERD.
+Environment Setup — Laravel, PHP, Composer, and MySQL.
 
 ## Current Situation
 
 - GitHub repository has been created.
-- README.md, PROJECT_CONTEXT.md, DEVELOPMENT_RULES.md, and AI_WORKFLOW.md are ready.
+- README.md, PROJECT_CONTEXT.md, DEVELOPMENT_RULES.md, SYSTEM_REQUIREMENTS.md, and AI_WORKFLOW.md are ready.
 - System requirements, 3 user roles (`customer`, `admin`, `super_admin`), essential features, and 9 database tables are documented in SYSTEM_REQUIREMENTS.md.
 - Ticket pricing ($3/$6/$9 weekday, +$1 weekend), duplicate booking prevention (Laravel transactions, row locking, `UNIQUE (booking_id, seat_id)`), and cancellation rules are approved.
-- First ERD draft (`CineBook_ERD.drawio`) was created in Draw.io.
-- ERD relationships `CINEMAS -> HALLS -> SEATS` and `MOVIES -> SHOWTIMES` passed review.
+- Entity Relationship Diagram (`CineBook_ERD.drawio`) is finalized and approved (all 9 relationships passed review with Claude).
 - DEVELOPMENT_PROGRESS.md has been updated.
 
 ## Next Main Goal
 
-Continue reviewing the remaining relationships in `CineBook_ERD.drawio` and finalize the ERD before starting Laravel setup.
+Set up the Laravel development environment on the developer's computer before writing application code.
 
 ## Tasks to Do Next
 
-1. Review `HALLS -> SHOWTIMES` in `CineBook_ERD.drawio`.
-2. Review the remaining foreign keys and relationships (`SEAT_TYPES -> SEATS`, `USERS -> BOOKINGS`, `SHOWTIMES -> BOOKINGS`, `BOOKINGS -> BOOKING_SEATS`, `SEATS -> BOOKING_SEATS`).
-3. Finalize and approve the ERD before starting Laravel database migrations.
-4. Update project documentation if any ERD changes are made, then move to Laravel environment setup.
+1. Check PHP version and installation.
+2. Check Composer installation.
+3. Check MySQL installation and service status.
+4. Install and configure a new Laravel project.
+5. Do not start coding features yet until environment setup is verified.
 
 ## Instructions for AI Assistants
 

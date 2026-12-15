@@ -4,7 +4,7 @@
 
 **Project:** CineBook — Movie Ticket Booking System
 
-**Overall Status:** Project Planning (Database Design & ERD)
+**Overall Status:** Environment Setup (Preparing Laravel, PHP, Composer, and MySQL)
 
 **Developer:** Individual Student
 
@@ -27,19 +27,17 @@
 - [x] Approved ticket pricing ($3/$6/$9 weekday, +$1 flat weekend surcharge).
 - [x] Approved duplicate seat booking prevention (Laravel transactions, row locking, and `UNIQUE (booking_id, seat_id)` on `booking_seats`).
 - [x] Confirmed booking cancellation and seat availability rules.
-- [x] Reviewed ERD relationships: `CINEMAS -> HALLS -> SEATS` and `MOVIES -> SHOWTIMES` (PASSED).
+- [x] Reviewed all 9 ERD relationships in `CineBook_ERD.drawio` (all passed, reviewed by Claude).
+- [x] Finalized and approved the Entity Relationship Diagram (ERD).
 
 ## Current Stage
 
-Database Design & ERD Review — Reviewing `HALLS -> SHOWTIMES` and remaining relationships in `CineBook_ERD.drawio`.
+Environment Setup — Checking PHP, Composer, and MySQL, and installing Laravel.
 
 ## Pending Tasks
 
 ### Project Planning
 
-- [ ] Review `HALLS -> SHOWTIMES` in `CineBook_ERD.drawio`.
-- [ ] Review remaining foreign keys and relationships in `CineBook_ERD.drawio`.
-- [ ] Finalize and approve the Entity Relationship Diagram (ERD).
 - [ ] Finalize database fields and constraints before Laravel migrations.
 
 ### Environment Setup
