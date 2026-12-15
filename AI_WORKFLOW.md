@@ -114,4 +114,3 @@ Please save this to my project, update DEVELOPMENT_PROGRESS.md and NEXT_TASK.md,
 ```
 
 > **Tip:** Even if ChatGPT or Claude hits 0 messages before you ask for a summary, you can still scroll up, copy its last answer from your screen, and paste it into Antigravity.
-
