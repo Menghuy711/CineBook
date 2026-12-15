@@ -2,27 +2,29 @@
 
 ## Current Stage
 
-Environment Setup Complete — Preparing Laravel for Database Migrations.
+Database Migrations — Ready to start coding `users` migration.
 
 ## Current Situation
 
 - GitHub repository is up to date, including `docs/CineBook_ERD.drawio` and `docs/CineBook_ERD.drawio.png`.
 - All 7 documentation files (`README.md`, `PROJECT_CONTEXT.md`, `DEVELOPMENT_RULES.md`, `SYSTEM_REQUIREMENTS.md`, `AI_WORKFLOW.md`, `DEVELOPMENT_PROGRESS.md`, `NEXT_TASK.md`) are ready.
-- Entity Relationship Diagram (`CineBook_ERD.drawio`) is finalized and approved.
-- **Laravel 13.47.0** is installed in `CineBook` (without its AI toolkit).
-- **MySQL 8.0.46** is running, database `cinebook` is created and verified empty (`SHOW TABLES;` -> Empty set).
-- `.env` is configured locally for MySQL (and ignored by `.gitignore`, never pushed to GitHub), and `php artisan db:show` confirmed the connection.
+- Laravel 13.47.0 is installed and connected to the empty `cinebook` MySQL 8.0.46 database.
+- Verified `php artisan migrate:status` returned `ERROR Migration table not found.` (no migrations have run yet).
+- Confirmed status values: `users.status` (`active` / `inactive`) and `showtimes.status` (`scheduled` / `cancelled`).
+- Approved **Option A**: edit `database/migrations/0001_01_01_000000_create_users_table.php` to add `role` (default `customer`) and `status` (default `active`).
+- Approved keeping `role` and `status` out of `User.php`'s `fillable` list for security.
+- Approved migration order: `users`, `movies`, `cinemas`, `seat_types`, `halls`, `seats`, `showtimes`, `bookings`, `booking_seats`.
 
 ## Next Main Goal
 
-Review the approved database design and prepare Laravel to create the 9-table migrations (one step at a time).
+Implement the `users` migration first, then create the remaining 8 CineBook migrations in order, one step at a time.
 
 ## Tasks to Do Next
 
-1. Review `SYSTEM_REQUIREMENTS.md` and `docs/CineBook_ERD.drawio` together before creating migrations.
-2. Confirm the exact `users.status` (`active` / `inactive`) and `showtimes.status` (`scheduled` / `cancelled`) values.
-3. Plan and create the Laravel database migrations for the 9 approved tables, one step at a time.
-4. Update `DEVELOPMENT_PROGRESS.md` and `NEXT_TASK.md`, then commit and push after testing.
+1. Review the exact code for `database/migrations/0001_01_01_000000_create_users_table.php` (adding `role` and `status`) and apply it after approval.
+2. Create the remaining 8 migrations in safe foreign-key order (`movies`, `cinemas`, `seat_types`, `halls`, `seats`, `showtimes`, `bookings`, `booking_seats`).
+3. Run `php artisan migrate` and verify all tables in MySQL.
+4. Update `DEVELOPMENT_PROGRESS.md` and `NEXT_TASK.md`, then commit and push.
 
 ## Instructions for AI Assistants
 

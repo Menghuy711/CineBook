@@ -4,7 +4,7 @@
 
 **Project:** CineBook — Movie Ticket Booking System
 
-**Overall Status:** Environment Setup Complete — Ready for Database Migrations
+**Overall Status:** Database Migrations (Ready to Code)
 
 **Developer:** Individual Student
 
@@ -30,10 +30,11 @@
 - [x] Reviewed all 9 ERD relationships in `CineBook_ERD.drawio` (all passed, reviewed by Claude).
 - [x] Finalized and approved the Entity Relationship Diagram (ERD).
 - [x] Configured Laravel 13.47.0, created `cinebook` MySQL database, configured `.env`, and verified connection (`php artisan db:show` + empty `SHOW TABLES`).
+- [x] Confirmed status values (`users.status`: `active`/`inactive`, `showtimes.status`: `scheduled`/`cancelled`), verified empty migration status (`Migration table not found`), and approved Option A + keeping `role`/`status` out of `fillable` for `users`.
 
 ## Current Stage
 
-Environment Setup Complete — Ready to prepare Laravel for implementing the approved 9-table CineBook database structure.
+Starting Database Migrations — Ready to edit the `users` migration (`0001_01_01_000000_create_users_table.php`) and build the 9 CineBook tables one step at a time.
 
 ## Pending Tasks
 
@@ -51,6 +52,7 @@ Environment Setup Complete — Ready to prepare Laravel for implementing the app
 
 ### Development
 
+- [ ] Create the 9 database migrations (starting with `users`).
 - [ ] Develop authentication.
 - [ ] Develop movie management.
 - [ ] Develop cinema management.
