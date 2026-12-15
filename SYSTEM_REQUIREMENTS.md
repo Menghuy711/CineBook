@@ -168,10 +168,10 @@ The showtime automatically inherits its screening format from its hall.
 ### 5. seat_types
 Stores seat categories and their base prices.
 
-Initial example prices:
-- Standard: $5
-- VIP: $7
-- Premium: $10
+Initial example prices (proposed):
+- Standard: $3
+- VIP: $6
+- Premium: $9
 
 These are starting prices. Admin can change them through the dashboard.
 
@@ -272,10 +272,13 @@ We agreed on these relationships:
 - One Booking has many Booking Seats.
 - One Seat can appear in many Booking Seat records over time.
 
-Important rule:
+Important constraints and rules:
+- **Unique User Email:** `users.email` must be UNIQUE.
+- **Unique Seat Identification:** The combination of `hall_id`, `seat_row`, and `seat_number` must be UNIQUE (different halls can have seats with the same row and seat number).
+- **Unique Booking Reference:** `bookings.booking_reference` must be UNIQUE.
+- **Seat Release After Cancellation:** When a booking is cancelled, its seats must become available again.
 - A customer must not be able to book a seat that another customer has already booked for the same showtime.
 - A seat can be booked again for a different showtime.
-- Cancelled bookings must release their seats.
 - We need a safe database design to prevent duplicate seat bookings, including when two customers try to book simultaneously.
 
 ## 8. Ticket Pricing Rules
@@ -283,18 +286,15 @@ Important rule:
 - Currency: USD only.
 - Pricing is shared across all cinema branches.
 - Standard, VIP, and Premium seats have different base prices.
-- Weekday tickets use the normal base price.
-- Saturday and Sunday tickets receive a 20% price increase.
+- Monday–Friday tickets use the normal base price.
+- Saturday and Sunday tickets add a flat $1 surcharge per ticket.
 - The system calculates the price automatically.
-- Actual ticket prices are saved in `booking_seats`.
+- Actual ticket prices are saved in `booking_seats.ticket_price` so changing base prices later does not affect historical receipts.
 
-Example:
-- Standard weekday: $5
-- Standard weekend: $6
-- VIP weekday: $7
-- VIP weekend: $8.40
-- Premium weekday: $10
-- Premium weekend: $12
+Example (proposed):
+- Standard weekday: $3 | weekend: $4
+- VIP weekday: $6 | weekend: $7
+- Premium weekday: $9 | weekend: $10
 
 ## 9. Booking Process
 
