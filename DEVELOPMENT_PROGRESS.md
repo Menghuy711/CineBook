@@ -24,20 +24,22 @@
 - [x] Finalized the essential system features.
 - [x] Planned the 9 starting database tables and relationships.
 - [x] Created first ERD draft (`CineBook_ERD.drawio`) in Draw.io using Mermaid.
-- [x] Defined database PKs, FKs, unique constraints, and updated ticket pricing draft ($3/$6/$9 + $1 weekend surcharge).
+- [x] Approved ticket pricing ($3/$6/$9 weekday, +$1 flat weekend surcharge).
+- [x] Approved duplicate seat booking prevention (Laravel transactions, row locking, and `UNIQUE (booking_id, seat_id)` on `booking_seats`).
+- [x] Confirmed booking cancellation and seat availability rules.
+- [x] Reviewed ERD relationships: `CINEMAS -> HALLS -> SEATS` and `MOVIES -> SHOWTIMES` (PASSED).
 
 ## Current Stage
 
-Database Design & ERD — Reviewing the first ERD draft, preventing duplicate seat bookings, and finalizing pricing.
+Database Design & ERD Review — Reviewing `HALLS -> SHOWTIMES` and remaining relationships in `CineBook_ERD.drawio`.
 
 ## Pending Tasks
 
 ### Project Planning
 
-- [ ] Finalize and approve updated ticket pricing ($3/$6/$9 + $1 weekend surcharge).
-- [ ] Review and finalize the Entity Relationship Diagram (ERD).
-- [ ] Design a reliable way to prevent duplicate seat bookings for the same showtime.
-- [ ] Confirm cancellation and seat availability logic.
+- [ ] Review `HALLS -> SHOWTIMES` in `CineBook_ERD.drawio`.
+- [ ] Review remaining foreign keys and relationships in `CineBook_ERD.drawio`.
+- [ ] Finalize and approve the Entity Relationship Diagram (ERD).
 - [ ] Finalize database fields and constraints before Laravel migrations.
 
 ### Environment Setup

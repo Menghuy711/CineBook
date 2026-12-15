@@ -168,7 +168,7 @@ The showtime automatically inherits its screening format from its hall.
 ### 5. seat_types
 Stores seat categories and their base prices.
 
-Initial example prices (proposed):
+Initial example prices (approved):
 - Standard: $3
 - VIP: $6
 - Premium: $9
@@ -276,10 +276,10 @@ Important constraints and rules:
 - **Unique User Email:** `users.email` must be UNIQUE.
 - **Unique Seat Identification:** The combination of `hall_id`, `seat_row`, and `seat_number` must be UNIQUE (different halls can have seats with the same row and seat number).
 - **Unique Booking Reference:** `bookings.booking_reference` must be UNIQUE.
-- **Seat Release After Cancellation:** When a booking is cancelled, its seats must become available again.
-- A customer must not be able to book a seat that another customer has already booked for the same showtime.
+- **Unique Seat Per Booking:** `booking_seats` must have a composite unique constraint `UNIQUE (booking_id, seat_id)` so the same seat cannot appear twice in one booking.
+- **Duplicate Seat Booking Prevention:** Keep the 9 tables; use Laravel database transactions and database row locking when processing bookings, check whether a seat is already booked for the selected showtime, and reject duplicate bookings.
+- **Seat Release After Cancellation / Failed Payment:** Cancelled bookings remain in the database for records, and their seats become available again. Failed or unpaid bookings must not permanently block seats. Booking status must be checked when determining seat availability.
 - A seat can be booked again for a different showtime.
-- We need a safe database design to prevent duplicate seat bookings, including when two customers try to book simultaneously.
 
 ## 8. Ticket Pricing Rules
 
@@ -291,7 +291,7 @@ Important constraints and rules:
 - The system calculates the price automatically.
 - Actual ticket prices are saved in `booking_seats.ticket_price` so changing base prices later does not affect historical receipts.
 
-Example (proposed):
+Approved prices:
 - Standard weekday: $3 | weekend: $4
 - VIP weekday: $6 | weekend: $7
 - Premium weekday: $9 | weekend: $10

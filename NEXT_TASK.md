@@ -8,24 +8,22 @@ Project planning — Database Design & ERD.
 
 - GitHub repository has been created.
 - README.md, PROJECT_CONTEXT.md, DEVELOPMENT_RULES.md, and AI_WORKFLOW.md are ready.
-- System requirements, 3 user roles (`customer`, `admin`, `super_admin`), essential features, and 9 starting database tables are documented in SYSTEM_REQUIREMENTS.md.
-- First ERD draft (`CineBook_ERD.drawio`) was created in Draw.io using Mermaid.
-- Database PKs, FKs, unique constraints, and updated ticket pricing ($3/$6/$9 + $1 flat weekend surcharge) have been drafted.
+- System requirements, 3 user roles (`customer`, `admin`, `super_admin`), essential features, and 9 database tables are documented in SYSTEM_REQUIREMENTS.md.
+- Ticket pricing ($3/$6/$9 weekday, +$1 weekend), duplicate booking prevention (Laravel transactions, row locking, `UNIQUE (booking_id, seat_id)`), and cancellation rules are approved.
+- First ERD draft (`CineBook_ERD.drawio`) was created in Draw.io.
+- ERD relationships `CINEMAS -> HALLS -> SEATS` and `MOVIES -> SHOWTIMES` passed review.
 - DEVELOPMENT_PROGRESS.md has been updated.
 
 ## Next Main Goal
 
-Review and finalize the ERD, duplicate seat-booking prevention, and cancellation logic before starting Laravel setup.
+Continue reviewing the remaining relationships in `CineBook_ERD.drawio` and finalize the ERD before starting Laravel setup.
 
 ## Tasks to Do Next
 
-1. Finalize and approve the updated ticket pricing ($3/$6/$9 weekday, +$1 weekend).
-2. Review the complete ERD (`CineBook_ERD.drawio`) and improve its layout.
-3. Review all database relationships and constraints.
-4. Design a reliable way to prevent duplicate seat bookings for the same showtime.
-5. Confirm cancellation and seat availability logic.
-6. Finalize the ERD before starting Laravel database migrations.
-7. Update project documentation after the ERD is approved.
+1. Review `HALLS -> SHOWTIMES` in `CineBook_ERD.drawio`.
+2. Review the remaining foreign keys and relationships (`SEAT_TYPES -> SEATS`, `USERS -> BOOKINGS`, `SHOWTIMES -> BOOKINGS`, `BOOKINGS -> BOOKING_SEATS`, `SEATS -> BOOKING_SEATS`).
+3. Finalize and approve the ERD before starting Laravel database migrations.
+4. Update project documentation if any ERD changes are made, then move to Laravel environment setup.
 
 ## Instructions for AI Assistants
 
