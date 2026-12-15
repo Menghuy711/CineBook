@@ -32,7 +32,7 @@
 
 ## Current Stage
 
-Environment Setup — Checking PHP, Composer, and MySQL, and installing Laravel.
+Environment Setup — PHP (8.5.10), Composer (2.10.3), and MySQL (8.0.46) verified. Waiting for approval on Laravel 13 and the safe install plan.
 
 ## Pending Tasks
 
@@ -42,11 +42,11 @@ Environment Setup — Checking PHP, Composer, and MySQL, and installing Laravel.
 
 ### Environment Setup
 
-- [ ] Check development environment.
-- [ ] Set up PHP and Composer.
-- [ ] Set up MySQL.
-- [ ] Configure Laravel.
-- [ ] Connect the project to Google Antigravity.
+- [x] Check development environment.
+- [x] Set up PHP and Composer (PHP 8.5.10, Composer 2.10.3 installed).
+- [x] Set up MySQL (MySQL 8.0.46 installed and running).
+- [ ] Configure Laravel (waiting for approval on Laravel 13 and safe install plan).
+- [x] Connect the project to Google Antigravity.
 
 ### Development
 

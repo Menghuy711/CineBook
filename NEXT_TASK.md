@@ -6,24 +6,22 @@ Environment Setup — Laravel, PHP, Composer, and MySQL.
 
 ## Current Situation
 
-- GitHub repository has been created.
-- README.md, PROJECT_CONTEXT.md, DEVELOPMENT_RULES.md, SYSTEM_REQUIREMENTS.md, and AI_WORKFLOW.md are ready.
-- System requirements, 3 user roles (`customer`, `admin`, `super_admin`), essential features, and 9 database tables are documented in SYSTEM_REQUIREMENTS.md.
-- Ticket pricing ($3/$6/$9 weekday, +$1 weekend), duplicate booking prevention (Laravel transactions, row locking, `UNIQUE (booking_id, seat_id)`), and cancellation rules are approved.
-- Entity Relationship Diagram (`CineBook_ERD.drawio`) is finalized and approved (all 9 relationships passed review with Claude).
-- DEVELOPMENT_PROGRESS.md has been updated.
+- GitHub repository is up to date, including `docs/CineBook_ERD.drawio` and `docs/CineBook_ERD.drawio.png`.
+- All 7 documentation files (`README.md`, `PROJECT_CONTEXT.md`, `DEVELOPMENT_RULES.md`, `SYSTEM_REQUIREMENTS.md`, `AI_WORKFLOW.md`, `DEVELOPMENT_PROGRESS.md`, `NEXT_TASK.md`) are ready.
+- Entity Relationship Diagram (`CineBook_ERD.drawio`) is finalized and approved.
+- Environment check is complete: PHP 8.5.10, Composer 2.10.3, and MySQL 8.0.46 (running) are all installed.
+- Laravel is not installed yet.
 
 ## Next Main Goal
 
-Set up the Laravel development environment on the developer's computer before writing application code.
+Confirm Laravel 13 and the safe install plan, then install Laravel without overwriting existing documentation files.
 
 ## Tasks to Do Next
 
-1. Check PHP version and installation.
-2. Check Composer installation.
-3. Check MySQL installation and service status.
-4. Install and configure a new Laravel project.
-5. Do not start coding features yet until environment setup is verified.
+1. Decide yes or no on using **Laravel 13** (without its built-in AI toolkit) and the **safe install plan** (install in a temporary folder, copy into `CineBook` without overwriting `.md` files, delete temp folder after confirming).
+2. Confirm the exact `users.status` and `showtimes.status` values in `SYSTEM_REQUIREMENTS.md`.
+3. Install Laravel after developer approval and test that it runs.
+4. Update `DEVELOPMENT_PROGRESS.md` and `NEXT_TASK.md`, then commit and push.
 
 ## Instructions for AI Assistants
 
