@@ -2,24 +2,33 @@
 
 ## Current Stage
 
-Models, Seeders & Authentication (Database Migrations Complete).
+Eloquent Models — `User.php` reviewed; 8 models remaining.
 
 ## Current Situation
 
-- All 9 CineBook migration files (`users`, `movies`, `cinemas`, `seat_types`, `halls`, `seats`, `showtimes`, `bookings`, `booking_seats`) were executed via `php artisan migrate` without errors.
-- `php artisan migrate:status` confirmed all 11 migrations (9 CineBook + 3 default Laravel migration files, 11 total) have status `Ran`.
-- MySQL Workbench confirmed all 9 CineBook tables exist in the `cinebook` database.
+- All 9 CineBook migration files (`users`, `movies`, `cinemas`, `seat_types`, `halls`, `seats`, `showtimes`, `bookings`, `booking_seats`) ran via `php artisan migrate` without errors (`11` total migrations `Ran`), and all 9 tables were verified in MySQL Workbench.
+- Reviewed `app/Models/User.php` and confirmed it is correct as-is (`Authenticatable`, `HasFactory`, `Notifiable`, `#[Fillable(['name', 'email', 'password'])]`, `#[Hidden(['password', 'remember_token'])]`, `hashed` cast; `role` and `status` intentionally excluded from fillable).
+- Confirmed `app/Models/` currently contains only `User.php`.
+- Remaining 8 Eloquent models, model relationships, seeders, and authentication have not been created yet.
 - `DEVELOPMENT_PROGRESS.md` has been updated.
 
 ## Next Main Goal
 
-Prepare Eloquent models and seeders (seat types and Super Admin), followed by authentication according to the existing project plan.
+Create the remaining 8 Eloquent models one step at a time (keeping `User.php` unchanged unless a problem is discovered), then add model relationships, database seeders, and authentication.
 
 ## Tasks to Do Next
 
-1. Review and prepare Eloquent models and relationships for the 9 CineBook tables (keeping `role` and `status` out of `User.php`'s `fillable` list).
-2. Create database seeders (such as `seat_types` starting prices `$3 / $6 / $9` and the initial Super Admin account).
-3. Run and verify the seeders in MySQL.
+1. Create the remaining 8 Eloquent models one step at a time:
+   - `Movie`
+   - `Cinema`
+   - `Hall`
+   - `SeatType`
+   - `Seat`
+   - `Showtime`
+   - `Booking`
+   - `BookingSeat`
+2. Implement Eloquent model relationships across all 9 models.
+3. Create database seeders (`seat_types` starting prices `$3 / $6 / $9` and the initial Super Admin account) and verify in MySQL.
 4. Proceed to authentication (shared login page and role-based redirects for `customer`, `admin`, and `super_admin`).
 5. Update `DEVELOPMENT_PROGRESS.md` and `NEXT_TASK.md`, then commit and push after testing.
 

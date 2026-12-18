@@ -4,7 +4,7 @@
 
 **Project:** CineBook — Movie Ticket Booking System
 
-**Overall Status:** Database Migrations Complete — Ready for Models, Seeders, and Authentication
+**Overall Status:** Eloquent Models (`User` reviewed; 8 models remaining)
 
 **Developer:** Individual Student
 
@@ -35,9 +35,11 @@
 - [x] Ran `php artisan migrate` without errors; `php artisan migrate:status` confirmed all 11 migrations (including Laravel's 3 default migrations) have status `Ran`.
 - [x] Verified in MySQL Workbench that all 9 CineBook tables exist in the `cinebook` database.
 
+- [x] Reviewed `app/Models/User.php` and confirmed it is correct (`Authenticatable`, `HasFactory`, `Notifiable`, `#[Fillable(['name', 'email', 'password'])]`, `#[Hidden(['password', 'remember_token'])]`, `hashed` password cast, with `role` and `status` intentionally excluded from `fillable`); confirmed `app/Models/` currently contains only `User.php`.
+
 ## Current Stage
 
-Models, Seeders & Authentication — Database migrations are complete. Next: prepare Eloquent models and seeders, followed by authentication.
+Eloquent Models — `User.php` reviewed and confirmed. Ready to create the remaining 8 Eloquent models (`Movie`, `Cinema`, `Hall`, `SeatType`, `Seat`, `Showtime`, `Booking`, `BookingSeat`) one step at a time, then add relationships, seeders, and authentication.
 
 ## Pending Tasks
 
