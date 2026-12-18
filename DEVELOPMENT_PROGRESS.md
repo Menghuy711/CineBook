@@ -4,7 +4,7 @@
 
 **Project:** CineBook — Movie Ticket Booking System
 
-**Overall Status:** Database Migrations (All 9 written, ready to migrate)
+**Overall Status:** Database Migrations Complete — Ready for Models, Seeders, and Authentication
 
 **Developer:** Individual Student
 
@@ -31,11 +31,13 @@
 - [x] Finalized and approved the Entity Relationship Diagram (ERD).
 - [x] Configured Laravel 13.47.0, created `cinebook` MySQL database, configured `.env`, and verified connection (`php artisan db:show` + empty `SHOW TABLES`).
 - [x] Confirmed status values (`users.status`: `active`/`inactive`, `showtimes.status`: `scheduled`/`cancelled`), verified empty migration status (`Migration table not found`), and approved Option A + keeping `role`/`status` out of `fillable` for `users`.
-- [x] Created/updated all 9 migration files (`users`, `movies`, `cinemas`, `seat_types`, `halls`, `seats`, `showtimes`, `bookings`, `booking_seats`) with required FKs and no `cascadeOnDelete` (not yet migrated).
+- [x] Created/updated all 9 migration files (`users`, `movies`, `cinemas`, `seat_types`, `halls`, `seats`, `showtimes`, `bookings`, `booking_seats`) with required FKs and no `cascadeOnDelete`.
+- [x] Ran `php artisan migrate` without errors; `php artisan migrate:status` confirmed all 11 migrations (including Laravel's 3 default migrations) have status `Ran`.
+- [x] Verified in MySQL Workbench that all 9 CineBook tables exist in the `cinebook` database.
 
 ## Current Stage
 
-Database Migrations — All 9 migration files are written. Next step: run `php artisan migrate` and verify all tables in MySQL Workbench.
+Models, Seeders & Authentication — Database migrations are complete. Next: prepare Eloquent models and seeders, followed by authentication.
 
 ## Pending Tasks
 
@@ -53,7 +55,8 @@ Database Migrations — All 9 migration files are written. Next step: run `php a
 
 ### Development
 
-- [ ] Create the 9 database migrations (all 9/9 written; next: run `php artisan migrate` and verify in MySQL Workbench).
+- [x] Create and run the 9 database migrations (all 11 migrations `Ran`; verified in MySQL Workbench).
+- [ ] Prepare Eloquent models and database seeders (including seat types and Super Admin).
 - [ ] Develop authentication.
 - [ ] Develop movie management.
 - [ ] Develop cinema management.
