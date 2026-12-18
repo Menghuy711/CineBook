@@ -2,29 +2,31 @@
 
 ## Current Stage
 
-Database Migrations — Ready to start coding `users` migration.
+Database Migrations — 6 of 9 written (`showtimes` is next).
 
 ## Current Situation
 
-- GitHub repository is up to date, including `docs/CineBook_ERD.drawio` and `docs/CineBook_ERD.drawio.png`.
-- All 7 documentation files (`README.md`, `PROJECT_CONTEXT.md`, `DEVELOPMENT_RULES.md`, `SYSTEM_REQUIREMENTS.md`, `AI_WORKFLOW.md`, `DEVELOPMENT_PROGRESS.md`, `NEXT_TASK.md`) are ready.
-- Laravel 13.47.0 is installed and connected to the empty `cinebook` MySQL 8.0.46 database.
-- Verified `php artisan migrate:status` returned `ERROR Migration table not found.` (no migrations have run yet).
-- Confirmed status values: `users.status` (`active` / `inactive`) and `showtimes.status` (`scheduled` / `cancelled`).
-- Approved **Option A**: edit `database/migrations/0001_01_01_000000_create_users_table.php` to add `role` (default `customer`) and `status` (default `active`).
-- Approved keeping `role` and `status` out of `User.php`'s `fillable` list for security.
-- Approved migration order: `users`, `movies`, `cinemas`, `seat_types`, `halls`, `seats`, `showtimes`, `bookings`, `booking_seats`.
+- 6 of the 9 migration files are written and checked (none migrated yet — `php artisan migrate` will run once after all 9 are ready):
+  1. `users` (added `role` default `customer`, `status` default `active`; kept out of `User.php` `fillable`)
+  2. `movies` (required `title`, `description`, `genre`, `duration`, `release_date`; nullable `poster`)
+  3. `cinemas` (required `name`, `address`, `city`; nullable `phone` as text)
+  4. `seat_types` (unique `name`, `base_price` `decimal(8, 2)`; prices `$3/$6/$9` will be seeded later)
+  5. `halls` (`cinema_id` FK, required `name` and `screening_format` as text)
+  6. `seats` (`hall_id` and `seat_type_id` FKs, `seat_row` text, `seat_number` int, unique `(hall_id, seat_row, seat_number)`)
+- All foreign keys are required (`NOT NULL`) with no `cascadeOnDelete`.
 
 ## Next Main Goal
 
-Implement the `users` migration first, then create the remaining 8 CineBook migrations in order, one step at a time.
+Confirm the `showtimes` columns, write the remaining 3 migrations (`showtimes`, `bookings`, `booking_seats`), and run `php artisan migrate` once.
 
 ## Tasks to Do Next
 
-1. Review the exact code for `database/migrations/0001_01_01_000000_create_users_table.php` (adding `role` and `status`) and apply it after approval.
-2. Create the remaining 8 migrations in safe foreign-key order (`movies`, `cinemas`, `seat_types`, `halls`, `seats`, `showtimes`, `bookings`, `booking_seats`).
-3. Run `php artisan migrate` and verify all tables in MySQL.
-4. Update `DEVELOPMENT_PROGRESS.md` and `NEXT_TASK.md`, then commit and push.
+1. Confirm the proposed `showtimes` columns: `movie_id` FK, `hall_id` FK, `show_date` (date), `start_time` (time), `status` (default `scheduled`), no cascade delete (overlapping showtimes checked later in Laravel validation).
+2. Create `showtimes` migration.
+3. Create `bookings` migration.
+4. Create `booking_seats` migration.
+5. Run `php artisan migrate` once and verify all 9 tables in MySQL Workbench.
+6. Update `DEVELOPMENT_PROGRESS.md` and `NEXT_TASK.md`, then commit and push.
 
 ## Instructions for AI Assistants
 
