@@ -4,7 +4,7 @@
 
 **Project:** CineBook — Movie Ticket Booking System
 
-**Overall Status:** Database Migrations (6 of 9 written)
+**Overall Status:** Database Migrations (All 9 written, ready to migrate)
 
 **Developer:** Individual Student
 
@@ -31,11 +31,11 @@
 - [x] Finalized and approved the Entity Relationship Diagram (ERD).
 - [x] Configured Laravel 13.47.0, created `cinebook` MySQL database, configured `.env`, and verified connection (`php artisan db:show` + empty `SHOW TABLES`).
 - [x] Confirmed status values (`users.status`: `active`/`inactive`, `showtimes.status`: `scheduled`/`cancelled`), verified empty migration status (`Migration table not found`), and approved Option A + keeping `role`/`status` out of `fillable` for `users`.
-- [x] Created/updated 6 of 9 migration files (`users`, `movies`, `cinemas`, `seat_types`, `halls`, `seats`) with required FKs and no `cascadeOnDelete` (not yet migrated).
+- [x] Created/updated all 9 migration files (`users`, `movies`, `cinemas`, `seat_types`, `halls`, `seats`, `showtimes`, `bookings`, `booking_seats`) with required FKs and no `cascadeOnDelete` (not yet migrated).
 
 ## Current Stage
 
-Database Migrations — 6 of 9 migration files written (`users`, `movies`, `cinemas`, `seat_types`, `halls`, `seats`). Next up: `showtimes`, `bookings`, and `booking_seats`.
+Database Migrations — All 9 migration files are written. Next step: run `php artisan migrate` and verify all tables in MySQL Workbench.
 
 ## Pending Tasks
 
@@ -53,7 +53,7 @@ Database Migrations — 6 of 9 migration files written (`users`, `movies`, `cine
 
 ### Development
 
-- [ ] Create the 9 database migrations (6/9 written; remaining: `showtimes`, `bookings`, `booking_seats`, then run `php artisan migrate` and verify in MySQL Workbench).
+- [ ] Create the 9 database migrations (all 9/9 written; next: run `php artisan migrate` and verify in MySQL Workbench).
 - [ ] Develop authentication.
 - [ ] Develop movie management.
 - [ ] Develop cinema management.
