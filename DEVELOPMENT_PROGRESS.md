@@ -4,7 +4,7 @@
 
 **Project:** CineBook — Movie Ticket Booking System
 
-**Overall Status:** Eloquent Models – Completed (18 relationships implemented and Tinker-tested); Database Seeders next
+**Overall Status:** Database Seeders Completed — Relationship retrieval check & Authentication next
 
 **Developer:** Individual Student
 
@@ -52,9 +52,15 @@
   9. `Seat::bookingSeats()` ↔ `BookingSeat::seat()`
   - *Note:* Tinker testing confirmed Laravel can construct all relationship objects. Actual retrieval of related database records has not yet been tested.
 
+- [x] Implemented and syntax-checked (`php -l`) all 3 database seeders (`SeatTypeSeeder`, `SuperAdminSeeder`, `DatabaseSeeder`; removed temporary Test User factory creation).
+- [x] Ran `php artisan db:seed` successfully; verified seeded records in Laravel Tinker:
+  - `SeatType`: `Standard` (`3.00`), `VIP` (`6.00`), `Premium` (`9.00`).
+  - `User` (Super Admin): `Super Admin` (`superadmin@gmail.com`), role `super_admin`, status `active` (assigned directly outside `fillable`, using `updateOrCreate()`).
+  - Password hashing verified via `Hash::check(...)` returning `true` (password not recorded in documentation for security).
+
 ## Current Stage
 
-Eloquent Models – Completed (18 relationships implemented and Tinker-tested). Next main task: Database Seeders (`seat_types` with starting prices `$3`, `$6`, `$9`, and the initial Super Admin account). Authentication remains a later task.
+Database Seeders – Completed (seeded, verified in Tinker, and password hashing confirmed). Next: verify relationship record retrieval (as related data becomes available) and begin Authentication.
 
 ## Pending Tasks
 
@@ -73,7 +79,7 @@ Eloquent Models – Completed (18 relationships implemented and Tinker-tested). 
 ### Development
 
 - [x] Create and run the 9 database migrations (all 11 migrations `Ran`; verified in MySQL Workbench).
-- [ ] Create database seeders (`seat_types` starting prices `$3`, `$6`, `$9`, and initial Super Admin account).
+- [x] Create database seeders (`seat_types` starting prices `$3`, `$6`, `$9`, and initial Super Admin account).
 - [ ] Develop authentication.
 - [ ] Develop movie management.
 - [ ] Develop cinema management.
