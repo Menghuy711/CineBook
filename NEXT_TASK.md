@@ -2,41 +2,37 @@
 
 ## Current Stage
 
-Eloquent Models — Relationships (in progress).
+Eloquent Models — All 18 relationships written (Tinker testing & seeders next).
 
 ## Current Situation
 
 - All 9 CineBook migration files ran via `php artisan migrate` (`11` total migrations `Ran`) and were verified in MySQL Workbench.
-- All 9 Eloquent models exist and passed `php -l` with no syntax errors (`User.php` unchanged; `role` and `status` kept out of fillable).
-- **Completed relationships (5):**
-  - `Cinema::halls()` (`HasMany`)
-  - `Hall::cinema()` (`BelongsTo`)
-  - `Hall::seats()` (`HasMany`)
-  - `SeatType::seats()` (`HasMany`)
-  - `Seat::seatType()` (`BelongsTo`)
-- **Remaining relationships still to add:**
-  - `Seat::hall()` (`BelongsTo`) and `Seat::bookingSeats()` (`HasMany`)
-  - `Hall::showtimes()` (`HasMany`)
-  - `Movie::showtimes()` (`HasMany`)
-  - `Showtime::movie()` (`BelongsTo`), `Showtime::hall()` (`BelongsTo`), and `Showtime::bookings()` (`HasMany`)
-  - `User::bookings()` (`HasMany`)
-  - `Booking::user()` (`BelongsTo`), `Booking::showtime()` (`BelongsTo`), and `Booking::bookingSeats()` (`HasMany`)
-  - `BookingSeat::booking()` (`BelongsTo`) and `BookingSeat::seat()` (`BelongsTo`)
+- All 9 Eloquent models exist and passed `php -l` with no syntax errors (`User.php` keeps `role` and `status` out of fillable).
+- **All 18 Eloquent relationships (9 pairs) are implemented and syntax-checked:**
+  - `Cinema::halls()` ↔ `Hall::cinema()`
+  - `SeatType::seats()` ↔ `Seat::seatType()`
+  - `Hall::seats()` ↔ `Seat::hall()`
+  - `Movie::showtimes()` ↔ `Showtime::movie()`
+  - `Hall::showtimes()` ↔ `Showtime::hall()`
+  - `User::bookings()` ↔ `Booking::user()`
+  - `Showtime::bookings()` ↔ `Booking::showtime()`
+  - `Booking::bookingSeats()` ↔ `BookingSeat::booking()`
+  - `Seat::bookingSeats()` ↔ `BookingSeat::seat()`
+- Relationships have **not** been tested in Laravel Tinker yet.
 - Seeders and authentication are not done yet.
 - Workflow note: The developer writes the application code themselves and uses Antigravity only for updating progress files, Git, GitHub, inspection, and error diagnosis.
 - `DEVELOPMENT_PROGRESS.md` has been updated.
 
 ## Next Main Goal
 
-Finish the remaining Eloquent model relationships across the models, then create database seeders, then proceed to authentication.
+Test the Eloquent relationships using Laravel Tinker, then create database seeders, then proceed to authentication.
 
 ## Tasks to Do Next
 
-1. Finish adding the remaining Eloquent relationships (starting with `Seat::hall()` and the remaining `Movie`, `Hall`, `Showtime`, `User`, `Booking`, and `BookingSeat` relationships).
-2. Test relationships with `php -l` (and optionally Tinker).
-3. Create database seeders (`seat_types` starting prices `$3 / $6 / $9` and the initial Super Admin account) and verify in MySQL.
-4. Proceed to authentication (shared login page and role-based redirects for `customer`, `admin`, and `super_admin`).
-5. Update `DEVELOPMENT_PROGRESS.md` and `NEXT_TASK.md`, then commit and push after testing.
+1. Test the model relationships using Laravel Tinker.
+2. Create database seeders (`seat_types` starting prices `$3 / $6 / $9` and the initial Super Admin account) and verify in MySQL.
+3. Proceed to authentication (shared login page and role-based redirects for `customer`, `admin`, and `super_admin`).
+4. Update `DEVELOPMENT_PROGRESS.md` and `NEXT_TASK.md`, then commit and push after testing.
 
 ## Instructions for AI Assistants
 

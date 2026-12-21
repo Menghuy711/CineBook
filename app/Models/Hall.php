@@ -21,4 +21,10 @@ class Hall extends Model
     {
         return $this->hasMany(Seat::class);
     }
+
+    // ----- SHOWTIMES -----
+    public function showtimes(): HasMany
+    {
+        return $this->hasMany(Showtime::class);
+    }
 }

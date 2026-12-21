@@ -4,7 +4,7 @@
 
 **Project:** CineBook — Movie Ticket Booking System
 
-**Overall Status:** Eloquent Models — Relationships (in progress)
+**Overall Status:** Eloquent Models — All 18 Relationships Written (Tinker testing & seeders next)
 
 **Developer:** Individual Student
 
@@ -39,11 +39,11 @@
 
 - [x] Created all 8 remaining Eloquent models (`Movie`, `Cinema`, `Hall`, `SeatType`, `Seat`, `Showtime`, `Booking`, `BookingSeat`) with `#[Fillable]` attributes and `casts()` on `Movie`, `SeatType`, `Showtime`, `Booking`, and `BookingSeat`; `User.php` left unchanged.
 
-- [x] Started Eloquent model relationships (passed `php -l`): `Cinema::halls()`, `Hall::cinema()`, `Hall::seats()`, `SeatType::seats()`, and `Seat::seatType()`.
+- [x] Added all 18 Eloquent model relationships (9 `HasMany` / `BelongsTo` pairs) across all 9 models (`Cinema`, `Hall`, `SeatType`, `Seat`, `Movie`, `Showtime`, `User`, `Booking`, `BookingSeat`); all 9 files passed `php -l` with no syntax errors.
 
 ## Current Stage
 
-Eloquent Models — Relationships (in progress). 5 relationships added across `Cinema`, `Hall`, `SeatType`, and `Seat`. Remaining relationships still need to be added before moving to database seeders and authentication.
+Eloquent Models — All 18 relationships written and syntax-checked. Next: test relationships in Laravel Tinker, then create database seeders, then authentication.
 
 ## Pending Tasks
 
