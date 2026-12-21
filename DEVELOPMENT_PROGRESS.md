@@ -4,7 +4,7 @@
 
 **Project:** CineBook — Movie Ticket Booking System
 
-**Overall Status:** Eloquent Models — All 18 Relationships Written (Tinker testing & seeders next)
+**Overall Status:** Eloquent Models – Completed (18 relationships implemented and Tinker-tested); Database Seeders next
 
 **Developer:** Individual Student
 
@@ -40,10 +40,21 @@
 - [x] Created all 8 remaining Eloquent models (`Movie`, `Cinema`, `Hall`, `SeatType`, `Seat`, `Showtime`, `Booking`, `BookingSeat`) with `#[Fillable]` attributes and `casts()` on `Movie`, `SeatType`, `Showtime`, `Booking`, and `BookingSeat`; `User.php` left unchanged.
 
 - [x] Added all 18 Eloquent model relationships (9 `HasMany` / `BelongsTo` pairs) across all 9 models (`Cinema`, `Hall`, `SeatType`, `Seat`, `Movie`, `Showtime`, `User`, `Booking`, `BookingSeat`); all 9 files passed `php -l` with no syntax errors.
+- [x] Tested all 18 relationships in Laravel Tinker: all returned their expected relationship types with no relationship errors:
+  1. `Cinema::halls()` ↔ `Hall::cinema()`
+  2. `SeatType::seats()` ↔ `Seat::seatType()`
+  3. `Hall::seats()` ↔ `Seat::hall()`
+  4. `Movie::showtimes()` ↔ `Showtime::movie()`
+  5. `Hall::showtimes()` ↔ `Showtime::hall()`
+  6. `User::bookings()` ↔ `Booking::user()`
+  7. `Showtime::bookings()` ↔ `Booking::showtime()`
+  8. `Booking::bookingSeats()` ↔ `BookingSeat::booking()`
+  9. `Seat::bookingSeats()` ↔ `BookingSeat::seat()`
+  - *Note:* Tinker testing confirmed Laravel can construct all relationship objects. Actual retrieval of related database records has not yet been tested.
 
 ## Current Stage
 
-Eloquent Models — All 18 relationships written and syntax-checked. Next: test relationships in Laravel Tinker, then create database seeders, then authentication.
+Eloquent Models – Completed (18 relationships implemented and Tinker-tested). Next main task: Database Seeders (`seat_types` with starting prices `$3`, `$6`, `$9`, and the initial Super Admin account). Authentication remains a later task.
 
 ## Pending Tasks
 
@@ -62,7 +73,7 @@ Eloquent Models — All 18 relationships written and syntax-checked. Next: test 
 ### Development
 
 - [x] Create and run the 9 database migrations (all 11 migrations `Ran`; verified in MySQL Workbench).
-- [ ] Prepare Eloquent models and database seeders (including seat types and Super Admin).
+- [ ] Create database seeders (`seat_types` starting prices `$3`, `$6`, `$9`, and initial Super Admin account).
 - [ ] Develop authentication.
 - [ ] Develop movie management.
 - [ ] Develop cinema management.
