@@ -2,41 +2,81 @@
 
 **CineBook — Movie Ticket Booking System**
 
-CineBook is a web-based movie ticket booking system developed as a full-stack course project.
+## 1. Project Introduction
 
-It allows customers to browse movies, view cinema showtimes, select seats, and book movie tickets online.
+CineBook is a web-based movie ticket booking system developed as a full-stack final course project.
 
-## Technologies Used
+It allows customers to browse movies, view cinema branches and showtimes, select available seats, book movie tickets with a simulated (demo) payment flow, and view digital booking receipts. Cinema administrators manage movies, cinemas, halls, seats, showtimes, and bookings through an admin dashboard, while the Super Admin manages Admin accounts.
 
-- Laravel (PHP)
-- MySQL
-- HTML
-- CSS
-- JavaScript
-- Bootstrap
+## 2. Project Purpose
 
-## Main Features
+The main purpose of CineBook is to make movie ticket booking easier and more convenient through a simple, reliable web application built within a 1–2 month timeline.
+
+To keep the project focused and achievable, CineBook does not include AI chatbots, AI recommendations, real online payment gateways, real-time seat updates, or email/SMS notifications.
+
+## 3. Technologies Used
+
+- **Backend:** Laravel 13.47.0 (PHP 8.5.10)
+- **Database:** MySQL 8.0.46
+- **Frontend:** HTML, CSS, JavaScript, Bootstrap
+- **Package Manager:** Composer 2.10.3
+- **Version Control:** Git and GitHub
+
+## 4. User Roles
+
+All three roles share one `users` table and one login page. After login, Laravel checks the user's `role` and redirects them to the appropriate dashboard:
+
+- **Customer (`customer`):** Registers an account, browses movies, selects seats, books tickets via demo payment, and views their own booking history and digital receipts.
+- **Admin (`admin`):** Created by the Super Admin. Manages movies, cinema branches, halls, seats, seat categories/prices, showtimes, and bookings.
+- **Super Admin (`super_admin`):** Created manually by the developer. Has all Admin permissions and can also create, view, edit, and deactivate Admin accounts.
+
+## 5. Main System Features
 
 ### Customer
 - Register and log in.
-- Browse movies.
-- View movie details.
-- Explore cinema showtimes.
-- Select seats.
-- Book movie tickets.
-- View booking history.
+- Browse and search movies by title.
+- View movie details, cinema branches, and showtimes.
+- Select multiple available seats.
+- Book movie tickets and complete simulated (demo) payment.
+- View booking history and digital booking receipts.
 
 ### Admin
-- Manage movies.
-- Manage cinemas.
-- Manage halls and seats.
+- Log in to the Admin dashboard.
+- Manage movies (Create, Read, Update, Delete).
+- Manage cinema branches.
+- Manage halls and seats (including screening formats: 2D, 3D, 4DX, ScreenX, IMAX).
+- Manage seat categories and prices (`Standard`, `VIP`, `Premium`).
 - Manage showtimes.
-- Manage bookings.
-- View dashboard.
+- View and manage bookings (including cancelling confirmed bookings when necessary).
 
-## Project Status
+### Super Admin
+- Super Admin dashboard (includes all Admin permissions).
+- Create, view, edit, and deactivate Admin accounts.
 
-Currently in the planning and preparation stage.
+## 6. Current Development Progress
+
+**Current Stage:** Eloquent Models — Relationships
+
+### Completed
+- Project planning, requirements, and system rules (`PROJECT_CONTEXT.md`, `DEVELOPMENT_RULES.md`, `SYSTEM_REQUIREMENTS.md`).
+- Finalized Entity Relationship Diagram (`docs/CineBook_ERD.drawio`).
+- Laravel 13.47.0 configured and connected to MySQL 8.0.46 (`cinebook` database).
+- All 9 CineBook database tables created and verified in MySQL Workbench (`users`, `movies`, `cinemas`, `seat_types`, `halls`, `seats`, `showtimes`, `bookings`, `booking_seats`).
+- All 9 Eloquent models created (`User` reviewed and kept unchanged; `Movie`, `Cinema`, `Hall`, `SeatType`, `Seat`, `Showtime`, `Booking`, and `BookingSeat` created with fillable fields and casts).
+
+### Not Yet Completed
+- Eloquent model relationships.
+- Database seeders.
+- Authentication.
+- Feature development (movies, cinemas, halls/seats, showtimes, seat selection, ticket booking, booking history, admin dashboard) and final testing.
+
+## 7. Upcoming Development Tasks
+
+1. Implement Eloquent relationships across all 9 models.
+2. Create database seeders for seat types (`$3 / $6 / $9` base prices) and the initial Super Admin account.
+3. Develop authentication (shared login page and role-based redirects).
+
+After these tasks, development will continue with movie, cinema, hall/seat, and showtime management, seat selection, ticket booking, booking history, the admin dashboard, and final testing.
 
 ## Developer
 
