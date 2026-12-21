@@ -4,7 +4,7 @@
 
 **Project:** CineBook — Movie Ticket Booking System
 
-**Overall Status:** Eloquent Models (`User` reviewed; 8 models remaining)
+**Overall Status:** Eloquent Models (8 models created; relationships and seeders remaining)
 
 **Developer:** Individual Student
 
@@ -37,9 +37,11 @@
 
 - [x] Reviewed `app/Models/User.php` and confirmed it is correct (`Authenticatable`, `HasFactory`, `Notifiable`, `#[Fillable(['name', 'email', 'password'])]`, `#[Hidden(['password', 'remember_token'])]`, `hashed` password cast, with `role` and `status` intentionally excluded from `fillable`); confirmed `app/Models/` currently contains only `User.php`.
 
+- [x] Created all 8 remaining Eloquent models (`Movie`, `Cinema`, `Hall`, `SeatType`, `Seat`, `Showtime`, `Booking`, `BookingSeat`) with `#[Fillable]` attributes and `casts()` on `Movie`, `SeatType`, `Showtime`, `Booking`, and `BookingSeat`; `User.php` left unchanged.
+
 ## Current Stage
 
-Eloquent Models — `User.php` reviewed and confirmed. Ready to create the remaining 8 Eloquent models (`Movie`, `Cinema`, `Hall`, `SeatType`, `Seat`, `Showtime`, `Booking`, `BookingSeat`) one step at a time, then add relationships, seeders, and authentication.
+Eloquent Models — All 9 models exist (`User.php` unchanged + 8 new models with `fillable` and `casts`). Next up: Eloquent model relationships, then database seeders, then authentication.
 
 ## Pending Tasks
 
