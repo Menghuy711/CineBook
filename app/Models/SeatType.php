@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['name', 'base_price'])]
 class SeatType extends Model
@@ -13,5 +14,10 @@ class SeatType extends Model
         return [
             'base_price' => 'decimal:2',
         ];
+    }
+
+    public function seats() : HasMany {
+        return $this->hasMany(Seat::class);
+        
     }
 }

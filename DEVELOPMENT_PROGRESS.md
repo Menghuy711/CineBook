@@ -4,7 +4,7 @@
 
 **Project:** CineBook — Movie Ticket Booking System
 
-**Overall Status:** Eloquent Models (8 models created; relationships and seeders remaining)
+**Overall Status:** Eloquent Models — Relationships (in progress)
 
 **Developer:** Individual Student
 
@@ -39,9 +39,11 @@
 
 - [x] Created all 8 remaining Eloquent models (`Movie`, `Cinema`, `Hall`, `SeatType`, `Seat`, `Showtime`, `Booking`, `BookingSeat`) with `#[Fillable]` attributes and `casts()` on `Movie`, `SeatType`, `Showtime`, `Booking`, and `BookingSeat`; `User.php` left unchanged.
 
+- [x] Started Eloquent model relationships (passed `php -l`): `Cinema::halls()`, `Hall::cinema()`, `Hall::seats()`, `SeatType::seats()`, and `Seat::seatType()`.
+
 ## Current Stage
 
-Eloquent Models — All 9 models exist (`User.php` unchanged + 8 new models with `fillable` and `casts`). Next up: Eloquent model relationships, then database seeders, then authentication.
+Eloquent Models — Relationships (in progress). 5 relationships added across `Cinema`, `Hall`, `SeatType`, and `Seat`. Remaining relationships still need to be added before moving to database seeders and authentication.
 
 ## Pending Tasks
 
