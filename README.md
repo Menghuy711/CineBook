@@ -55,28 +55,26 @@ All three roles share one `users` table and one login page. After login, Laravel
 
 ## 6. Current Development Progress
 
-**Current Stage:** Eloquent Models — Relationships
+**Current Stage:** Authentication
 
 ### Completed
 - Project planning, requirements, and system rules (`PROJECT_CONTEXT.md`, `DEVELOPMENT_RULES.md`, `SYSTEM_REQUIREMENTS.md`).
 - Finalized Entity Relationship Diagram (`docs/CineBook_ERD.drawio`).
 - Laravel 13.47.0 configured and connected to MySQL 8.0.46 (`cinebook` database).
 - All 9 CineBook database tables created and verified in MySQL Workbench (`users`, `movies`, `cinemas`, `seat_types`, `halls`, `seats`, `showtimes`, `bookings`, `booking_seats`).
-- All 9 Eloquent models created (`User` reviewed and kept unchanged; `Movie`, `Cinema`, `Hall`, `SeatType`, `Seat`, `Showtime`, `Booking`, and `BookingSeat` created with fillable fields and casts).
+- All 9 Eloquent models created (`User` reviewed and kept safe; `Movie`, `Cinema`, `Hall`, `SeatType`, `Seat`, `Showtime`, `Booking`, and `BookingSeat` created with fillable fields and casts).
+- All 18 Eloquent model relationships (both sides of all 9 pairs) implemented, syntax-checked, and tested in Laravel Tinker with actual database records; temporary test records were cleaned up afterward.
+- Database seeders completed and verified (`SeatTypeSeeder` for `$3 / $6 / $9` base prices, `SuperAdminSeeder` for the initial Super Admin account, and `DatabaseSeeder`).
 
 ### Not Yet Completed
-- Eloquent model relationships.
-- Database seeders.
 - Authentication.
 - Feature development (movies, cinemas, halls/seats, showtimes, seat selection, ticket booking, booking history, admin dashboard) and final testing.
 
 ## 7. Upcoming Development Tasks
 
-1. Implement Eloquent relationships across all 9 models.
-2. Create database seeders for seat types (`$3 / $6 / $9` base prices) and the initial Super Admin account.
-3. Develop authentication (shared login page and role-based redirects).
-
-After these tasks, development will continue with movie, cinema, hall/seat, and showtime management, seat selection, ticket booking, booking history, the admin dashboard, and final testing.
+1. Review the existing Laravel authentication setup and plan the implementation.
+2. Develop authentication (shared login page, customer registration, logout, and role-based redirects for `customer`, `admin`, and `super_admin`).
+3. Continue with movie, cinema, hall/seat, and showtime management, seat selection, ticket booking, booking history, the admin dashboard, and final testing.
 
 ## Developer
 
