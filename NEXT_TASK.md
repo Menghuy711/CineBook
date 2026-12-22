@@ -2,35 +2,44 @@
 
 ## Current Stage
 
-Authentication — Ready to Start (Database, Models, Relationships & Seeders Completed).
+Authentication — In Progress (Core login/register/logout implemented; edge-case testing next).
 
 ## Current Situation
 
-- All 9 CineBook migration files ran via `php artisan migrate` (`11` total migrations `Ran`) and were verified in MySQL Workbench.
-- All 9 Eloquent models exist, passed `php -l`, and all 18 relationships (both sides of all 9 `HasMany` / `BelongsTo` pairs) were tested successfully in Laravel Tinker with actual database records.
-- Temporary test records were deleted after testing; final Tinker verification confirmed:
-  - `cinemas`: 0, `halls`: 0, `seats`: 0, `movies`: 0, `showtimes`: 0, `bookings`: 0, `booking_seats`: 0
-  - `seat_types`: 3 (original seeded records preserved)
-  - Super Admin (`superadmin@gmail.com`, role `super_admin`): `exists()` returned `true` (preserved)
-- **Database Seeders are completed and verified:**
-  - `database/seeders/SeatTypeSeeder.php`: seeded `Standard` (`$3.00`), `VIP` (`$6.00`), and `Premium` (`$9.00`) using `SeatType::updateOrCreate()`.
-  - `database/seeders/SuperAdminSeeder.php`: seeded initial Super Admin (`Super Admin`, `superadmin@gmail.com`, role `super_admin`, status `active`) using `User::updateOrCreate()`, with `role` and `status` assigned directly (kept out of `fillable`) and password hashed via the `User` model's `hashed` cast. *(Plaintext password intentionally omitted from docs.)*
-  - `database/seeders/DatabaseSeeder.php`: registered `SeatTypeSeeder` and `SuperAdminSeeder`, and removed temporary Test User factory creation.
-  - All 3 seeders passed `php -l` with no syntax errors; `php artisan db:seed` completed successfully and password hashing was verified via `Hash::check(...)` returning `true`.
-- Authentication and feature modules have not started yet.
+- Database migrations (9 tables), all 9 Eloquent models, all 18 relationships (tested with real records and cleaned up), and 3 seeders (`SeatTypeSeeder`, `SuperAdminSeeder`, `DatabaseSeeder`) are completed.
+- **Core Authentication is implemented locally** (all passed `php -l`):
+  - `app/Http/Controllers/AuthController.php`: `showLogin()`, `showRegister()`, `login()` (`active` status required, session regenerate, generic error message), `logout()` (invalidate session, regenerate CSRF token), and `register()` (unique email, min 8-char confirmed password, `User::create()`, auto-login, session regenerate).
+  - `routes/web.php`: `GET /login`, `POST /login`, `GET /register`, `POST /register`, `POST /logout`.
+  - Blade views: `resources/views/auth/login.blade.php` and `resources/views/auth/register.blade.php`.
+- **Happy-path testing completed:**
+  - Registration page displays, creates a `customer` with `active` status and hashed password in MySQL, and redirects to `/`.
+  - Login with the registered customer account succeeds and redirects to `/`.
+- **Still NOT completed / untested:**
+  - Duplicate email registration testing.
+  - Password confirmation failure testing.
+  - Invalid registration input testing.
+  - Login with incorrect credentials testing.
+  - Login rejection for inactive accounts.
+  - Logout testing.
+  - Role-based redirects for `customer`, `admin`, and `super_admin`.
+  - Dashboard implementation.
+  - Authentication middleware and route protection.
+  - Final authentication security review.
 - Workflow note: The developer writes the application code themselves and uses Antigravity only for updating progress files, Git, GitHub, inspection, and error diagnosis.
-- `DEVELOPMENT_PROGRESS.md` and `README.md` have been updated.
+- `DEVELOPMENT_PROGRESS.md` has been updated.
 
 ## Next Main Goal
 
-Develop **Authentication** (shared login page, customer registration, logout, and role-based redirects for `customer`, `admin`, and `super_admin`), one step at a time.
+Continue **Authentication testing**, starting with **duplicate email registration**, then complete the remaining auth tests, role-based redirects, dashboards, route protection, and security review.
 
 ## Tasks to Do Next
 
-1. Review the existing Laravel authentication setup and plan the implementation (one shared login page, customer registration, logout, and role-based redirects for `customer`, `admin`, and `super_admin`).
-2. Implement Authentication step by step (keeping `role` and `status` out of `User.php`'s `fillable` list) and test each part.
-3. Continue with the remaining approved features: movie management, cinema management, hall and seat management, showtime management, seat selection, ticket booking, booking history, and admin dashboard.
-4. Update `DEVELOPMENT_PROGRESS.md` and `NEXT_TASK.md`, then commit and push after testing.
+1. Test **duplicate email registration** (confirm Laravel rejects an already-registered email and shows an error message).
+2. Test password confirmation failure and invalid registration inputs.
+3. Test login with incorrect credentials and login rejection for an `inactive` account.
+4. Test logout (confirm session invalidation and CSRF token regeneration).
+5. Implement role-based redirects (`customer`, `admin`, `super_admin`), dashboards, and authentication middleware / route protection.
+6. Perform a final authentication security review, then update `DEVELOPMENT_PROGRESS.md` and `NEXT_TASK.md` and commit/push after testing.
 
 ## Instructions for AI Assistants
 

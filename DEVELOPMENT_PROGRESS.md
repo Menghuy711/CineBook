@@ -4,7 +4,7 @@
 
 **Project:** CineBook — Movie Ticket Booking System
 
-**Overall Status:** Database, Models, Relationships & Seeders Completed — Ready for Authentication
+**Overall Status:** Authentication (In Progress — Core routes, views, and happy-path tests complete)
 
 **Developer:** Individual Student
 
@@ -71,9 +71,18 @@
   - `User` (Super Admin): `Super Admin` (`superadmin@gmail.com`), role `super_admin`, status `active` (assigned directly outside `fillable`, using `updateOrCreate()`).
   - Password hashing verified via `Hash::check(...)` returning `true` (password not recorded in documentation for security).
 
+- [x] Implemented core authentication locally (syntax-checked `php -l` on `AuthController.php` and `routes/web.php`):
+  - `app/Http/Controllers/AuthController.php`: `showLogin()`, `showRegister()`, `login()` (validates email/password, requires `active` status, regenerates session on success, generic error on failure), `logout()` (logs out, invalidates session, regenerates CSRF token), and `register()` (validates name/unique email/min 8-char confirmed password, creates customer via `User::create()`, auto-logs in, regenerates session).
+  - `routes/web.php`: `GET /login`, `POST /login`, `GET /register`, `POST /register`, `POST /logout`.
+  - Blade views: `resources/views/auth/login.blade.php` and `resources/views/auth/register.blade.php`.
+- [x] Verified initial authentication happy-path tests:
+  - Registration page displays correctly and creates a customer record in MySQL with automatic `customer` role, `active` status, and hashed password.
+  - Successful registration redirects to `/`.
+  - Login with the registered customer account succeeds and redirects to `/`.
+
 ## Current Stage
 
-Authentication — Database migrations, Eloquent models, all 18 relationships (tested with actual database records and cleaned up), and database seeders are completed. Next main task: Authentication (start by reviewing the existing Laravel authentication setup and planning the implementation).
+Authentication (In Progress) — Core login, register, and logout implementation and happy-path tests are complete. Remaining authentication tests (starting with duplicate email registration), role-based redirects, dashboards, route protection, and final security review are still pending.
 
 ## Pending Tasks
 
@@ -93,7 +102,7 @@ Authentication — Database migrations, Eloquent models, all 18 relationships (t
 
 - [x] Create and run the 9 database migrations (all 11 migrations `Ran`; verified in MySQL Workbench).
 - [x] Create database seeders (`seat_types` starting prices `$3`, `$6`, `$9`, and initial Super Admin account).
-- [ ] Develop authentication.
+- [ ] Develop authentication (in progress — remaining: duplicate email / validation / failed login / inactive login / logout testing, role-based redirects, dashboards, auth middleware & route protection, final security review).
 - [ ] Develop movie management.
 - [ ] Develop cinema management.
 - [ ] Develop hall and seat management.
