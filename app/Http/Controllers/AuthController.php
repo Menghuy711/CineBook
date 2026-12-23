@@ -35,7 +35,25 @@ class AuthController extends Controller
         ])) {
             $request->session()->regenerate();
 
-            return redirect()->intended('/');
+            $user = Auth::user();
+
+            if ($user->role === 'customer') {
+                return redirect()->intended('/customer/dashboard');
+            }
+
+            if ($user->role === 'admin') {
+                return redirect()->intended('/admin/dashboard');
+            }
+
+            if ($user->role === 'super_admin') {
+                return redirect()->intended('/super-admin/dashboard');
+            }
+
+            Auth::logout();
+
+            return redirect('/login')->withErrors([
+                'email' => 'Your account has an invalid role.',
+            ]);
         }
 
         return back()->withErrors([

@@ -18,3 +18,17 @@ Route::post('/register', [AuthController::class, 'register'])->name('register.su
 
 // ----- LOGOUT -----
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// ----- DASHBOARD -----
+// ====== Customer =====
+Route::get('/customer/dashboard', function () {
+    return view('customer.dashboard');
+})->name('customer.dashboard');
+// ====== Admin =====
+Route::get('/admin/dashboard', function () {
+    return view('admin.dashboard');
+})->name('admin.dashboard');
+// ====== Super Admin =====
+Route::get('/super-admin/dashboard', function () {
+    return view('super_admin.dashboard');
+})->name('super_admin.dashboard');

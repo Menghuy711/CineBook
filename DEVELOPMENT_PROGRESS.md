@@ -4,7 +4,7 @@
 
 **Project:** CineBook — Movie Ticket Booking System
 
-**Overall Status:** Authentication (In Progress — Core routes, views, and all auth tests complete; role-based redirects & dashboards next)
+**Overall Status:** Authentication (In Progress — Core auth tests & role-based redirects complete; dashboards & middleware next)
 
 **Developer:** Individual Student
 
@@ -87,9 +87,18 @@
   - Invalid registration input tests passed (via Laravel Validator matching `AuthController::register()` rules): empty fields, invalid email format, short password (7 chars), password mismatch, name > 255 chars, and duplicate email.
   - Incorrect login credentials and inactive account login rejection tests passed (via `Auth::attempt` with `DB::beginTransaction()`/`rollBack()` so no temp data remained): wrong email rejected, wrong password rejected, inactive account with right password rejected, active account allowed.
 
+- [x] Implemented and tested role-based redirects after login (`AuthController::login()`) and added the 3 dashboard routes (`routes/web.php`):
+  - `customer` → `/customer/dashboard` (`customer.dashboard`) — PASS
+  - `admin` → `/admin/dashboard` (`admin.dashboard`) — PASS
+  - `super_admin` → `/super-admin/dashboard` (`super_admin.dashboard`) — PASS
+  - Invalid role logs user out and redirects to `/login` with an error — PASS
+  - Incorrect credentials still rejected — PASS
+  - Temporary test users rolled back cleanly via `DB::rollBack()`.
+  - *Note:* The 3 dashboard Blade views (`customer/dashboard.blade.php`, `admin/dashboard.blade.php`, `super_admin/dashboard.blade.php`) exist as empty files and have not been filled in yet.
+
 ## Current Stage
 
-Authentication (In Progress) — Registration, Login, Logout, validation, incorrect credentials, and inactive account tests are complete. Next: role-based redirects (`customer`, `admin`, `super_admin`), dashboards, authentication middleware & route protection, and final security review.
+Authentication (In Progress) — Core auth tests and role-based redirects are complete. Next: basic placeholder dashboard views, authentication middleware & role-based route protection, and final security review.
 
 ## Pending Tasks
 
@@ -109,7 +118,7 @@ Authentication (In Progress) — Registration, Login, Logout, validation, incorr
 
 - [x] Create and run the 9 database migrations (all 11 migrations `Ran`; verified in MySQL Workbench).
 - [x] Create database seeders (`seat_types` starting prices `$3`, `$6`, `$9`, and initial Super Admin account).
-- [ ] Develop authentication (in progress — remaining: role-based redirects, dashboards, auth middleware & route protection, final security review).
+- [ ] Develop authentication (in progress — remaining: dashboard view content, auth middleware & role-based route protection, final security review).
 - [ ] Develop movie management.
 - [ ] Develop cinema management.
 - [ ] Develop hall and seat management.
