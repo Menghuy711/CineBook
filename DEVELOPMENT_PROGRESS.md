@@ -4,7 +4,7 @@
 
 **Project:** CineBook — Movie Ticket Booking System
 
-**Overall Status:** Authentication (In Progress — Registration, Login, Duplicate Email, Password Confirmation & Logout tests complete)
+**Overall Status:** Authentication (In Progress — Core routes, views, and all auth tests complete; role-based redirects & dashboards next)
 
 **Developer:** Individual Student
 
@@ -84,10 +84,12 @@
   - Password confirmation test completed.
   - Added a Logout `POST` form with CSRF protection (`@csrf`) to `resources/views/welcome.blade.php`.
   - Logout functionality tested successfully (redirects to homepage `/` and navigation changes back to `Log in` and `Register`).
+  - Invalid registration input tests passed (via Laravel Validator matching `AuthController::register()` rules): empty fields, invalid email format, short password (7 chars), password mismatch, name > 255 chars, and duplicate email.
+  - Incorrect login credentials and inactive account login rejection tests passed (via `Auth::attempt` with `DB::beginTransaction()`/`rollBack()` so no temp data remained): wrong email rejected, wrong password rejected, inactive account with right password rejected, active account allowed.
 
 ## Current Stage
 
-Authentication (In Progress) — Registration, Login, duplicate email validation, password confirmation, and Logout tests are complete. Next: invalid registration input testing, incorrect credentials login testing, inactive account login rejection testing, role-based redirects, dashboards, route protection, and final security review.
+Authentication (In Progress) — Registration, Login, Logout, validation, incorrect credentials, and inactive account tests are complete. Next: role-based redirects (`customer`, `admin`, `super_admin`), dashboards, authentication middleware & route protection, and final security review.
 
 ## Pending Tasks
 
@@ -107,7 +109,7 @@ Authentication (In Progress) — Registration, Login, duplicate email validation
 
 - [x] Create and run the 9 database migrations (all 11 migrations `Ran`; verified in MySQL Workbench).
 - [x] Create database seeders (`seat_types` starting prices `$3`, `$6`, `$9`, and initial Super Admin account).
-- [ ] Develop authentication (in progress — remaining: invalid registration input / incorrect credentials / inactive account login testing, role-based redirects, dashboards, auth middleware & route protection, final security review).
+- [ ] Develop authentication (in progress — remaining: role-based redirects, dashboards, auth middleware & route protection, final security review).
 - [ ] Develop movie management.
 - [ ] Develop cinema management.
 - [ ] Develop hall and seat management.

@@ -2,7 +2,7 @@
 
 ## Current Stage
 
-Authentication — In Progress (Registration, Login, Duplicate Email, Password Confirmation & Logout tests complete).
+Authentication — In Progress (All core auth tests passed; role-based redirects, dashboards & middleware next).
 
 ## Current Situation
 
@@ -18,10 +18,9 @@ Authentication — In Progress (Registration, Login, Duplicate Email, Password C
   - Duplicate email validation tested successfully (displays `"The email has already been taken."`).
   - Password confirmation test completed.
   - Logout tested successfully (redirects to `/` and navigation changes back to `Log in` and `Register`).
-- **Still NOT completed / untested:**
-  - Invalid registration input testing.
-  - Login with incorrect credentials testing.
-  - Login rejection for inactive accounts.
+  - Invalid registration input tests passed via Laravel Validator (`AuthController::register()` rules): empty fields, invalid email format, short password (7 chars), password mismatch, name > 255 chars, duplicate email.
+  - Incorrect login credentials & inactive account tests passed via `Auth::attempt` (temporary user rolled back via `DB::rollBack()`): wrong email rejected, wrong password rejected, inactive account rejected, active account allowed.
+- **Still NOT completed:**
   - Role-based redirects for `customer`, `admin`, and `super_admin`.
   - Dashboard implementation.
   - Authentication middleware and route protection.
@@ -31,15 +30,14 @@ Authentication — In Progress (Registration, Login, Duplicate Email, Password C
 
 ## Next Main Goal
 
-Continue **Authentication testing**, starting with **invalid registration input testing**, then complete the remaining auth tests, role-based redirects, dashboards, route protection, and security review.
+Implement **role-based redirects** (`customer`, `admin`, `super_admin`), **dashboards**, and **authentication middleware / route protection**, then perform a final authentication security review.
 
 ## Tasks to Do Next
 
-1. Test **invalid registration inputs** (for example: empty/invalid fields or password shorter than 8 characters).
-2. Test login with incorrect credentials (wrong email or wrong password).
-3. Test login rejection for an `inactive` account.
-4. Implement role-based redirects (`customer`, `admin`, `super_admin`), dashboards, and authentication middleware / route protection.
-5. Perform a final authentication security review, then update `DEVELOPMENT_PROGRESS.md` and `NEXT_TASK.md` and commit/push after testing.
+1. Plan and implement role-based redirects after login (`customer`, `admin`, `super_admin`).
+2. Create basic dashboard views/routes for each role.
+3. Add authentication and role-based middleware to protect routes.
+4. Perform a final authentication security review, then update `DEVELOPMENT_PROGRESS.md` and `NEXT_TASK.md` and commit/push after testing.
 
 ## Instructions for AI Assistants
 
