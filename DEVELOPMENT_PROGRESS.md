@@ -4,7 +4,7 @@
 
 **Project:** CineBook — Movie Ticket Booking System
 
-**Overall Status:** Authentication (In Progress — Core routes, views, and happy-path tests complete)
+**Overall Status:** Authentication (In Progress — Registration, Login, Duplicate Email, Password Confirmation & Logout tests complete)
 
 **Developer:** Individual Student
 
@@ -79,10 +79,15 @@
   - Registration page displays correctly and creates a customer record in MySQL with automatic `customer` role, `active` status, and hashed password.
   - Successful registration redirects to `/`.
   - Login with the registered customer account succeeds and redirects to `/`.
+- [x] Verified additional authentication tests:
+  - Duplicate email registration validation tested successfully (Laravel displays: `"The email has already been taken."`).
+  - Password confirmation test completed.
+  - Added a Logout `POST` form with CSRF protection (`@csrf`) to `resources/views/welcome.blade.php`.
+  - Logout functionality tested successfully (redirects to homepage `/` and navigation changes back to `Log in` and `Register`).
 
 ## Current Stage
 
-Authentication (In Progress) — Core login, register, and logout implementation and happy-path tests are complete. Remaining authentication tests (starting with duplicate email registration), role-based redirects, dashboards, route protection, and final security review are still pending.
+Authentication (In Progress) — Registration, Login, duplicate email validation, password confirmation, and Logout tests are complete. Next: invalid registration input testing, incorrect credentials login testing, inactive account login rejection testing, role-based redirects, dashboards, route protection, and final security review.
 
 ## Pending Tasks
 
@@ -102,7 +107,7 @@ Authentication (In Progress) — Core login, register, and logout implementation
 
 - [x] Create and run the 9 database migrations (all 11 migrations `Ran`; verified in MySQL Workbench).
 - [x] Create database seeders (`seat_types` starting prices `$3`, `$6`, `$9`, and initial Super Admin account).
-- [ ] Develop authentication (in progress — remaining: duplicate email / validation / failed login / inactive login / logout testing, role-based redirects, dashboards, auth middleware & route protection, final security review).
+- [ ] Develop authentication (in progress — remaining: invalid registration input / incorrect credentials / inactive account login testing, role-based redirects, dashboards, auth middleware & route protection, final security review).
 - [ ] Develop movie management.
 - [ ] Develop cinema management.
 - [ ] Develop hall and seat management.

@@ -2,7 +2,7 @@
 
 ## Current Stage
 
-Authentication — In Progress (Core login/register/logout implemented; edge-case testing next).
+Authentication — In Progress (Registration, Login, Duplicate Email, Password Confirmation & Logout tests complete).
 
 ## Current Situation
 
@@ -11,16 +11,17 @@ Authentication — In Progress (Core login/register/logout implemented; edge-cas
   - `app/Http/Controllers/AuthController.php`: `showLogin()`, `showRegister()`, `login()` (`active` status required, session regenerate, generic error message), `logout()` (invalidate session, regenerate CSRF token), and `register()` (unique email, min 8-char confirmed password, `User::create()`, auto-login, session regenerate).
   - `routes/web.php`: `GET /login`, `POST /login`, `GET /register`, `POST /register`, `POST /logout`.
   - Blade views: `resources/views/auth/login.blade.php` and `resources/views/auth/register.blade.php`.
-- **Happy-path testing completed:**
+  - Logout `POST` form with `@csrf` protection added to `resources/views/welcome.blade.php`.
+- **Completed authentication tests:**
   - Registration page displays, creates a `customer` with `active` status and hashed password in MySQL, and redirects to `/`.
   - Login with the registered customer account succeeds and redirects to `/`.
+  - Duplicate email validation tested successfully (displays `"The email has already been taken."`).
+  - Password confirmation test completed.
+  - Logout tested successfully (redirects to `/` and navigation changes back to `Log in` and `Register`).
 - **Still NOT completed / untested:**
-  - Duplicate email registration testing.
-  - Password confirmation failure testing.
   - Invalid registration input testing.
   - Login with incorrect credentials testing.
   - Login rejection for inactive accounts.
-  - Logout testing.
   - Role-based redirects for `customer`, `admin`, and `super_admin`.
   - Dashboard implementation.
   - Authentication middleware and route protection.
@@ -30,16 +31,15 @@ Authentication — In Progress (Core login/register/logout implemented; edge-cas
 
 ## Next Main Goal
 
-Continue **Authentication testing**, starting with **duplicate email registration**, then complete the remaining auth tests, role-based redirects, dashboards, route protection, and security review.
+Continue **Authentication testing**, starting with **invalid registration input testing**, then complete the remaining auth tests, role-based redirects, dashboards, route protection, and security review.
 
 ## Tasks to Do Next
 
-1. Test **duplicate email registration** (confirm Laravel rejects an already-registered email and shows an error message).
-2. Test password confirmation failure and invalid registration inputs.
-3. Test login with incorrect credentials and login rejection for an `inactive` account.
-4. Test logout (confirm session invalidation and CSRF token regeneration).
-5. Implement role-based redirects (`customer`, `admin`, `super_admin`), dashboards, and authentication middleware / route protection.
-6. Perform a final authentication security review, then update `DEVELOPMENT_PROGRESS.md` and `NEXT_TASK.md` and commit/push after testing.
+1. Test **invalid registration inputs** (for example: empty/invalid fields or password shorter than 8 characters).
+2. Test login with incorrect credentials (wrong email or wrong password).
+3. Test login rejection for an `inactive` account.
+4. Implement role-based redirects (`customer`, `admin`, `super_admin`), dashboards, and authentication middleware / route protection.
+5. Perform a final authentication security review, then update `DEVELOPMENT_PROGRESS.md` and `NEXT_TASK.md` and commit/push after testing.
 
 ## Instructions for AI Assistants
 

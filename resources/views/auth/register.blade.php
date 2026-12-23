@@ -23,8 +23,9 @@
                 type="text"
                 id="name"
                 name="name"
-                placeholder="Enter your full name"
+                placeholder="Enter your full name" 
                 value="{{ old('name') }}"
+                
                 required>
 
             @error('name')
