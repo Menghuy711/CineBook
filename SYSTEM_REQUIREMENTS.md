@@ -12,7 +12,7 @@
   - HTML
   - CSS
   - JavaScript
-  - Bootstrap
+  - Tailwind CSS
 
 ## 2. User Roles
 

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineBook Customer Dashboard</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+
+<body class="min-h-screen bg-gray-100 text-gray-900">
+    <div class="mx-auto max-w-2xl px-4 py-12">
+        <div class="rounded-lg bg-white p-8 shadow-sm">
+            <h1 class="mb-3 text-2xl font-bold">CineBook Customer Dashboard</h1>
+
+            <p class="mb-2 text-lg">
+                Welcome, <strong>{{ auth()->user()?->name ?? 'Guest' }}</strong>!
+            </p>
+
+            <p class="mb-6 text-green-700">
+                You are logged in as a customer.
+            </p>
+
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button
+                    type="submit"
+                    class="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
+                >
+                    Logout
+                </button>
+            </form>
+        </div>
+    </div>
+</body>
+
+</html>

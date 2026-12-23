@@ -26,7 +26,7 @@ The main purpose of CineBook is to make movie ticket booking easier and more con
 
 - Backend: Laravel (PHP)
 - Database: MySQL
-- Frontend: HTML, CSS, JavaScript, Bootstrap
+- Frontend: HTML, CSS, JavaScript, Tailwind CSS
 - Code Editor: Google Antigravity
 - Version Control: Git and GitHub
 

@@ -18,7 +18,7 @@ To keep the project focused and achievable, CineBook does not include AI chatbot
 
 - **Backend:** Laravel 13.47.0 (PHP 8.5.10)
 - **Database:** MySQL 8.0.46
-- **Frontend:** HTML, CSS, JavaScript, Bootstrap
+- **Frontend:** HTML, CSS, JavaScript, Tailwind CSS
 - **Package Manager:** Composer 2.10.3
 - **Version Control:** Git and GitHub
 

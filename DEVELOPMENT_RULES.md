@@ -21,7 +21,7 @@ The developer is a beginner and needs clear, patient, step-by-step guidance.
 
 - Use Laravel and PHP for backend development.
 - Use MySQL for the database.
-- Use Bootstrap for frontend styling.
+- Use Tailwind CSS for frontend styling.
 - Follow Laravel best practices.
 - Write clean, readable, beginner-friendly code.
 - Use meaningful names for variables, functions, and files.
