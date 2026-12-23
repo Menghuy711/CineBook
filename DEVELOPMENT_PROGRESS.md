@@ -4,7 +4,7 @@
 
 **Project:** CineBook — Movie Ticket Booking System
 
-**Overall Status:** Authentication (In Progress — Core auth tests & role-based redirects complete; dashboards & middleware next)
+**Overall Status:** Authentication (In Progress — Customer Dashboard complete; Admin & Super Admin dashboards and middleware next)
 
 **Developer:** Individual Student
 
@@ -96,9 +96,12 @@
   - Temporary test users rolled back cleanly via `DB::rollBack()`.
   - *Note:* The 3 dashboard Blade views (`customer/dashboard.blade.php`, `admin/dashboard.blade.php`, `super_admin/dashboard.blade.php`) exist as empty files and have not been filled in yet.
 
+- [x] Switched frontend styling from Bootstrap to Tailwind CSS (already installed in Laravel 13; ran `npm install` and `npm run build`; updated project documentation).
+- [x] Completed **Task 1.1 — Customer Dashboard** (`resources/views/customer/dashboard.blade.php`) using Tailwind CSS (`@vite`): displays title, welcome message with logged-in user's name, login confirmation, and Logout `POST` form with `@csrf`.
+
 ## Current Stage
 
-Authentication (In Progress) — Core auth tests and role-based redirects are complete. Next: basic placeholder dashboard views, authentication middleware & role-based route protection, and final security review.
+Authentication (In Progress) — Core auth tests, role-based redirects, Tailwind CSS switch, and Customer Dashboard are complete. Next: **Task 2 — Admin Dashboard**, then Super Admin Dashboard, authentication & role-based middleware, and final security review.
 
 ## Pending Tasks
 
@@ -118,7 +121,7 @@ Authentication (In Progress) — Core auth tests and role-based redirects are co
 
 - [x] Create and run the 9 database migrations (all 11 migrations `Ran`; verified in MySQL Workbench).
 - [x] Create database seeders (`seat_types` starting prices `$3`, `$6`, `$9`, and initial Super Admin account).
-- [ ] Develop authentication (in progress — remaining: dashboard view content, auth middleware & role-based route protection, final security review).
+- [ ] Develop authentication (in progress — remaining: Admin Dashboard, Super Admin Dashboard, auth middleware & role-based route protection, final security review).
 - [ ] Develop movie management.
 - [ ] Develop cinema management.
 - [ ] Develop hall and seat management.

@@ -2,42 +2,37 @@
 
 ## Current Stage
 
-Authentication — In Progress (Core auth tests & role-based redirects complete; dashboard views & middleware next).
+Authentication — In Progress (Customer Dashboard complete; **Task 2 — Admin Dashboard** is next).
 
 ## Current Situation
 
 - Database migrations (9 tables), all 9 Eloquent models, all 18 relationships (tested with real records and cleaned up), and 3 seeders (`SeatTypeSeeder`, `SuperAdminSeeder`, `DatabaseSeeder`) are completed.
-- **Core Authentication & Role-Based Redirects are implemented locally** (all passed `php -l`):
-  - `app/Http/Controllers/AuthController.php`: `showLogin()`, `showRegister()`, `login()` (`active` status required, session regenerate, role-based redirects for `customer`, `admin`, `super_admin`, logs out invalid role, generic error message), `logout()` (invalidate session, regenerate CSRF token), and `register()` (unique email, min 8-char confirmed password, `User::create()`, auto-login, session regenerate).
-  - `routes/web.php`: `GET /login`, `POST /login`, `GET /register`, `POST /register`, `POST /logout`, plus dashboard routes `GET /customer/dashboard`, `GET /admin/dashboard`, `GET /super-admin/dashboard`.
-  - Blade views: `resources/views/auth/login.blade.php` and `resources/views/auth/register.blade.php`.
-  - Logout `POST` form with `@csrf` protection added to `resources/views/welcome.blade.php`.
-  - Empty dashboard placeholder files created: `resources/views/customer/dashboard.blade.php`, `resources/views/admin/dashboard.blade.php`, `resources/views/super_admin/dashboard.blade.php`.
-- **Completed authentication tests:**
-  - Registration, login, duplicate email (`"The email has already been taken."`), password confirmation, logout, invalid registration inputs (6 cases), wrong email/password, and inactive account rejection.
-  - Role-based login redirects tested via `AuthController::login()` (with `DB::rollBack()`):
-    - `customer` → `/customer/dashboard` (PASS)
-    - `admin` → `/admin/dashboard` (PASS)
-    - `super_admin` → `/super-admin/dashboard` (PASS)
-    - Invalid role logged out and redirected to `/login` (PASS)
-    - Wrong password still rejected (PASS)
+- Frontend styling switched from Bootstrap to **Tailwind CSS** (installed via `npm install` and built via `npm run build`; docs updated).
+- **Core Authentication & Role-Based Redirects are completed and tested** (`AuthController.php`, `routes/web.php`, `login.blade.php`, `register.blade.php`, Logout `POST` form on `welcome.blade.php`).
+- **Completed dashboard views:**
+  - `resources/views/customer/dashboard.blade.php` (**Customer Dashboard**) — completed with Tailwind CSS (`@vite`), title, welcome message with logged-in user's name, login confirmation, and Logout `POST` form with `@csrf`.
+- **Empty dashboard placeholder files still pending:**
+  - `resources/views/admin/dashboard.blade.php`
+  - `resources/views/super_admin/dashboard.blade.php`
 - **Still NOT completed:**
-  - Basic dashboard view content for `customer`, `admin`, and `super_admin` (currently empty files).
-  - Authentication middleware and role-based route protection.
-  - Final authentication security review (and `README.md` update after role-based auth is complete).
+  - Admin Dashboard content (**Task 2**).
+  - Super Admin Dashboard content.
+  - Authentication middleware (`auth`) and role-based route protection.
+  - Final authentication security review.
 - Workflow note: The developer writes the application code themselves and uses Antigravity only for updating progress files, Git, GitHub, inspection, and error diagnosis.
 - `DEVELOPMENT_PROGRESS.md` has been updated.
 
 ## Next Main Goal
 
-Add basic placeholder content to the 3 dashboard views, then implement **authentication middleware and role-based route protection**, followed by a final authentication security review.
+**Task 2 — Admin Dashboard**: add simple Tailwind CSS content to `resources/views/admin/dashboard.blade.php`, then complete the Super Admin Dashboard and add authentication & role-based middleware.
 
 ## Tasks to Do Next
 
-1. Add simple placeholder content (title, logged-in user info, and Logout `POST` form with `@csrf`) to the 3 empty dashboard views (`customer/dashboard.blade.php`, `admin/dashboard.blade.php`, `super_admin/dashboard.blade.php`).
-2. Add authentication middleware (`auth`) and role-based middleware so users can only access their own dashboard.
-3. Test route protection (guests redirected to `/login`, wrong role blocked).
-4. Perform a final authentication security review, update `README.md`, `DEVELOPMENT_PROGRESS.md`, and `NEXT_TASK.md`, then commit and push.
+1. **Task 2 — Admin Dashboard:** add title, welcome message with logged-in user's name, confirmation text, and Logout `POST` form with `@csrf` to `resources/views/admin/dashboard.blade.php` using **Tailwind CSS** (`@vite`).
+2. Add simple Tailwind CSS content to `resources/views/super_admin/dashboard.blade.php`.
+3. Add authentication middleware (`auth`) and role-based middleware so users can only access their own dashboard.
+4. Test route protection (guests redirected to `/login`, wrong role blocked).
+5. Perform a final authentication security review, update `README.md`, `DEVELOPMENT_PROGRESS.md`, and `NEXT_TASK.md`, then commit and push.
 
 ## Instructions for AI Assistants
 
