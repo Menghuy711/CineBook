@@ -4,7 +4,7 @@
 
 **Project:** CineBook — Movie Ticket Booking System
 
-**Overall Status:** Authentication (In Progress — Customer Dashboard complete; Admin & Super Admin dashboards and middleware next)
+**Overall Status:** Authentication & Role-Based Dashboards Complete (as of December 24, 2026) — Next: Movie Management
 
 **Developer:** Individual Student
 
@@ -94,14 +94,34 @@
   - Invalid role logs user out and redirects to `/login` with an error — PASS
   - Incorrect credentials still rejected — PASS
   - Temporary test users rolled back cleanly via `DB::rollBack()`.
-  - *Note:* At that step, the 3 dashboard Blade views (`customer/dashboard.blade.php`, `admin/dashboard.blade.php`, `super_admin/dashboard.blade.php`) existed as empty files; the Customer Dashboard has since been completed below, while Admin and Super Admin dashboards remain empty.
+  - *Note:* At that step, the 3 dashboard Blade views (`customer/dashboard.blade.php`, `admin/dashboard.blade.php`, `super_admin/dashboard.blade.php`) existed as empty files; all three dashboards have since been completed below.
 
-- [x] Switched frontend styling from Bootstrap to Tailwind CSS (already installed in Laravel 13; ran `npm install` and `npm run build`; updated project documentation).
-- [x] Completed **Task 1.1 — Customer Dashboard** (`resources/views/customer/dashboard.blade.php`) using Tailwind CSS (`@vite`): displays title, welcome message with logged-in user's name, login confirmation, and Logout `POST` form with `@csrf`.
+- [x] Switched frontend styling from Bootstrap to Tailwind CSS 4 (already installed in Laravel 13; ran `npm install` and `npm run build`; updated project documentation).
+- [x] Completed **Task 1.1 — Customer Dashboard** (`resources/views/customer/dashboard.blade.php`) using Tailwind CSS 4 (`@vite`): displays title, welcome message with logged-in user's name, login confirmation, and Logout `POST` form with `@csrf`.
+- [x] Completed **Admin Dashboard** (`resources/views/admin/dashboard.blade.php`) using Tailwind CSS 4 (`@vite`): displays title, welcome message with logged-in user's name, 6 management cards, and Logout `POST` form with `@csrf`.
+- [x] Completed **Super Admin Dashboard** (`resources/views/super_admin/dashboard.blade.php`) using Tailwind CSS 4 (`@vite`): displays title, welcome message with logged-in user's name, all 6 Admin management cards plus **Admin Account Management**, and Logout `POST` form with `@csrf`.
+- [x] Hardened authentication (`app/Http/Controllers/AuthController.php`, `routes/web.php`):
+  - Login rate limiting (maximum 5 failed attempts per email/IP within 60 seconds; cleared on successful login).
+  - Direct role-based redirects using `redirect()->route(...)` for `customer`, `admin`, and `super_admin`.
+  - Session invalidation and CSRF token regeneration on invalid role.
+  - `guest` middleware applied to `/login` and `/register` routes; `auth` middleware applied to `POST /logout`.
+- [x] Implemented `app/Http/Middleware/RoleMiddleware.php` and registered the `'role'` alias in `bootstrap/app.php`:
+  - Verifies an authenticated user exists, matches the required role, and has `status === 'active'`; returns HTTP `403` otherwise.
+  - Dashboard routes protected with `['auth', 'role:customer']`, `['auth', 'role:admin']`, and `['auth', 'role:super_admin']`.
+  - Enforces **Option A** intentionally: Super Admin has all Admin management features through the Super Admin Dashboard and must not access `/admin/dashboard` directly.
+- [x] Fixed the Dashboard link in `resources/views/welcome.blade.php`:
+  - Routes authenticated users to their role-specific dashboard (`customer.dashboard`, `admin.dashboard`, or `super_admin.dashboard`).
+  - Restored Tailwind CSS classes and kept the Logout form protected with `POST` and `@csrf`.
+  - Manually tested Customer, Admin, and Super Admin Dashboard links successfully.
+- [x] Ran testing and frontend build verification (December 24, 2026):
+  - Created `tests/Feature/AuthenticationTest.php` using `RefreshDatabase` and SQLite in-memory (`:memory:`).
+  - Full automated test suite (`php artisan test`) passed: **4 tests passed, 5 assertions**.
+  - Manual role-based access tests passed.
+  - `npm run build` completed successfully (the optional `fontaine` warning is not a build failure).
 
 ## Current Stage
 
-Authentication (In Progress) — Core auth tests, role-based redirects, Tailwind CSS switch, and Customer Dashboard are complete. Next: **Task 2 — Admin Dashboard**, then Super Admin Dashboard, authentication & role-based middleware, and final security review.
+Authentication & Role-Based Dashboards Complete (as of December 24, 2026) — Core authentication, security hardening, all three Tailwind CSS 4 dashboards, `RoleMiddleware` with Option A route protection, the welcome page Dashboard link fix, automated/manual tests, and `npm run build` are complete. Next planned development stage: **Movie Management**.
 
 ## Pending Tasks
 
@@ -121,15 +141,15 @@ Authentication (In Progress) — Core auth tests, role-based redirects, Tailwind
 
 - [x] Create and run the 9 database migrations (all 11 migrations `Ran`; verified in MySQL Workbench).
 - [x] Create database seeders (`seat_types` starting prices `$3`, `$6`, `$9`, and initial Super Admin account).
-- [ ] Develop authentication (in progress — remaining: Admin Dashboard, Super Admin Dashboard, auth middleware & role-based route protection, final security review).
-- [ ] Develop movie management.
+- [x] Develop authentication (completed December 24, 2026 — core auth, hardening, all 3 dashboards, `RoleMiddleware`, welcome page Dashboard link fix, manual role-based access tests, and initial automated tests passing).
+- [ ] Develop movie management (next planned stage).
 - [ ] Develop cinema management.
 - [ ] Develop hall and seat management.
 - [ ] Develop showtime management.
 - [ ] Develop seat selection.
 - [ ] Develop ticket booking.
 - [ ] Develop booking history.
-- [ ] Develop admin dashboard.
+- [x] Develop admin dashboard (base dashboard view completed December 24, 2026; management CRUD features pending).
 
 ### Finalization
 

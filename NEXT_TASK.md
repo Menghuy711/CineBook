@@ -2,37 +2,42 @@
 
 ## Current Stage
 
-Authentication — In Progress (Customer Dashboard complete; **Task 2 — Admin Dashboard** is next).
+Authentication & Role-Based Dashboards Complete (as of December 24, 2026) — Ready to plan **Movie Management**.
 
 ## Current Situation
 
 - Database migrations (9 tables), all 9 Eloquent models, all 18 relationships (tested with real records and cleaned up), and 3 seeders (`SeatTypeSeeder`, `SuperAdminSeeder`, `DatabaseSeeder`) are completed.
-- Frontend styling switched from Bootstrap to **Tailwind CSS** (installed via `npm install` and built via `npm run build`; docs updated).
-- **Core Authentication & Role-Based Redirects are completed and tested** (`AuthController.php`, `routes/web.php`, `login.blade.php`, `register.blade.php`, Logout `POST` form on `welcome.blade.php`).
-- **Completed dashboard views:**
-  - `resources/views/customer/dashboard.blade.php` (**Customer Dashboard**) — completed with Tailwind CSS (`@vite`), title, welcome message with logged-in user's name, login confirmation, and Logout `POST` form with `@csrf`.
-- **Empty dashboard placeholder files still pending:**
+- Frontend styling uses **Tailwind CSS 4** (no Bootstrap); `npm run build` completed successfully (the optional `fontaine` warning is not a build failure).
+- **Authentication & Hardening are completed and verified** (`AuthController.php`, `routes/web.php`, `login.blade.php`, `register.blade.php`):
+  - Login and registration, password validation and hashing, inactive account rejection, login rate limiting (5 attempts per email/IP, 60s decay, cleared on success), session regeneration after login, `guest` middleware on login/register, `auth` middleware on logout, invalid-role session invalidation, secure `POST` + `@csrf` logout, and direct role-based redirects.
+- **All three dashboard views are completed with Tailwind CSS 4 (`@vite`):**
+  - `resources/views/customer/dashboard.blade.php`
   - `resources/views/admin/dashboard.blade.php`
   - `resources/views/super_admin/dashboard.blade.php`
-- **Still NOT completed:**
-  - Admin Dashboard content (**Task 2**).
-  - Super Admin Dashboard content.
-  - Authentication middleware (`auth`) and role-based route protection.
-  - Final authentication security review.
+  - Each displays the logged-in user's name and includes a `POST` Logout form with `@csrf`.
+- **Middleware and Route Protection are completed:**
+  - `app/Http/Middleware/RoleMiddleware.php` implemented (verifies authenticated user, matching role, and `active` status; returns HTTP `403` otherwise) and aliased as `'role'` in `bootstrap/app.php`.
+  - Dashboard routes protected using `auth` and role middleware; **Option A** is intentionally enforced (Super Admin has all Admin management features in the Super Admin Dashboard and cannot access `/admin/dashboard`).
+- **Welcome page (`resources/views/welcome.blade.php`) Dashboard link fixed:** routes by the authenticated user's role with restored Tailwind CSS classes; Customer, Admin, and Super Admin Dashboard links were manually tested successfully; Logout form remains `POST` with `@csrf`.
+- **Testing verified:**
+  - `tests/Feature/AuthenticationTest.php` passes (`RefreshDatabase`, SQLite `:memory:`).
+  - Full automated test suite (`php artisan test`): **4 tests passed, 5 assertions**.
+  - Manual role-based access tests passed.
+- **Note on optional follow-up:** Expanding automated feature test coverage in `tests/Feature/AuthenticationTest.php` for the remaining auth/role scenarios is still recommended, but core authentication and role protection are complete.
 - Workflow note: Antigravity handles coding, documentation/progress updates, inspection, error diagnosis, and Git/GitHub pushes, while ChatGPT teaches, plans, reviews, and guides the developer.
-- `DEVELOPMENT_PROGRESS.md` has been updated.
+- `README.md` and `DEVELOPMENT_PROGRESS.md` have been updated.
 
 ## Next Main Goal
 
-**Task 2 — Admin Dashboard**: add simple Tailwind CSS content to `resources/views/admin/dashboard.blade.php`, then complete the Super Admin Dashboard and add authentication & role-based middleware.
+**Movie Management** — plan and implement Movie Management (Create, Read, Update, Delete movies) in alignment with `PROJECT_CONTEXT.md`, `SYSTEM_REQUIREMENTS.md`, and `DEVELOPMENT_RULES.md`.
 
 ## Tasks to Do Next
 
-1. **Task 2 — Admin Dashboard:** add title, welcome message with logged-in user's name, confirmation text, and Logout `POST` form with `@csrf` to `resources/views/admin/dashboard.blade.php` using **Tailwind CSS** (`@vite`).
-2. Add simple Tailwind CSS content to `resources/views/super_admin/dashboard.blade.php`.
-3. Add authentication middleware (`auth`) and role-based middleware so users can only access their own dashboard.
-4. Test route protection (guests redirected to `/login`, wrong role blocked).
-5. Perform a final authentication security review, update `README.md`, `DEVELOPMENT_PROGRESS.md`, and `NEXT_TASK.md`, then commit and push.
+1. Review the existing `movies` migration, `Movie` model, and Movie Management requirements in `SYSTEM_REQUIREMENTS.md`.
+2. Plan Movie Management routes, controller, validation rules, Tailwind CSS 4 views, and role-based route protection (Admin / Super Admin access consistent with Option A).
+3. Implement and test Movie Management one step at a time.
+4. *(Optional follow-up)* Expand `tests/Feature/AuthenticationTest.php` to cover the remaining authentication and Option A role-access scenarios.
+5. After Movie Management is completed and tested, update `README.md`, `DEVELOPMENT_PROGRESS.md`, and `NEXT_TASK.md`.
 
 ## Instructions for AI Assistants
 

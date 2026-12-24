@@ -18,7 +18,7 @@ To keep the project focused and achievable, CineBook does not include AI chatbot
 
 - **Backend:** Laravel 13.47.0 (PHP 8.5.10)
 - **Database:** MySQL 8.0.46
-- **Frontend:** HTML, CSS, JavaScript, Tailwind CSS
+- **Frontend:** HTML, CSS, JavaScript, Tailwind CSS 4
 - **Package Manager:** Composer 2.10.3
 - **Version Control:** Git and GitHub
 
@@ -28,7 +28,7 @@ All three roles share one `users` table and one login page. After login, Laravel
 
 - **Customer (`customer`):** Registers an account, browses movies, selects seats, books tickets via demo payment, and views their own booking history and digital receipts.
 - **Admin (`admin`):** Created by the Super Admin. Manages movies, cinema branches, halls, seats, seat categories/prices, showtimes, and bookings.
-- **Super Admin (`super_admin`):** Created manually by the developer. Has all Admin permissions and can also create, view, edit, and deactivate Admin accounts.
+- **Super Admin (`super_admin`):** Created manually by the developer. Has all Admin management features through the Super Admin Dashboard (and does not access `/admin/dashboard` directly — Option A) and can create, view, edit, and deactivate Admin accounts.
 
 ## 5. Main System Features
 
@@ -55,7 +55,7 @@ All three roles share one `users` table and one login page. After login, Laravel
 
 ## 6. Current Development Progress
 
-**Current Stage:** Authentication (In Progress — Customer Dashboard complete)
+**Current Stage:** Authentication & Role-Based Dashboards Complete (December 24, 2026) — Next: **Movie Management**
 
 ### Completed
 - Project planning, requirements, and system rules (`PROJECT_CONTEXT.md`, `DEVELOPMENT_RULES.md`, `SYSTEM_REQUIREMENTS.md`).
@@ -65,23 +65,24 @@ All three roles share one `users` table and one login page. After login, Laravel
 - All 9 Eloquent models created (`User` reviewed and kept safe; `Movie`, `Cinema`, `Hall`, `SeatType`, `Seat`, `Showtime`, `Booking`, and `BookingSeat` created with fillable fields and casts).
 - All 18 Eloquent model relationships (both sides of all 9 pairs) implemented, syntax-checked, and tested in Laravel Tinker with actual database records; temporary test records were cleaned up afterward.
 - Database seeders completed and verified (`SeatTypeSeeder` for `$3 / $6 / $9` base prices, `SuperAdminSeeder` for the initial Super Admin account, and `DatabaseSeeder`).
-- Core authentication implemented and tested (`AuthController`, `routes/web.php`, login/register views, logout `POST` form with `@csrf`, validation, inactive-account rejection, and role-based redirects for `customer`, `admin`, and `super_admin`).
-- Frontend styling configured with **Tailwind CSS** (`npm install` and `npm run build`).
-- Customer Dashboard (`resources/views/customer/dashboard.blade.php`) completed with Tailwind CSS.
+- Authentication completed and hardened (`AuthController`, `routes/web.php`, login/register views): password validation and hashing, inactive-account rejection, login rate limiting (max 5 failed attempts per email/IP, 60s decay, cleared on success), session regeneration after login, `guest` middleware on login/register, `auth` middleware on logout, invalid-role session invalidation, secure logout (`POST`, `@csrf`, session invalidation, token regeneration), and direct role-based redirects for `customer`, `admin`, and `super_admin`.
+- Frontend styling configured with **Tailwind CSS 4** (`npm install` and `npm run build` completed successfully; the optional `fontaine` warning is not a build failure).
+- All three dashboard views completed with **Tailwind CSS 4** (`resources/views/customer/dashboard.blade.php`, `resources/views/admin/dashboard.blade.php`, and `resources/views/super_admin/dashboard.blade.php`), each displaying the logged-in user's name and a `POST` Logout form with `@csrf`.
+- Role-based middleware and route protection completed (`app/Http/Middleware/RoleMiddleware.php`, `'role'` alias registered in `bootstrap/app.php`, and `auth` + `role:...` applied to all dashboard routes): unauthorized or inactive users receive HTTP `403`, and **Option A** is intentionally enforced (Super Admin cannot access `/admin/dashboard`).
+- Welcome page (`resources/views/welcome.blade.php`) Dashboard link fixed to route by the authenticated user's role with restored Tailwind CSS classes and `POST` + `@csrf` Logout form preserved; Customer, Admin, and Super Admin Dashboard links manually tested successfully.
+- Automated and manual testing verified: `tests/Feature/AuthenticationTest.php` passes, full automated suite passes (**4 tests passed, 5 assertions** on SQLite in-memory `:memory:`), and manual role-based access tests passed.
 
 ### Not Yet Completed
-- Admin Dashboard and Super Admin Dashboard views.
-- Authentication (`auth`) and role-based middleware protection for dashboard routes.
-- Final authentication security review.
-- Feature development (movies, cinemas, halls/seats, showtimes, seat selection, ticket booking, booking history, admin dashboard) and final testing.
+- Feature development: **Movie Management** (next planned stage), cinemas, halls/seats, showtimes, seat selection, ticket booking, booking history, and Admin/Super Admin management CRUD features.
+- Expanded automated test coverage for remaining authentication/role scenarios and final end-to-end testing.
 
 ## 7. Upcoming Development Tasks
 
-1. Complete the **Admin Dashboard** (`resources/views/admin/dashboard.blade.php`) with Tailwind CSS.
-2. Complete the **Super Admin Dashboard** (`resources/views/super_admin/dashboard.blade.php`) with Tailwind CSS.
-3. Add authentication (`auth`) and role-based middleware protection and test route access rules.
-4. Perform a final authentication security review.
-5. Continue with movie, cinema, hall/seat, and showtime management, seat selection, ticket booking, booking history, the admin dashboard, and final testing.
+1. **Movie Management** (CRUD for movies — next planned core feature).
+2. Cinema, hall/seat, and showtime management.
+3. Seat selection, ticket booking (demo payment), and booking history/receipts.
+4. Admin and Super Admin management CRUD features (including Admin account management).
+5. Expanded automated tests and final end-to-end testing.
 
 ## Developer
 

@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use App\Models\User;
+use Illuminate\Http\Request;
+
 
 class AuthController extends Controller
 {
@@ -28,34 +31,48 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
+        $throttleKey = Str::transliterate(
+            Str::lower($request->input('email')) . '|' . $request->ip()
+        );
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            return back()->withErrors([
+                'email' => "Too many login attempts. Please try again later."
+            ])->onlyInput('email');
+        }
+
         if (Auth::attempt([
             'email' => $credentials['email'],
             'password' => $credentials['password'],
             'status' => 'active',
         ])) {
+            RateLimiter::clear($throttleKey);
             $request->session()->regenerate();
 
             $user = Auth::user();
 
             if ($user->role === 'customer') {
-                return redirect()->intended('/customer/dashboard');
+                return redirect()->route('customer.dashboard');
             }
 
             if ($user->role === 'admin') {
-                return redirect()->intended('/admin/dashboard');
+                return redirect()->route('admin.dashboard');
             }
 
             if ($user->role === 'super_admin') {
-                return redirect()->intended('/super-admin/dashboard');
+                return redirect()->route('super_admin.dashboard');
             }
 
             Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
 
             return redirect('/login')->withErrors([
                 'email' => 'Your account has an invalid role.',
             ]);
         }
 
+        RateLimiter::hit($throttleKey, 60);
         return back()->withErrors([
             'email' => 'The email or password you entered is incorrect.',
         ])->onlyInput('email');
