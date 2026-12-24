@@ -19,7 +19,7 @@ Authentication — In Progress (Customer Dashboard complete; **Task 2 — Admin 
   - Super Admin Dashboard content.
   - Authentication middleware (`auth`) and role-based route protection.
   - Final authentication security review.
-- Workflow note: The developer writes the application code themselves and uses Antigravity only for updating progress files, Git, GitHub, inspection, and error diagnosis.
+- Workflow note: Antigravity handles coding, documentation/progress updates, inspection, error diagnosis, and Git/GitHub pushes, while ChatGPT teaches, plans, reviews, and guides the developer.
 - `DEVELOPMENT_PROGRESS.md` has been updated.
 
 ## Next Main Goal

@@ -94,7 +94,7 @@
   - Invalid role logs user out and redirects to `/login` with an error — PASS
   - Incorrect credentials still rejected — PASS
   - Temporary test users rolled back cleanly via `DB::rollBack()`.
-  - *Note:* The 3 dashboard Blade views (`customer/dashboard.blade.php`, `admin/dashboard.blade.php`, `super_admin/dashboard.blade.php`) exist as empty files and have not been filled in yet.
+  - *Note:* At that step, the 3 dashboard Blade views (`customer/dashboard.blade.php`, `admin/dashboard.blade.php`, `super_admin/dashboard.blade.php`) existed as empty files; the Customer Dashboard has since been completed below, while Admin and Super Admin dashboards remain empty.
 
 - [x] Switched frontend styling from Bootstrap to Tailwind CSS (already installed in Laravel 13; ran `npm install` and `npm run build`; updated project documentation).
 - [x] Completed **Task 1.1 — Customer Dashboard** (`resources/views/customer/dashboard.blade.php`) using Tailwind CSS (`@vite`): displays title, welcome message with logged-in user's name, login confirmation, and Logout `POST` form with `@csrf`.
