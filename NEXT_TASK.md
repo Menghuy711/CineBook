@@ -2,42 +2,46 @@
 
 ## Current Stage
 
-Authentication & Role-Based Dashboards Complete (as of December 24, 2026) — Ready to plan **Movie Management**.
+Movie Management — In Progress (as of December 25, 2026) — Add Movie is implemented and working; success notification has been updated (awaiting browser confirmation). Ready to continue with **Edit Movie**.
 
 ## Current Situation
 
-- Database migrations (9 tables), all 9 Eloquent models, all 18 relationships (tested with real records and cleaned up), and 3 seeders (`SeatTypeSeeder`, `SuperAdminSeeder`, `DatabaseSeeder`) are completed.
-- Frontend styling uses **Tailwind CSS 4** (no Bootstrap); `npm run build` completed successfully (the optional `fontaine` warning is not a build failure).
-- **Authentication & Hardening are completed and verified** (`AuthController.php`, `routes/web.php`, `login.blade.php`, `register.blade.php`):
-  - Login and registration, password validation and hashing, inactive account rejection, login rate limiting (5 attempts per email/IP, 60s decay, cleared on success), session regeneration after login, `guest` middleware on login/register, `auth` middleware on logout, invalid-role session invalidation, secure `POST` + `@csrf` logout, and direct role-based redirects.
-- **All three dashboard views are completed with Tailwind CSS 4 (`@vite`):**
-  - `resources/views/customer/dashboard.blade.php`
-  - `resources/views/admin/dashboard.blade.php`
-  - `resources/views/super_admin/dashboard.blade.php`
-  - Each displays the logged-in user's name and includes a `POST` Logout form with `@csrf`.
-- **Middleware and Route Protection are completed:**
-  - `app/Http/Middleware/RoleMiddleware.php` implemented (verifies authenticated user, matching role, and `active` status; returns HTTP `403` otherwise) and aliased as `'role'` in `bootstrap/app.php`.
-  - Dashboard routes protected using `auth` and role middleware; **Option A** is intentionally enforced (Super Admin has all Admin management features in the Super Admin Dashboard and cannot access `/admin/dashboard`).
-- **Welcome page (`resources/views/welcome.blade.php`) Dashboard link fixed:** routes by the authenticated user's role with restored Tailwind CSS classes; Customer, Admin, and Super Admin Dashboard links were manually tested successfully; Logout form remains `POST` with `@csrf`.
-- **Testing verified:**
-  - `tests/Feature/AuthenticationTest.php` passes (`RefreshDatabase`, SQLite `:memory:`).
-  - Full automated test suite (`php artisan test`): **4 tests passed, 5 assertions**.
-  - Manual role-based access tests passed.
-- **Note on optional follow-up:** Expanding automated feature test coverage in `tests/Feature/AuthenticationTest.php` for the remaining auth/role scenarios is still recommended, but core authentication and role protection are complete.
-- Workflow note: Antigravity handles coding, documentation/progress updates, inspection, error diagnosis, and Git/GitHub pushes, while ChatGPT teaches, plans, reviews, and guides the developer.
-- `README.md` and `DEVELOPMENT_PROGRESS.md` have been updated.
+- Database migrations (9 tables), all 9 Eloquent models, all 18 relationships, and 3 seeders (`SeatTypeSeeder`, `SuperAdminSeeder`, `DatabaseSeeder`) are completed.
+- Frontend styling uses **Tailwind CSS 4** (no Bootstrap); `npm run build` passed on December 25, 2026 (only the optional `fontaine` warning appeared).
+- **Authentication, Hardening, Middleware, and Dashboards are completed:**
+  - `AuthController.php`, `RoleMiddleware.php` (updated to accept multiple roles via `string ...$roles`), `routes/web.php`, `login.blade.php`, `register.blade.php`, and all 3 dashboard views.
+  - Option A route protection remains enforced (`super_admin` cannot access `/admin/dashboard`).
+- **Movie Management progress (December 25, 2026):**
+  - Reviewed `2026_12_18_083701_create_movies_table.php` and `app/Models/Movie.php` (fields, `$fillable`, `release_date` date cast, `showtimes()` `HasMany`). No changes needed.
+  - Added `Route::resource('/admin/movies', MovieController::class)->except(['show'])` protected by `['auth', 'role:admin,super_admin']` (route names have no `admin.` prefix, e.g., `movies.index`, `movies.create`, `movies.store`, `movies.edit`).
+  - Linked the **Movie Management** card on `resources/views/admin/dashboard.blade.php` to `route('movies.index')`.
+  - Implemented `index()`, `create()`, and `store()` in `app/Http/Controllers/Admin/MovieController.php` with validation and optional poster upload (`jpg`, `jpeg`, `png`, `webp`, max 2 MB, saved to `storage/app/public/posters`).
+  - Ran `php artisan storage:link` so posters are served via `public/storage`.
+  - Created `resources/views/admin/movies/index.blade.php`, `create.blade.php`, and empty placeholder `edit.blade.php`.
+  - Manually tested adding a movie (**Interstellar**, `Sci-Fi`, `169` min, with poster uploaded and displayed).
+  - Updated the success notification in `index.blade.php` (moved outside and above the Statistics grid, styled with Tailwind CSS 4, dismiss button, `role="status"`, `aria-live="polite"`); **browser confirmation is still pending.**
+  - `php artisan test` passes (**4 tests passed, 5 assertions**), covering default example tests and 2 auth tests — Movie Management does not have dedicated automated tests yet.
+  - **Edit Movie** and **Delete Movie** have **not** been implemented yet (`edit.blade.php` is empty; `edit()`, `update()`, `destroy()` are not yet in `MovieController.php`).
+- **Known follow-up items (found during review):**
+  - `resources/views/super_admin/dashboard.blade.php` still has a static **Movie Management** `<div>` (not linked to `route('movies.index')`).
+  - `resources/views/admin/movies/index.blade.php` links **Back to Dashboard** only to `route('admin.dashboard')`, which returns HTTP `403` for `super_admin` under Option A.
+  - Optional polish: tighten `accept="image/*"` on the poster input to match backend `jpg,jpeg,png,webp` validation and mention allowed formats / 2 MB limit; fix singular/plural `"1 Movies"` / `"Showing 1 movies"` text; add automated tests for Movie Management.
 
 ## Next Main Goal
 
-**Movie Management** — plan and implement Movie Management (Create, Read, Update, Delete movies) in alignment with `PROJECT_CONTEXT.md`, `SYSTEM_REQUIREMENTS.md`, and `DEVELOPMENT_RULES.md`.
+**Finish Movie Management — Edit Movie, Update Movie, and Delete Movie** (starting with **Edit Movie**).
 
 ## Tasks to Do Next
 
-1. Review the existing `movies` migration, `Movie` model, and Movie Management requirements in `SYSTEM_REQUIREMENTS.md`.
-2. Plan Movie Management routes, controller, validation rules, Tailwind CSS 4 views, and role-based route protection (Admin / Super Admin access consistent with Option A).
-3. Implement and test Movie Management one step at a time.
-4. *(Optional follow-up)* Expand `tests/Feature/AuthenticationTest.php` to cover the remaining authentication and Option A role-access scenarios.
-5. After Movie Management is completed and tested, update `README.md`, `DEVELOPMENT_PROGRESS.md`, and `NEXT_TASK.md`.
+1. Confirm in the browser that the updated green success notification appears cleanly above the **Total Movies** and **Collection Status** cards after creating a movie (and closes when clicking `×`).
+2. Implement `edit()` and `update()` in `app/Http/Controllers/Admin/MovieController.php`.
+3. Build `resources/views/admin/movies/edit.blade.php` (pre-filled form with validation errors and `old()` support).
+4. Add poster replacement and old-poster cleanup when updating a movie poster.
+5. Test updating movie details and posters.
+6. Implement Delete Movie (`destroy()`) with poster cleanup and confirmation.
+7. Fix Super Admin navigation (link Movie Management on `super_admin/dashboard.blade.php` and make **Back to Dashboard** in `admin/movies/index.blade.php` route by role).
+8. Test the complete Movie Management feature and add dedicated feature tests (plus optionally expand `tests/Feature/AuthenticationTest.php`).
+9. After Movie Management is completed and tested, update `README.md`, `DEVELOPMENT_PROGRESS.md`, and `NEXT_TASK.md`.
 
 ## Instructions for AI Assistants
 

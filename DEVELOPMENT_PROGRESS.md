@@ -4,7 +4,7 @@
 
 **Project:** CineBook — Movie Ticket Booking System
 
-**Overall Status:** Authentication & Role-Based Dashboards Complete (as of December 24, 2026) — Next: Movie Management
+**Overall Status:** Movie Management In Progress (as of December 25, 2026) — Add Movie is working; success notification updated (awaiting browser test); Edit/Delete not implemented yet
 
 **Developer:** Individual Student
 
@@ -119,9 +119,33 @@
   - Manual role-based access tests passed.
   - `npm run build` completed successfully (the optional `fontaine` warning is not a build failure).
 
+### Movie Management Progress (December 25, 2026)
+
+- [x] Reviewed the existing `movies` migration and confirmed required fields: `title`, `description`, `genre`, `duration`, `release_date`, and `poster` (optional).
+- [x] Reviewed `app/Models/Movie.php` and confirmed `$fillable` fields, `release_date` date cast, and `showtimes()` `HasMany` relationship (no migration or model changes needed).
+- [x] Added Movie Management resource routes in `routes/web.php` (`Route::resource('/admin/movies', MovieController::class)->except(['show'])`), protected by `['auth', 'role:admin,super_admin']`.
+  - Route names do not include an `admin.` prefix (e.g., `route('movies.index')`, `route('movies.create')`, `route('movies.store')`, `route('movies.edit', $movie)`).
+- [x] Created `app/Http/Controllers/Admin/MovieController.php` with:
+  - `index()` — Display all movies.
+  - `create()` — Display the Add Movie form.
+  - `store()` — Validate movie fields and optional poster (`jpg`, `jpeg`, `png`, `webp`, max 2 MB), store poster in `storage/app/public/posters`, save to MySQL, and redirect to `movies.index` with `->with('success', 'Movie created successfully!')`.
+- [x] Created the `public/storage` symbolic link using `php artisan storage:link` so uploaded posters are publicly accessible.
+- [x] Created Movie Management Blade views under `resources/views/admin/movies/`:
+  - `index.blade.php` — Tailwind CSS 4 Movie Management page with header, statistics cards, movie table, poster thumbnails, and success notification banner.
+  - `create.blade.php` — Add Movie form with validation errors and `old()` input preservation.
+  - `edit.blade.php` — File created (empty; Edit Movie functionality not implemented yet).
+- [x] Manually tested Add Movie flow and poster display:
+  - Opened Movie Management from the Admin Dashboard and navigated to Add Movie.
+  - Submitted test movie **Interstellar** (`Sci-Fi`, `169` minutes, with poster); release date was intentional test data.
+  - Confirmed movie saved in MySQL and poster uploaded and displayed correctly.
+  - *Note:* `php artisan test` previously passed (**4 tests, 5 assertions**), though Movie Management does not yet have dedicated automated tests.
+
 ## Current Stage
 
-Authentication & Role-Based Dashboards Complete (as of December 24, 2026) — Core authentication, security hardening, all three Tailwind CSS 4 dashboards, `RoleMiddleware` with Option A route protection, the welcome page Dashboard link fix, automated/manual tests, and `npm run build` are complete. Next planned development stage: **Movie Management**.
+Movie Management — In Progress (as of December 25, 2026):
+- **Add Movie:** Working and manually tested.
+- **Success Notification:** Updated in `resources/views/admin/movies/index.blade.php` (moved outside and above the Statistics grid, between Header and `<!-- Statistics -->`, with improved Tailwind CSS 4 styling, dismiss button, and `role="status"` / `aria-live="polite"`; `npm run build` and Blade view compilation succeeded). **Pending manual browser testing.**
+- **Edit / Delete Movie:** Not implemented yet.
 
 ## Pending Tasks
 
@@ -142,7 +166,13 @@ Authentication & Role-Based Dashboards Complete (as of December 24, 2026) — Co
 - [x] Create and run the 9 database migrations (all 11 migrations `Ran`; verified in MySQL Workbench).
 - [x] Create database seeders (`seat_types` starting prices `$3`, `$6`, `$9`, and initial Super Admin account).
 - [x] Develop authentication (completed December 24, 2026 — core auth, hardening, all 3 dashboards, `RoleMiddleware`, welcome page Dashboard link fix, manual role-based access tests, and initial automated tests passing).
-- [ ] Develop movie management (next planned stage).
+- [ ] Develop movie management (in progress — Add Movie working; success notification awaiting browser test; Edit and Delete pending).
+  - [ ] Refresh Movie Management page and test creating a movie to confirm the success notification displays correctly above the Statistics grid.
+  - [ ] Implement Edit Movie and Update Movie in `MovieController.php` and `edit.blade.php`.
+  - [ ] Add poster replacement and deletion handling.
+  - [ ] Test updating movie information and posters.
+  - [ ] Implement Delete Movie functionality.
+  - [ ] Test the complete Movie Management feature.
 - [ ] Develop cinema management.
 - [ ] Develop hall and seat management.
 - [ ] Develop showtime management.

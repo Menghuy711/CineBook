@@ -30,10 +30,28 @@
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 
-                <div class="rounded-md border border-gray-200 p-4">
-                    <h3 class="font-semibold">Movie Management</h3>
-                    <p class="text-sm text-gray-600">Manage movies.</p>
-                </div>
+                <a href="{{ route('movies.index') }}"
+                    class="group block rounded-xl border border-gray-200 bg-white p-5 transition duration-200 hover:-translate-y-1 hover:border-indigo-300 hover:shadow-lg">
+
+                    <div class="mb-4 flex items-center justify-between">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-100 text-2xl transition group-hover:bg-indigo-600">
+                            🎬
+                        </div>
+
+                        <span class="text-sm font-semibold text-indigo-600 transition group-hover:translate-x-1">
+                            Manage Movies →
+                        </span>
+                    </div>
+
+                    <h3 class="text-lg font-bold text-gray-900">
+                        Movie Management
+                    </h3>
+
+                    <p class="mt-2 text-sm text-gray-500">
+                        Add, edit, and manage your movie collection.
+                    </p>
+
+                </a>
 
                 <div class="rounded-md border border-gray-200 p-4">
                     <h3 class="font-semibold">Cinema Management</h3>
@@ -66,8 +84,7 @@
                 @csrf
                 <button
                     type="submit"
-                    class="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
-                >
+                    class="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">
                     Logout
                 </button>
             </form>

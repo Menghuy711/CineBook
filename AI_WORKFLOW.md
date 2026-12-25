@@ -28,7 +28,7 @@ This file explains how to use **ChatGPT**, **Claude**, and **Antigravity** toget
 Use this when you start a new chat with ChatGPT or Claude:
 
 ```text
-Hello! I am building a Laravel, MySQL, and Bootstrap project called CineBook. It is connected to my GitHub repository.
+Hello! I am building a Laravel, MySQL, and Tailwind CSS project called CineBook. It is connected to my GitHub repository.
 
 Please read these 6 files from my GitHub repository first:
 1. README.md

@@ -1,5 +1,10 @@
 @import 'tailwindcss';
 
+/* Scan project Blade and JavaScript files */
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+/* Scan Laravel framework views */
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 

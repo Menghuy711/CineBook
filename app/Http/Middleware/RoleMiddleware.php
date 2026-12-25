@@ -13,11 +13,11 @@ class RoleMiddleware
      *
      * @param  Closure(Request): (Response)  $next
      */
-    public function handle(Request $request, Closure $next, string $role): Response
+    public function handle(Request $request, Closure $next, string ...$roles): Response
     {
 
         $user = $request->user();
-        if (! $user || $user->role !== $role || $user->status !== 'active') {
+        if (! $user || ! in_array($user->role, $roles, true)  || $user->status !== 'active') {
             abort(403, "You are not authorized to access this page.");
         }
 
