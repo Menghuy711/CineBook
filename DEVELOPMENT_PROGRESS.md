@@ -4,7 +4,7 @@
 
 **Project:** CineBook — Movie Ticket Booking System
 
-**Overall Status:** Movie Management In Progress (as of December 25, 2026) — Add Movie is working; success notification updated (awaiting browser test); Edit/Delete not implemented yet
+**Overall Status:** Movie Management In Progress (as of December 26, 2026) — Add Movie and success notification are working and confirmed in the browser; Edit/Delete not implemented yet
 
 **Developer:** Individual Student
 
@@ -142,9 +142,9 @@
 
 ## Current Stage
 
-Movie Management — In Progress (as of December 25, 2026):
+Movie Management — In Progress (as of December 26, 2026):
 - **Add Movie:** Working and manually tested.
-- **Success Notification:** Updated in `resources/views/admin/movies/index.blade.php` (moved outside and above the Statistics grid, between Header and `<!-- Statistics -->`, with improved Tailwind CSS 4 styling, dismiss button, and `role="status"` / `aria-live="polite"`; `npm run build` and Blade view compilation succeeded). **Pending manual browser testing.**
+- **Success Notification:** Updated in `resources/views/admin/movies/index.blade.php` (moved outside and above the Statistics grid, between Header and `<!-- Statistics -->`, with improved Tailwind CSS 4 styling, dismiss button, and `role="status"` / `aria-live="polite"`; `npm run build` and Blade view compilation succeeded). **Confirmed working in the browser.**
 - **Edit / Delete Movie:** Not implemented yet.
 
 ## Pending Tasks
@@ -166,8 +166,8 @@ Movie Management — In Progress (as of December 25, 2026):
 - [x] Create and run the 9 database migrations (all 11 migrations `Ran`; verified in MySQL Workbench).
 - [x] Create database seeders (`seat_types` starting prices `$3`, `$6`, `$9`, and initial Super Admin account).
 - [x] Develop authentication (completed December 24, 2026 — core auth, hardening, all 3 dashboards, `RoleMiddleware`, welcome page Dashboard link fix, manual role-based access tests, and initial automated tests passing).
-- [ ] Develop movie management (in progress — Add Movie working; success notification awaiting browser test; Edit and Delete pending).
-  - [ ] Refresh Movie Management page and test creating a movie to confirm the success notification displays correctly above the Statistics grid.
+- [ ] Develop movie management (in progress — Add Movie and success notification confirmed working; Edit and Delete pending).
+  - [x] Refresh Movie Management page and test creating a movie to confirm the success notification displays correctly above the Statistics grid.
   - [ ] Implement Edit Movie and Update Movie in `MovieController.php` and `edit.blade.php`.
   - [ ] Add poster replacement and deletion handling.
   - [ ] Test updating movie information and posters.

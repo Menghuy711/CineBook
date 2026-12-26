@@ -2,7 +2,7 @@
 
 ## Current Stage
 
-Movie Management — In Progress (as of December 25, 2026) — Add Movie is implemented and working; success notification has been updated (awaiting browser confirmation). Ready to continue with **Edit Movie**.
+Movie Management — In Progress (as of December 26, 2026) — Add Movie and the updated success notification are implemented and confirmed working in the browser. Ready to continue with **Edit Movie**.
 
 ## Current Situation
 
@@ -19,7 +19,7 @@ Movie Management — In Progress (as of December 25, 2026) — Add Movie is impl
   - Ran `php artisan storage:link` so posters are served via `public/storage`.
   - Created `resources/views/admin/movies/index.blade.php`, `create.blade.php`, and empty placeholder `edit.blade.php`.
   - Manually tested adding a movie (**Interstellar**, `Sci-Fi`, `169` min, with poster uploaded and displayed).
-  - Updated the success notification in `index.blade.php` (moved outside and above the Statistics grid, styled with Tailwind CSS 4, dismiss button, `role="status"`, `aria-live="polite"`); **browser confirmation is still pending.**
+  - Updated the success notification in `index.blade.php` (moved outside and above the Statistics grid, styled with Tailwind CSS 4, dismiss button, `role="status"`, `aria-live="polite"`) and confirmed it works in the browser.
   - `php artisan test` passes (**4 tests passed, 5 assertions**), covering default example tests and 2 auth tests — Movie Management does not have dedicated automated tests yet.
   - **Edit Movie** and **Delete Movie** have **not** been implemented yet (`edit.blade.php` is empty; `edit()`, `update()`, `destroy()` are not yet in `MovieController.php`).
 - **Known follow-up items (found during review):**
@@ -33,15 +33,14 @@ Movie Management — In Progress (as of December 25, 2026) — Add Movie is impl
 
 ## Tasks to Do Next
 
-1. Confirm in the browser that the updated green success notification appears cleanly above the **Total Movies** and **Collection Status** cards after creating a movie (and closes when clicking `×`).
-2. Implement `edit()` and `update()` in `app/Http/Controllers/Admin/MovieController.php`.
-3. Build `resources/views/admin/movies/edit.blade.php` (pre-filled form with validation errors and `old()` support).
-4. Add poster replacement and old-poster cleanup when updating a movie poster.
-5. Test updating movie details and posters.
-6. Implement Delete Movie (`destroy()`) with poster cleanup and confirmation.
-7. Fix Super Admin navigation (link Movie Management on `super_admin/dashboard.blade.php` and make **Back to Dashboard** in `admin/movies/index.blade.php` route by role).
-8. Test the complete Movie Management feature and add dedicated feature tests (plus optionally expand `tests/Feature/AuthenticationTest.php`).
-9. After Movie Management is completed and tested, update `README.md`, `DEVELOPMENT_PROGRESS.md`, and `NEXT_TASK.md`.
+1. Implement `edit()` and `update()` in `app/Http/Controllers/Admin/MovieController.php`.
+2. Build `resources/views/admin/movies/edit.blade.php` (pre-filled form with validation errors and `old()` support).
+3. Add poster replacement and old-poster cleanup when updating a movie poster.
+4. Test updating movie details and posters.
+5. Implement Delete Movie (`destroy()`) with poster cleanup and confirmation.
+6. Fix Super Admin navigation (link Movie Management on `super_admin/dashboard.blade.php` and make **Back to Dashboard** in `admin/movies/index.blade.php` route by role).
+7. Test the complete Movie Management feature and add dedicated feature tests (plus optionally expand `tests/Feature/AuthenticationTest.php`).
+8. After Movie Management is completed and tested, update `README.md`, `DEVELOPMENT_PROGRESS.md`, and `NEXT_TASK.md`.
 
 ## Instructions for AI Assistants
 
