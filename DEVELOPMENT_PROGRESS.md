@@ -4,7 +4,7 @@
 
 **Project:** CineBook — Movie Ticket Booking System
 
-**Overall Status:** Movie Management In Progress (as of December 26, 2026) — Add Movie and success notification are working and confirmed in the browser; Edit/Delete not implemented yet
+**Overall Status:** Movie Management — Edit Movie Testing (as of December 26, 2026) — Add Movie and success notification are confirmed working; Edit Movie is implemented and awaiting full manual testing; Delete Movie is not implemented yet
 
 **Developer:** Individual Student
 
@@ -133,19 +133,46 @@
 - [x] Created Movie Management Blade views under `resources/views/admin/movies/`:
   - `index.blade.php` — Tailwind CSS 4 Movie Management page with header, statistics cards, movie table, poster thumbnails, and success notification banner.
   - `create.blade.php` — Add Movie form with validation errors and `old()` input preservation.
-  - `edit.blade.php` — File created (empty; Edit Movie functionality not implemented yet).
+  - `edit.blade.php` — Completed (see Edit Movie Progress below).
 - [x] Manually tested Add Movie flow and poster display:
   - Opened Movie Management from the Admin Dashboard and navigated to Add Movie.
   - Submitted test movie **Interstellar** (`Sci-Fi`, `169` minutes, with poster); release date was intentional test data.
   - Confirmed movie saved in MySQL and poster uploaded and displayed correctly.
   - *Note:* `php artisan test` previously passed (**4 tests, 5 assertions**), though Movie Management does not yet have dedicated automated tests.
 
+### Edit Movie Progress (December 26, 2026)
+
+- [x] Added the `edit()` method in `app/Http/Controllers/Admin/MovieController.php` using route model binding (`Movie $movie`) to pass the selected movie to `admin.movies.edit`.
+- [x] Added the `update()` method in `app/Http/Controllers/Admin/MovieController.php` with validation, optional poster replacement (`jpg`, `jpeg`, `png`, `webp`, max 2 MB), saving the new poster, deleting the old poster via `Storage::disk('public')->delete(...)` after `$movie->update($validated)`, and redirecting to `movies.index` with `'Movie updated successfully!'`.
+- [x] Built `resources/views/admin/movies/edit.blade.php` with:
+  - Prefilled edit form using Laravel's `old()` helper (`old('field', $movie->field)`).
+  - `@csrf` and `@method('PUT')` targeting `route('movies.update', $movie)`.
+  - Validation error messages (`@error(...)`).
+  - Current poster display (or `"No poster uploaded."` fallback).
+  - Optional poster replacement input (`accept=".jpg,.jpeg,.png,.webp"`) with format and 2 MB size guidance.
+- [x] Confirmed `app/Models/Movie.php` casts `release_date` as a `date`.
+- [x] Confirmed movie resource routes include `edit` and `update`.
+- [x] Completed initial checks:
+  - `php -l app/Http/Controllers/Admin/MovieController.php` passed.
+  - `php artisan view:cache` passed.
+  - `php artisan route:list --name=movies` confirmed the resource routes.
+  - Movie Management page displayed the `"Movie updated successfully!"` notification.
+  - MySQL Workbench displayed the movie records and poster paths.
+- [ ] Complete manual testing for Edit Movie (implemented, **NOT fully tested yet**):
+  - [ ] Test editing movie details without replacing the poster.
+  - [ ] Confirm the existing poster remains unchanged.
+  - [ ] Test replacing a poster with a new valid image.
+  - [ ] Confirm the new poster displays correctly.
+  - [ ] Confirm the old poster file is deleted.
+  - [ ] Test validation errors for invalid poster uploads.
+
 ## Current Stage
 
-Movie Management — In Progress (as of December 26, 2026):
+Movie Management — Edit Movie Testing (as of December 26, 2026):
 - **Add Movie:** Working and manually tested.
 - **Success Notification:** Updated in `resources/views/admin/movies/index.blade.php` (moved outside and above the Statistics grid, between Header and `<!-- Statistics -->`, with improved Tailwind CSS 4 styling, dismiss button, and `role="status"` / `aria-live="polite"`; `npm run build` and Blade view compilation succeeded). **Confirmed working in the browser.**
-- **Edit / Delete Movie:** Not implemented yet.
+- **Edit Movie:** Implemented in `MovieController.php` (`edit()`, `update()`) and `resources/views/admin/movies/edit.blade.php`; initial checks passed, including the `"Movie updated successfully!"` notification and MySQL Workbench inspection, **but complete manual testing is NOT finished yet.**
+- **Delete Movie:** Not implemented yet.
 
 ## Pending Tasks
 
@@ -166,11 +193,17 @@ Movie Management — In Progress (as of December 26, 2026):
 - [x] Create and run the 9 database migrations (all 11 migrations `Ran`; verified in MySQL Workbench).
 - [x] Create database seeders (`seat_types` starting prices `$3`, `$6`, `$9`, and initial Super Admin account).
 - [x] Develop authentication (completed December 24, 2026 — core auth, hardening, all 3 dashboards, `RoleMiddleware`, welcome page Dashboard link fix, manual role-based access tests, and initial automated tests passing).
-- [ ] Develop movie management (in progress — Add Movie and success notification confirmed working; Edit and Delete pending).
+- [ ] Develop movie management (in progress — Add Movie and success notification confirmed working; Edit Movie implemented and pending full manual testing; Delete Movie pending).
   - [x] Refresh Movie Management page and test creating a movie to confirm the success notification displays correctly above the Statistics grid.
-  - [ ] Implement Edit Movie and Update Movie in `MovieController.php` and `edit.blade.php`.
-  - [ ] Add poster replacement and deletion handling.
-  - [ ] Test updating movie information and posters.
+  - [x] Implement Edit Movie and Update Movie in `MovieController.php` and `edit.blade.php`.
+  - [x] Add poster replacement and old-poster deletion handling in `MovieController::update()`.
+  - [ ] Finish manual testing for Edit Movie:
+    - [ ] Test editing movie details without replacing the poster.
+    - [ ] Confirm the existing poster remains unchanged.
+    - [ ] Test replacing a poster with a new valid image.
+    - [ ] Confirm the new poster displays correctly.
+    - [ ] Confirm the old poster file is deleted.
+    - [ ] Test validation errors for invalid poster uploads.
   - [ ] Implement Delete Movie functionality.
   - [ ] Test the complete Movie Management feature.
 - [ ] Develop cinema management.

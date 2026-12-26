@@ -7,6 +7,7 @@ use App\Models\Movie;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\Storage;
 
 class MovieController extends Controller
 {
@@ -48,5 +49,49 @@ class MovieController extends Controller
         return redirect()
             ->route('movies.index')
             ->with('success', 'Movie created successfully!');
+    }
+
+    // ----- Edit Movie -----
+    public function edit(Movie $movie): View
+    {
+        return view('admin.movies.edit', compact('movie'));
+    }
+
+
+    // ----- Update Movie -----
+    public function update(Request $request, Movie $movie): RedirectResponse
+    {
+        // Validate submitted movie information
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['required', 'string'],
+            'genre' => ['required', 'string', 'max:255'],
+            'duration' => ['required', 'integer', 'min:1'],
+            'release_date' => ['required', 'date'],
+            'poster' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        // Store the old poster path before updating
+        $oldPoster = $movie->poster;
+
+        // Upload new poster if provided
+        if ($request->hasFile('poster')) {
+            $newPoster = $request->file('poster')->store('posters', 'public');
+
+            $validated['poster'] = $newPoster;
+        }
+
+        // Update movie information in database
+        $movie->update($validated);
+
+        // Delete old poster only if a new poster was uploaded
+        if (isset($newPoster) && $oldPoster) {
+            Storage::disk('public')->delete($oldPoster);
+        }
+
+        // Redirect to movie list with success message
+        return redirect()
+            ->route('movies.index')
+            ->with('success', 'Movie updated successfully!');
     }
 }
