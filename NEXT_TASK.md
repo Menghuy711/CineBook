@@ -2,7 +2,7 @@
 
 ## Current Stage
 
-Movie Management — Edit Movie Testing (as of December 26, 2026) — **Edit Movie** is implemented and initial checks have passed, **but full manual testing is NOT finished yet.** Next: finish testing Edit Movie, then continue with **Delete Movie**.
+Movie Management CRUD Complete & Verified (December 27, 2026) — **Create, Read, Update, and Delete Movie** are implemented, tested, and pushed (`2dde410`). Next: **Cinema Management** (first step of Cinema & Hall Management).
 
 ## Current Situation
 
@@ -20,36 +20,36 @@ Movie Management — Edit Movie Testing (as of December 26, 2026) — **Edit Mov
   - Created `resources/views/admin/movies/index.blade.php`, `create.blade.php`, and `edit.blade.php`.
   - Manually tested adding a movie (**Interstellar**, `Sci-Fi`, `169` min, with poster uploaded and displayed).
   - Updated the success notification in `index.blade.php` (moved outside and above the Statistics grid, styled with Tailwind CSS 4, dismiss button, `role="status"`, `aria-live="polite"`) and confirmed it works in the browser.
-  - **Edit Movie progress (December 26, 2026):**
-    - Implemented `edit()` and `update()` in `app/Http/Controllers/Admin/MovieController.php`.
-    - Built `resources/views/admin/movies/edit.blade.php` with a prefilled form using `old()`, `@error` validation messages, current poster display, optional poster replacement (`jpg`, `jpeg`, `png`, `webp`, max 2 MB), and `PUT` form submission.
-    - Added logic to save a new poster and delete the old poster via `Storage::disk('public')->delete(...)` after a successful database update.
-    - Confirmed `Movie` model casts `release_date` as a `date`, and `movies` resource routes include `edit` and `update`.
-    - Initial checks passed: `php -l app/Http/Controllers/Admin/MovieController.php`, `php artisan view:cache`, `php artisan route:list --name=movies`, `"Movie updated successfully!"` notification displayed, and MySQL Workbench showed movie records and poster paths.
-    - **Complete manual testing is NOT finished yet** (see Tasks to Do Next).
-  - `php artisan test` passes (**4 tests passed, 5 assertions**), covering default example tests and 2 auth tests — Movie Management does not have dedicated automated tests yet.
-  - **Delete Movie** has **not** been implemented yet (`destroy()` is not yet in `MovieController.php`).
-- **Known follow-up items (found during review):**
+  - **Movie Management CRUD completed & verified (December 27, 2026):**
+    - Implemented `edit()` and `update()` in `app/Http/Controllers/Admin/MovieController.php` and `resources/views/admin/movies/edit.blade.php` with prefilled `old()` values, validation, current poster preview, optional poster replacement, and old-poster deletion after DB update.
+    - Implemented `destroy()` in `app/Http/Controllers/Admin/MovieController.php` (blocks deletion if `$movie->showtimes()->exists()`, deletes DB row first, then deletes poster from `public` disk) and updated `resources/views/admin/movies/index.blade.php` with the Delete form (`@csrf`, `@method('DELETE')`, JS `confirm()` dialog) and dismissible error notification banner. Pushed to `origin/main` in commit `2dde410`.
+    - Verified all four CRUD operations (**PASS**): Create, Read, Update (with and without poster replacement), Delete (Cancel & OK confirmation in Chrome, plus blocked deletion with existing showtimes), invalid `.txt` and `> 2 MB` PNG validation, and success/error notifications.
+    - All temporary test records and files were cleaned up; existing database counts (`users`: 4, `movies`: 3 `[2, 4, 5]`, other tables: 0) and poster files (`3`) were preserved, with `0` bytes added to `storage/logs/laravel.log`.
+  - **Testing limitations & remaining minor items:**
+    - Empty-state UI (`No movies yet`) has **not** been tested yet (skipped to preserve existing movie records).
+    - Browser MCP `upload_file` could not be automated due to workspace-root restrictions; multipart uploads were verified via Laravel's HTTP kernel, and resulting posters were visually verified in Chrome.
+    - Minor UI improvements remain: movie list table spacing/overflow on longer titles (`index.blade.php`) and the `Current Poster` accessibility observation (`No label associated with a form field` in `edit.blade.php`).
+  - `php artisan test` previously passed (**4 tests passed, 5 assertions**), covering default example tests and 2 auth tests — Movie Management does not have dedicated automated feature tests yet.
+- **Known follow-up items (optional polish / later cleanup):**
   - `resources/views/super_admin/dashboard.blade.php` still has a static **Movie Management** `<div>` (not linked to `route('movies.index')`).
   - `resources/views/admin/movies/index.blade.php` links **Back to Dashboard** only to `route('admin.dashboard')`, which returns HTTP `403` for `super_admin` under Option A.
-  - Optional polish: tighten `accept="image/*"` on the poster input in `create.blade.php` to match backend `jpg,jpeg,png,webp` validation and mention allowed formats / 2 MB limit (already done in `edit.blade.php`); fix singular/plural `"1 Movies"` / `"Showing 1 movies"` text; add automated tests for Movie Management.
+  - Optional polish: tighten `accept="image/*"` on the poster input in `create.blade.php` to match backend `jpg,jpeg,png,webp` validation and mention allowed formats / 2 MB limit (already done in `edit.blade.php`); fix singular/plural `"1 Movies"` / `"Showing 1 movies"` text; fix movie list spacing/overflow and the `Current Poster` label observation; add automated feature tests for Movie Management.
 
 ## Next Main Goal
 
-**Finish testing the Edit Movie feature**, starting with updating movie details without uploading a new poster. After all Edit Movie tests pass, continue with **Delete Movie** according to the existing project plan.
+**Develop Cinema Management (CRUD)** — the first part of priority #6 (**Cinema and Hall Management**) in `PROJECT_CONTEXT.md` and `README.md`.
+
+**Why Cinema Management comes next:** In the database schema, `halls` requires a valid `cinema_id` foreign key referencing `cinemas`, and `showtimes` requires both `movie_id` and `hall_id`. Building Cinema Management right after Movie Management sets up the required parent records before Hall & Seat Management and Showtime Management.
 
 ## Tasks to Do Next
 
-1. Test editing movie details without replacing the poster.
-2. Confirm the existing poster remains unchanged.
-3. Test replacing a poster with a new valid image.
-4. Confirm the new poster displays correctly.
-5. Confirm the old poster file is deleted.
-6. Test validation errors for invalid poster uploads.
-7. Implement Delete Movie (`destroy()`) with poster cleanup and confirmation.
-8. Fix Super Admin navigation (link Movie Management on `super_admin/dashboard.blade.php` and make **Back to Dashboard** in `admin/movies/index.blade.php` route by role).
-9. Test the complete Movie Management feature and add dedicated feature tests (plus optionally expand `tests/Feature/AuthenticationTest.php`).
-10. After Movie Management is completed and tested, update `README.md`, `DEVELOPMENT_PROGRESS.md`, and `NEXT_TASK.md`.
+1. Review the `cinemas` migration (`name`, `address`, `city`, `phone`), `app/Models/Cinema.php`, and the `halls()` relationship (no schema changes expected).
+2. Add resource routes for Cinema Management under `['auth', 'role:admin,super_admin']` and link **Cinema Management** on the Admin Dashboard (and Super Admin Dashboard when wiring navigation).
+3. Create `app/Http/Controllers/Admin/CinemaController.php` with `index()`, `create()`, `store()`, `edit()`, `update()`, and `destroy()` (blocking deletion when `$cinema->halls()->exists()`).
+4. Build Tailwind CSS 4 Blade views under `resources/views/admin/cinemas/` (`index`, `create`, `edit`) with validation errors and success/error notifications.
+5. Test Cinema Management CRUD thoroughly (create, read, update, delete without halls, blocked delete with existing halls).
+6. After Cinema Management, continue in project order: **Hall & Seat Management** → **Showtime Management** → **Seat Selection & Booking (Demo Payment)** → **Booking History & Receipts** → **Admin Account Management** (Super Admin).
+7. Later polish / optional follow-ups (kept separate so they don't block core progress): Super Admin Movie Management & role-aware Back to Dashboard links, minor Movie Management UI/accessibility improvements, empty-state UI check, and automated feature tests.
 
 ## Instructions for AI Assistants
 

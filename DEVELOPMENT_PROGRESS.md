@@ -4,7 +4,7 @@
 
 **Project:** CineBook — Movie Ticket Booking System
 
-**Overall Status:** Movie Management — Edit Movie Testing (as of December 26, 2026) — Add Movie and success notification are confirmed working; Edit Movie is implemented and awaiting full manual testing; Delete Movie is not implemented yet
+**Overall Status:** Movie Management CRUD Complete & Verified (December 27, 2026) — Next: **Cinema Management** (Cinema & Hall Management)
 
 **Developer:** Individual Student
 
@@ -158,21 +158,55 @@
   - `php artisan route:list --name=movies` confirmed the resource routes.
   - Movie Management page displayed the `"Movie updated successfully!"` notification.
   - MySQL Workbench displayed the movie records and poster paths.
-- [ ] Complete manual testing for Edit Movie (implemented, **NOT fully tested yet**):
-  - [ ] Test editing movie details without replacing the poster.
-  - [ ] Confirm the existing poster remains unchanged.
-  - [ ] Test replacing a poster with a new valid image.
-  - [ ] Confirm the new poster displays correctly.
-  - [ ] Confirm the old poster file is deleted.
-  - [ ] Test validation errors for invalid poster uploads.
+- [x] Completed manual/verified testing for Edit Movie (December 27, 2026):
+  - [x] Tested editing movie details without replacing the poster — PASS.
+  - [x] Confirmed the existing poster path and file remained unchanged — PASS.
+  - [x] Tested replacing a poster with a new valid image — PASS.
+  - [x] Confirmed the new poster displayed correctly in Chrome (HTTP `200`) — PASS.
+  - [x] Confirmed the old poster file was deleted from public storage — PASS.
+  - [x] Tested validation errors for invalid poster uploads (`.txt` and `> 2 MB` PNG) — PASS.
+
+### Delete Movie & Complete Movie Management CRUD Verification (December 27, 2026)
+
+- [x] Implemented `destroy(Movie $movie)` in `app/Http/Controllers/Admin/MovieController.php` (committed and pushed in `2dde410`):
+  - Prevents deletion when `$movie->showtimes()->exists()`, redirecting to `movies.index` with `'This movie cannot be deleted because it has existing showtimes.'`.
+  - Saves `$poster = $movie->poster` before deleting the database record, then removes the poster file from the `public` disk if present.
+  - Redirects to `movies.index` with `'Movie deleted successfully!'`.
+- [x] Updated `resources/views/admin/movies/index.blade.php` (committed and pushed in `2dde410`):
+  - Added Delete form per row using `@csrf`, `@method('DELETE')`, and JavaScript `confirm('Are you sure you want to delete this movie?')`.
+  - Added dismissible error notification banner (`id="error-alert"`, `role="alert"`, `aria-live="assertive"`) displaying `session('error')`.
+- [x] Verified all four Movie Management CRUD operations end-to-end:
+  - Create Movie — **PASS**
+  - Read Movie — **PASS**
+  - Update Movie — **PASS**
+  - Delete Movie — **PASS**
+  - Poster upload and replacement — **PASS**
+  - Invalid poster validation (`.txt`) — **PASS**
+  - Oversized poster validation (`> 2 MB` PNG) — **PASS**
+  - Delete confirmation (Cancel and OK in Chrome) — **PASS**
+  - Deletion protection for movies with existing showtimes — **PASS**
+  - Success and error notifications — **PASS**
+- [x] Cleanup and safety verified:
+  - All temporary test records (movies, cinema, hall, showtime) and temporary poster files (including `storage/app/temp_crud_test/`) were cleaned up in foreign-key order.
+  - Existing database records were preserved identically (`users`: `4`, `movies`: `3` `[2, 4, 5]`, `cinemas`: `0`, `halls`: `0`, `seats`: `0`, `showtimes`: `0`, `bookings`: `0`, `booking_seats`: `0`).
+  - Existing poster files (`3` files in `storage/app/public/posters/`) were preserved, and `storage/logs/laravel.log` gained `0` bytes.
+
+#### Testing Limitations & Remaining Minor Items (Not Yet Completed)
+
+- [ ] Empty-state UI (`No movies yet`) has **not** been tested yet (skipped to preserve existing movie records).
+- [ ] Browser MCP file-picker uploads (`upload_file`) could **not** be automated due to workspace-root restrictions. Multipart uploads (Create poster, Replace poster, `.txt`, `> 2 MB` PNG) were instead tested through Laravel's HTTP kernel, and the resulting posters were visually verified in Chrome.
+- [ ] Minor UI improvements remain:
+  - Movie list table spacing/overflow when displaying longer movie titles (`resources/views/admin/movies/index.blade.php`).
+  - Accessibility observation on `Current Poster` label (`No label associated with a form field` in `resources/views/admin/movies/edit.blade.php`).
+  - Existing follow-up items: Super Admin dashboard Movie Management link & role-aware Back to Dashboard link, `create.blade.php` poster `accept`/help text polish, singular/plural `"1 Movies"` wording, and dedicated automated feature tests for Movie Management.
 
 ## Current Stage
 
-Movie Management — Edit Movie Testing (as of December 26, 2026):
-- **Add Movie:** Working and manually tested.
-- **Success Notification:** Updated in `resources/views/admin/movies/index.blade.php` (moved outside and above the Statistics grid, between Header and `<!-- Statistics -->`, with improved Tailwind CSS 4 styling, dismiss button, and `role="status"` / `aria-live="polite"`; `npm run build` and Blade view compilation succeeded). **Confirmed working in the browser.**
-- **Edit Movie:** Implemented in `MovieController.php` (`edit()`, `update()`) and `resources/views/admin/movies/edit.blade.php`; initial checks passed, including the `"Movie updated successfully!"` notification and MySQL Workbench inspection, **but complete manual testing is NOT finished yet.**
-- **Delete Movie:** Not implemented yet.
+Movie Management CRUD Complete & Verified (December 27, 2026):
+- **Create, Read, Update, and Delete Movie:** All implemented and verified (commit `2dde410` pushed to `origin/main`).
+- **Notifications, Poster Handling & Validation:** Success/error alerts, poster upload/replacement/deletion, invalid/oversized poster rejection, native `confirm()` Cancel/OK, and showtime deletion protection all passed.
+- **Pending Minor Items & Limitations:** Empty-state UI untested, MCP file-picker upload limitation noted above, minor UI/accessibility polish, Super Admin navigation links, and automated feature tests for Movie Management.
+- **Next Stage:** **Cinema Management** (first step of Cinema & Hall Management).
 
 ## Pending Tasks
 
@@ -193,19 +227,14 @@ Movie Management — Edit Movie Testing (as of December 26, 2026):
 - [x] Create and run the 9 database migrations (all 11 migrations `Ran`; verified in MySQL Workbench).
 - [x] Create database seeders (`seat_types` starting prices `$3`, `$6`, `$9`, and initial Super Admin account).
 - [x] Develop authentication (completed December 24, 2026 — core auth, hardening, all 3 dashboards, `RoleMiddleware`, welcome page Dashboard link fix, manual role-based access tests, and initial automated tests passing).
-- [ ] Develop movie management (in progress — Add Movie and success notification confirmed working; Edit Movie implemented and pending full manual testing; Delete Movie pending).
+- [x] Develop movie management (completed and verified December 27, 2026 — Create, Read, Update, Delete, poster handling, validation, confirm dialog, and showtime deletion protection all passed; minor polish/limitations noted above).
   - [x] Refresh Movie Management page and test creating a movie to confirm the success notification displays correctly above the Statistics grid.
   - [x] Implement Edit Movie and Update Movie in `MovieController.php` and `edit.blade.php`.
   - [x] Add poster replacement and old-poster deletion handling in `MovieController::update()`.
-  - [ ] Finish manual testing for Edit Movie:
-    - [ ] Test editing movie details without replacing the poster.
-    - [ ] Confirm the existing poster remains unchanged.
-    - [ ] Test replacing a poster with a new valid image.
-    - [ ] Confirm the new poster displays correctly.
-    - [ ] Confirm the old poster file is deleted.
-    - [ ] Test validation errors for invalid poster uploads.
-  - [ ] Implement Delete Movie functionality.
-  - [ ] Test the complete Movie Management feature.
+  - [x] Finish verification for Edit Movie (without replacing poster, replacing poster, old poster deletion, and invalid/oversized poster validation).
+  - [x] Implement Delete Movie functionality (`MovieController::destroy()`, Delete form with confirmation, error alert banner).
+  - [x] Test the complete Movie Management CRUD feature and restore clean baseline.
+  - [ ] Optional follow-ups (empty-state UI test, minor table spacing/overflow & `Current Poster` accessibility label polish, Super Admin navigation links, dedicated automated feature tests for Movie Management).
 - [ ] Develop cinema management.
 - [ ] Develop hall and seat management.
 - [ ] Develop showtime management.
