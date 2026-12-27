@@ -55,7 +55,7 @@ All three roles share one `users` table and one login page. After login, Laravel
 
 ## 6. Current Development Progress
 
-**Current Stage:** Authentication & Role-Based Dashboards Complete (December 24, 2026) — Next: **Movie Management**
+**Current Stage:** Movie Management CRUD Complete & Verified (December 27, 2026) — Next: **Cinema Management**
 
 ### Completed
 - Project planning, requirements, and system rules (`PROJECT_CONTEXT.md`, `DEVELOPMENT_RULES.md`, `SYSTEM_REQUIREMENTS.md`).
@@ -71,15 +71,17 @@ All three roles share one `users` table and one login page. After login, Laravel
 - Role-based middleware and route protection completed (`app/Http/Middleware/RoleMiddleware.php`, `'role'` alias registered in `bootstrap/app.php`, and `auth` + `role:...` applied to all dashboard routes): unauthorized or inactive users receive HTTP `403`, and **Option A** is intentionally enforced (Super Admin cannot access `/admin/dashboard`).
 - Welcome page (`resources/views/welcome.blade.php`) Dashboard link fixed to route by the authenticated user's role with restored Tailwind CSS classes and `POST` + `@csrf` Logout form preserved; Customer, Admin, and Super Admin Dashboard links manually tested successfully.
 - Automated and manual testing verified: `tests/Feature/AuthenticationTest.php` passes, full automated suite passes (**4 tests passed, 5 assertions** on SQLite in-memory `:memory:`), and manual role-based access tests passed.
+- **Movie Management CRUD completed and verified** (December 27, 2026): `MovieController` (`index`, `create`, `store`, `edit`, `update`, `destroy`), Tailwind CSS 4 Blade views under `resources/views/admin/movies/`, resource routes protected by `['auth', 'role:admin,super_admin']`, poster upload/replacement/deletion via `public` storage (`php artisan storage:link`), invalid/oversized poster validation, native JS delete confirmation (Cancel & OK), deletion protection for movies with existing showtimes, and dismissible success/error notifications. All 4 CRUD operations verified (**PASS**) with temporary test data cleaned up and existing database/poster files preserved.
 
 ### Not Yet Completed
-- Feature development: **Movie Management** (next planned stage), cinemas, halls/seats, showtimes, seat selection, ticket booking, booking history, and Admin/Super Admin management CRUD features.
+- Feature development: **Cinema Management** (next planned stage), halls/seats, showtimes, seat selection, ticket booking, booking history, and Admin/Super Admin management CRUD features.
+- Minor Movie Management follow-ups: empty-state UI check (not yet tested), table spacing/overflow and `Current Poster` accessibility label polish, Super Admin navigation links, and dedicated automated feature tests for Movie Management.
 - Expanded automated test coverage for remaining authentication/role scenarios and final end-to-end testing.
 
 ## 7. Upcoming Development Tasks
 
-1. **Movie Management** (CRUD for movies — next planned core feature).
-2. Cinema, hall/seat, and showtime management.
+1. **Cinema Management** (CRUD for cinema branches — next planned core feature).
+2. Hall, seat, and showtime management.
 3. Seat selection, ticket booking (demo payment), and booking history/receipts.
 4. Admin and Super Admin management CRUD features (including Admin account management).
 5. Expanded automated tests and final end-to-end testing.
