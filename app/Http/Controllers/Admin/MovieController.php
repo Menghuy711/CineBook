@@ -94,4 +94,32 @@ class MovieController extends Controller
             ->route('movies.index')
             ->with('success', 'Movie updated successfully!');
     }
+
+
+    // ----- Delete Movie -----
+    public function destroy(Movie $movie): RedirectResponse
+    {
+        // Prevent deletion if the movie has existing showtimes
+        if ($movie->showtimes()->exists()) {
+            return redirect()
+                ->route('movies.index')
+                ->with('error', 'This movie cannot be deleted because it has existing showtimes.');
+        }
+
+        // Store poster path before deleting the movie
+        $poster = $movie->poster;
+
+        // Delete movie from database
+        $movie->delete();
+
+        // Delete poster file if it exists
+        if ($poster) {
+            Storage::disk('public')->delete($poster);
+        }
+
+        // Redirect with success message
+        return redirect()
+            ->route('movies.index')
+            ->with('success', 'Movie deleted successfully!');
+    }
 }
