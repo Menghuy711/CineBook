@@ -18,7 +18,9 @@
             <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
 
                 <div>
-                    <a href="{{ route('admin.dashboard') }}"
+                    <a href="{{ auth()->user()->role === 'super_admin'
+    ? route('super_admin.dashboard')
+    : route('admin.dashboard') }}"
                         class="mb-5 inline-flex items-center gap-2 text-sm text-indigo-200 transition hover:text-white">
                         <span>&larr;</span> Back to Dashboard
                     </a>

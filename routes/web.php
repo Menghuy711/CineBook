@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\CinemaController;
 use App\Http\Controllers\Admin\MovieController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Admin\HallController;
 
 
 Route::get('/', function () {
@@ -49,8 +50,7 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
     })->name('super_admin.dashboard');
 });
 
-
-// ====== MOVIE && CINEMA Management (Admin + Super Admin) ======
+// ====== MOVIE, CINEMA && HALL Management (Admin + Super Admin) ======
 Route::middleware(['auth', 'role:admin,super_admin'])->group(function () {
 
     // Movie Management
@@ -58,4 +58,7 @@ Route::middleware(['auth', 'role:admin,super_admin'])->group(function () {
 
     // Cinema Management
     Route::resource('/admin/cinemas', CinemaController::class)->except(['show']);
+
+    // Hall Management
+    Route::resource('/admin/halls', HallController::class)->except(['show']);
 });
