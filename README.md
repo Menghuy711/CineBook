@@ -55,7 +55,7 @@ All three roles share one `users` table and one login page. After login, Laravel
 
 ## 6. Current Development Progress
 
-**Current Stage:** Cinema Management — In Progress (December 28, 2026) — Migrations, Model, Controller, and Routes Complete; Next: **Cinema Create Form**
+**Current Stage:** Cinema Management CRUD Complete & Verified (December 28, 2026) — Next: **Hall & Seat Management**
 
 ### Completed
 - Project planning, requirements, and system rules (`PROJECT_CONTEXT.md`, `DEVELOPMENT_RULES.md`, `SYSTEM_REQUIREMENTS.md`).
@@ -72,18 +72,17 @@ All three roles share one `users` table and one login page. After login, Laravel
 - Welcome page (`resources/views/welcome.blade.php`) Dashboard link fixed to route by the authenticated user's role with restored Tailwind CSS classes and `POST` + `@csrf` Logout form preserved; Customer, Admin, and Super Admin Dashboard links manually tested successfully.
 - Automated and manual testing verified: `tests/Feature/AuthenticationTest.php` passes, full automated suite passes (**4 tests passed, 5 assertions** on SQLite in-memory `:memory:`), and manual role-based access tests passed.
 - **Movie Management CRUD completed and verified** (December 27, 2026): `MovieController` (`index`, `create`, `store`, `edit`, `update`, `destroy`), Tailwind CSS 4 Blade views under `resources/views/admin/movies/`, resource routes protected by `['auth', 'role:admin,super_admin']`, poster upload/replacement/deletion via `public` storage (`php artisan storage:link`), invalid/oversized poster validation, native JS delete confirmation (Cancel & OK), deletion protection for movies with existing showtimes, and dismissible success/error notifications. All 4 CRUD operations verified (**PASS**) with temporary test data cleaned up and existing database/poster files preserved.
-- **Cinema Management backend foundation completed** (December 28, 2026): Added `opening_time` (`TIME`), `closing_time` (`TIME`), and `google_map_link` (`VARCHAR(2048)`) columns via migrations, updated `Cinema` model fillable fields (`halls()` `HasMany` preserved), configured `CinemaController` validation (`H:i` 24-hour times, `url:http,https`, `max:2048`, deletion blocked when halls exist), and registered `Route::resource('/admin/cinemas', CinemaController::class)->except(['show'])` restricted to `admin` and `super_admin`.
+- **Cinema Management CRUD completed and verified** (December 28, 2026): Full `CinemaController` CRUD (`index`, `create`, `store`, `edit`, `update`, `destroy`), `Cinema` model with 7 fillable fields (`halls()` `HasMany` preserved), role-protected resource routes (`['auth', 'role:admin,super_admin']`), Tailwind CSS 4 Blade views (`index`, `create`, `edit`), AM/PM operating hours display, secure Google Maps links (`target="_blank" rel="noopener noreferrer"`), validation (`H:i` 24-hour times, `url:http,https`, `max:2048`), hall deletion protection, delete confirmation dialog, and success/error notifications. All checks and CRUD tests passed (**PASS WITH MINOR ISSUES**, no blocking bugs), temporary test data was cleaned up, and existing records were preserved.
 
 ### Not Yet Completed
-- **Cinema Management views & testing:** Cinema Create form, Cinema Edit form, Cinema Index page updates (operating hours and Google Maps link), and full Cinema CRUD testing.
-- Feature development: halls/seats, showtimes, seat selection, ticket booking, booking history, and Admin/Super Admin management CRUD features.
-- Minor Movie Management follow-ups: empty-state UI check (not yet tested), table spacing/overflow and `Current Poster` accessibility label polish, Super Admin navigation links, and dedicated automated feature tests for Movie Management.
+- Feature development: **Hall & Seat Management** (next planned stage), showtimes, seat selection, ticket booking, booking history, and Admin/Super Admin management CRUD features.
+- Minor non-blocking follow-ups: Movie & Cinema empty-state UI live checks, minor styling/accessibility/pluralization polish, Super Admin navigation links, and dedicated automated feature tests for Movie & Cinema Management.
 - Expanded automated test coverage for remaining authentication/role scenarios and final end-to-end testing.
 
 ## 7. Upcoming Development Tasks
 
-1. **Cinema Management** (complete Create form, Edit form, Index page updates, and full CRUD testing).
-2. Hall, seat, and showtime management.
+1. **Hall & Seat Management** (next planned core feature).
+2. Showtime management.
 3. Seat selection, ticket booking (demo payment), and booking history/receipts.
 4. Admin and Super Admin management CRUD features (including Admin account management).
 5. Expanded automated tests and final end-to-end testing.

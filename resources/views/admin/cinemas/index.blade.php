@@ -197,6 +197,14 @@
                                 Phone
                             </th>
 
+                            <th class="whitespace-nowrap px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
+                                Opening Hours
+                            </th>
+
+                            <th class="whitespace-nowrap px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
+                                Google Maps
+                            </th>
+
                             <th class="px-6 py-4 text-right text-xs font-bold uppercase tracking-wider text-slate-500">
                                 Actions
                             </th>
@@ -247,6 +255,27 @@
                                 {{ $cinema->phone ?? 'Not provided' }}
                             </td>
 
+                            <!-- Opening Hours -->
+                            <td class="whitespace-nowrap px-6 py-5 text-sm text-slate-600">
+                                <div class="font-medium text-slate-800">
+                                    {{ \Carbon\Carbon::parse($cinema->opening_time)->format('h:i A') }}
+                                    -
+                                    {{ \Carbon\Carbon::parse($cinema->closing_time)->format('h:i A') }}
+                                </div>
+                            </td>
+
+                            <!-- Google Maps -->
+                            <td class="whitespace-nowrap px-6 py-5">
+                                <a href="{{ $cinema->google_map_link }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100">
+                                    <span>📍</span>
+                                    View Map
+                                </a>
+                            </td>
+
+
                             <!-- Actions -->
                             <td class="whitespace-nowrap px-6 py-5 text-right">
                                 <div class="flex items-center justify-end gap-2">
@@ -280,7 +309,7 @@
                         @empty
 
                         <tr>
-                            <td colspan="5" class="px-6 py-20 text-center">
+                            <td colspan="7" class="px-6 py-20 text-center">
 
                                 <div class="mx-auto max-w-sm">
 
