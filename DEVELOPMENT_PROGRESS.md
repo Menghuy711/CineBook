@@ -4,7 +4,7 @@
 
 **Project:** CineBook — Movie Ticket Booking System
 
-**Overall Status:** Movie Management CRUD Complete & Verified (December 27, 2026) — Next: **Cinema Management** (Cinema & Hall Management)
+**Overall Status:** Cinema Management — In Progress (December 28, 2026) — Migrations, Model, Controller, and Routes Complete; Next: **Cinema Create Form**
 
 **Developer:** Individual Student
 
@@ -200,13 +200,35 @@
   - Accessibility observation on `Current Poster` label (`No label associated with a form field` in `resources/views/admin/movies/edit.blade.php`).
   - Existing follow-up items: Super Admin dashboard Movie Management link & role-aware Back to Dashboard link, `create.blade.php` poster `accept`/help text polish, singular/plural `"1 Movies"` wording, and dedicated automated feature tests for Movie Management.
 
+### Cinema Management Progress (December 28, 2026)
+
+| Field | Requirement | Database type |
+|---|---|---|
+| `name` | Required | `VARCHAR(255)` |
+| `address` | Required | `VARCHAR(255)` |
+| `city` | Required | `VARCHAR(255)` |
+| `phone` | Optional | `VARCHAR(255)` |
+| `opening_time` | Required | `TIME` |
+| `closing_time` | Required | `TIME` |
+| `google_map_link` | Required | `VARCHAR(2048)` |
+
+- [x] Cinema database migration (`2026_12_18_084014_create_cinemas_table.php`).
+- [x] Add opening and closing time columns (`opening_time` `TIME`, `closing_time` `TIME`) and Google Maps URL column (`google_map_link`) via `2026_12_28_050130_add_operating_hours_and_google_map_link_to_cinemas_table.php`.
+- [x] Increase Google Maps URL column length to `VARCHAR(2048)` via `2026_12_28_050931_increase_google_map_link_column_length_in_cinemas_table.php`.
+- [x] Update `app/Models/Cinema.php` `#[Fillable]` fields to include `opening_time`, `closing_time`, and `google_map_link`; preserved `halls()` `HasMany` relationship.
+- [x] Update `app/Http/Controllers/Admin/CinemaController.php` validation (`name`, `address`, `city` required `max:255`; `phone` nullable `max:255`; `opening_time` and `closing_time` required `date_format:H:i` 24-hour format; `google_map_link` required `url:http,https` `max:2048`) and deletion protection (blocks deleting a cinema with existing halls).
+- [x] Configure Cinema CRUD routes in `routes/web.php` (`Route::resource('/admin/cinemas', CinemaController::class)->except(['show'])` restricted to `['auth', 'role:admin,super_admin']`).
+- [ ] Implement Cinema Create form (`resources/views/admin/cinemas/create.blade.php` — currently empty).
+- [ ] Implement Cinema Edit form (`resources/views/admin/cinemas/edit.blade.php` — currently empty).
+- [ ] Update Cinema Index page (`resources/views/admin/cinemas/index.blade.php`) to display operating hours and Google Maps link (`target="_blank" rel="noopener noreferrer"`).
+- [ ] Complete full Cinema CRUD testing.
+
 ## Current Stage
 
-Movie Management CRUD Complete & Verified (December 27, 2026):
-- **Create, Read, Update, and Delete Movie:** All implemented and verified (commit `2dde410` pushed to `origin/main`).
-- **Notifications, Poster Handling & Validation:** Success/error alerts, poster upload/replacement/deletion, invalid/oversized poster rejection, native `confirm()` Cancel/OK, and showtime deletion protection all passed.
-- **Pending Minor Items & Limitations:** Empty-state UI untested, MCP file-picker upload limitation noted above, minor UI/accessibility polish, Super Admin navigation links, and automated feature tests for Movie Management.
-- **Next Stage:** **Cinema Management** (first step of Cinema & Hall Management).
+Cinema Management — In Progress (December 28, 2026):
+- **Completed:** Base `cinemas` migration, operating hours & Google Maps link migrations (expanded to `VARCHAR(2048)`), `Cinema` model fillable fields, `CinemaController` CRUD & validation, and role-protected resource routes.
+- **Not Yet Completed:** Cinema Create form, Cinema Edit form, Cinema Index page updates, and full Cinema CRUD testing.
+- **Next Step:** Implement the **Cinema Create form** (`resources/views/admin/cinemas/create.blade.php`).
 
 ## Pending Tasks
 
@@ -235,7 +257,18 @@ Movie Management CRUD Complete & Verified (December 27, 2026):
   - [x] Implement Delete Movie functionality (`MovieController::destroy()`, Delete form with confirmation, error alert banner).
   - [x] Test the complete Movie Management CRUD feature and restore clean baseline.
   - [ ] Optional follow-ups (empty-state UI test, minor table spacing/overflow & `Current Poster` accessibility label polish, Super Admin navigation links, dedicated automated feature tests for Movie Management).
-- [ ] Develop cinema management.
+- [ ] Develop cinema management (in progress — migrations, model, controller, and routes complete; views and full CRUD testing pending).
+  - [x] Cinema database migration.
+  - [x] Add opening and closing time columns (`opening_time`, `closing_time`).
+  - [x] Add Google Maps URL column (`google_map_link`).
+  - [x] Increase Google Maps URL column length (`VARCHAR(2048)`).
+  - [x] Update Cinema model Fillable fields.
+  - [x] Update CinemaController validation and hall deletion protection.
+  - [x] Configure Cinema CRUD routes (Admin and Super Admin).
+  - [ ] Implement Cinema Create form (`resources/views/admin/cinemas/create.blade.php`).
+  - [ ] Implement Cinema Edit form (`resources/views/admin/cinemas/edit.blade.php`).
+  - [ ] Update Cinema Index page (`resources/views/admin/cinemas/index.blade.php`) with operating hours and Google Maps link.
+  - [ ] Complete full Cinema CRUD testing.
 - [ ] Develop hall and seat management.
 - [ ] Develop showtime management.
 - [ ] Develop seat selection.

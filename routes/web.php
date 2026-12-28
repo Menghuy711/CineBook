@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\CinemaController;
 use App\Http\Controllers\Admin\MovieController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
@@ -49,7 +50,12 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
 });
 
 
-// ====== Movie Management (Admin + Super Admin) ======
+// ====== MOVIE && CINEMA Management (Admin + Super Admin) ======
 Route::middleware(['auth', 'role:admin,super_admin'])->group(function () {
+
+    // Movie Management
     Route::resource('/admin/movies', MovieController::class)->except(['show']);
+
+    // Cinema Management
+    Route::resource('/admin/cinemas', CinemaController::class)->except(['show']);
 });

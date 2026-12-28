@@ -48,7 +48,7 @@ The main purpose of CineBook is to make movie ticket booking easier and more con
 - Admin login.
 - Admin dashboard.
 - Manage movies (Create, Read, Update, Delete).
-- Manage cinemas.
+- Manage cinemas (name, address, city, optional phone, 24-hour opening/closing times, and HTTP/HTTPS Google Maps link up to 2,048 characters; restricted to Admin and Super Admin; blocked from deletion if halls exist).
 - Manage cinema halls.
 - Manage seats.
 - Manage showtimes.

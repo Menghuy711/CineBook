@@ -2,7 +2,7 @@
 
 ## Current Stage
 
-Movie Management CRUD Complete & Verified (December 27, 2026) — **Create, Read, Update, and Delete Movie** are implemented, tested, and pushed (`2dde410`). Next: **Cinema Management** (first step of Cinema & Hall Management).
+Cinema Management — In Progress (December 28, 2026) — Migrations, `Cinema` model, `CinemaController`, and routes are completed. Next: implement the **Cinema Create form** (`resources/views/admin/cinemas/create.blade.php`).
 
 ## Current Situation
 
@@ -35,21 +35,35 @@ Movie Management CRUD Complete & Verified (December 27, 2026) — **Create, Read
   - `resources/views/admin/movies/index.blade.php` links **Back to Dashboard** only to `route('admin.dashboard')`, which returns HTTP `403` for `super_admin` under Option A.
   - Optional polish: tighten `accept="image/*"` on the poster input in `create.blade.php` to match backend `jpg,jpeg,png,webp` validation and mention allowed formats / 2 MB limit (already done in `edit.blade.php`); fix singular/plural `"1 Movies"` / `"Showing 1 movies"` text; fix movie list spacing/overflow and the `Current Poster` label observation; add automated feature tests for Movie Management.
 
+- **Cinema Management backend foundation completed (December 28, 2026):**
+  - Migrations completed: `2026_12_18_084014_create_cinemas_table.php`, `2026_12_28_050130_add_operating_hours_and_google_map_link_to_cinemas_table.php`, and `2026_12_28_050931_increase_google_map_link_column_length_in_cinemas_table.php`.
+  - Fields: `name` (required, `VARCHAR(255)`), `address` (required, `VARCHAR(255)`), `city` (required, `VARCHAR(255)`), `phone` (optional, `VARCHAR(255)`), `opening_time` (required, `TIME`, 24-hour `H:i`), `closing_time` (required, `TIME`, 24-hour `H:i`), and `google_map_link` (required, `VARCHAR(2048)`, `url:http,https`, max 2,048 characters).
+  - `app/Models/Cinema.php` updated with all 7 `#[Fillable]` fields; `halls()` `HasMany` relationship preserved.
+  - `app/Http/Controllers/Admin/CinemaController.php` configured with CRUD methods, validation, and deletion protection (cannot delete a cinema with existing halls).
+  - `routes/web.php` registers `Route::resource('/admin/cinemas', CinemaController::class)->except(['show'])` inside `['auth', 'role:admin,super_admin']`.
+  - **Not yet completed:** Cinema Create form (`create.blade.php` empty), Cinema Edit form (`edit.blade.php` empty), Cinema Index page updates (`index.blade.php` needs operating hours and Google Maps link), and full Cinema CRUD testing.
+
 ## Next Main Goal
 
-**Develop Cinema Management (CRUD)** — the first part of priority #6 (**Cinema and Hall Management**) in `PROJECT_CONTEXT.md` and `README.md`.
+**Implement the Cinema Create form** (`resources/views/admin/cinemas/create.blade.php`).
 
-**Why Cinema Management comes next:** In the database schema, `halls` requires a valid `cinema_id` foreign key referencing `cinemas`, and `showtimes` requires both `movie_id` and `hall_id`. Building Cinema Management right after Movie Management sets up the required parent records before Hall & Seat Management and Showtime Management.
+**Why this comes next:** The database schema, model, controller, and routes for Cinema Management are already complete, and `create.blade.php` is currently empty. Building the Create form next lets you add cinema branches through the browser before finishing the Edit form, Index page updates, and full Cinema CRUD testing.
 
 ## Tasks to Do Next
 
-1. Review the `cinemas` migration (`name`, `address`, `city`, `phone`), `app/Models/Cinema.php`, and the `halls()` relationship (no schema changes expected).
-2. Add resource routes for Cinema Management under `['auth', 'role:admin,super_admin']` and link **Cinema Management** on the Admin Dashboard (and Super Admin Dashboard when wiring navigation).
-3. Create `app/Http/Controllers/Admin/CinemaController.php` with `index()`, `create()`, `store()`, `edit()`, `update()`, and `destroy()` (blocking deletion when `$cinema->halls()->exists()`).
-4. Build Tailwind CSS 4 Blade views under `resources/views/admin/cinemas/` (`index`, `create`, `edit`) with validation errors and success/error notifications.
-5. Test Cinema Management CRUD thoroughly (create, read, update, delete without halls, blocked delete with existing halls).
-6. After Cinema Management, continue in project order: **Hall & Seat Management** → **Showtime Management** → **Seat Selection & Booking (Demo Payment)** → **Booking History & Receipts** → **Admin Account Management** (Super Admin).
-7. Later polish / optional follow-ups (kept separate so they don't block core progress): Super Admin Movie Management & role-aware Back to Dashboard links, minor Movie Management UI/accessibility improvements, empty-state UI check, and automated feature tests.
+1. Implement the Cinema Create form in `resources/views/admin/cinemas/create.blade.php` using Tailwind CSS 4 with `@csrf`, `old()`, and `@error(...)` for:
+   - `name` (required text)
+   - `address` (required text)
+   - `city` (required text)
+   - `phone` (optional text)
+   - `opening_time` (required `type="time"`, 24-hour `H:i`)
+   - `closing_time` (required `type="time"`, 24-hour `H:i`)
+   - `google_map_link` (required `type="url"`, HTTP/HTTPS, max 2,048 characters)
+2. Implement the Cinema Edit form in `resources/views/admin/cinemas/edit.blade.php` (`@csrf`, `@method('PUT')`, prefilled `old()`, formatting `opening_time` and `closing_time` as `H:i`).
+3. Update `resources/views/admin/cinemas/index.blade.php` to display operating hours and the Google Maps link (`target="_blank" rel="noopener noreferrer"`) and update the empty-state `<td colspan>`.
+4. Test full Cinema Management CRUD (create, read, update, delete without halls, blocked delete with existing halls, and validation for times and URLs).
+5. After Cinema Management, continue in project order: **Hall & Seat Management** → **Showtime Management** → **Seat Selection & Booking (Demo Payment)** → **Booking History & Receipts** → **Admin Account Management** (Super Admin).
+6. Later polish / optional follow-ups (kept separate so they don't block core progress): Super Admin navigation links (Movie Management & role-aware Back to Dashboard links), minor Movie Management UI/accessibility improvements, empty-state UI check, and automated feature tests.
 
 ## Instructions for AI Assistants
 

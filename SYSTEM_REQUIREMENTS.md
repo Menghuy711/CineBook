@@ -136,14 +136,24 @@ Now Showing and Coming Soon categories should be determined from showtime schedu
 ### 3. cinemas
 Stores cinema branch information.
 
-Fields:
-- `id`
-- `name`
-- `address`
-- `city`
-- `phone`
-- `created_at`
-- `updated_at`
+| Field | Requirement | Database type |
+|---|---|---|
+| `name` | Required | `VARCHAR(255)` |
+| `address` | Required | `VARCHAR(255)` |
+| `city` | Required | `VARCHAR(255)` |
+| `phone` | Optional | `VARCHAR(255)` |
+| `opening_time` | Required | `TIME` |
+| `closing_time` | Required | `TIME` |
+| `google_map_link` | Required | `VARCHAR(2048)` |
+
+Timestamps: `created_at`, `updated_at`.
+
+Cinema rules:
+- One Cinema has many Halls (`Cinema::halls()`).
+- Cinema CRUD is restricted to `admin` and `super_admin` (`['auth', 'role:admin,super_admin']`).
+- A cinema cannot be deleted if it has existing halls.
+- `opening_time` and `closing_time` use 24-hour time format (`H:i`, e.g., `09:00`).
+- `google_map_link` must be a valid `http` or `https` URL with a maximum length of 2,048 characters (`url:http,https`, `max:2048`).
 
 ### 4. halls
 Stores screening halls belonging to cinema branches.
