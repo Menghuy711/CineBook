@@ -4,7 +4,7 @@
 
 **Project:** CineBook — Movie Ticket Booking System
 
-**Overall Status:** Hall Management Complete & Verified; **Seat Management Implemented & Reviewed — READY WITH MINOR ISSUES (In Progress)** (December 29, 2026) — Next major stage after Seat Management: **Showtime Management**
+**Overall Status:** **Seat Management Complete & Verified** (December 29, 2026) — Next major stage: **Showtime Management**
 
 **Developer:** Individual Student
 
@@ -353,35 +353,47 @@
   - `HallManagementTest.php`: **9 tests passed, 100 assertions**.
   - Complete test suite: **13 tests passed, 105 assertions, 0 failures**.
 
-### Seat Management Progress & Code Review (December 29, 2026 — In Progress)
+### Seat Management Complete & Verified (December 29, 2026)
 
-- **Status:** **IN PROGRESS** — **Review Assessment: READY WITH MINOR ISSUES** (do **not** mark completed until the remaining items below are finished).
+- **Status:** **COMPLETED** — All implemented features, manual QA testing, Bug #1–#11 fixes, automated tests, and live Chrome checks verified.
 - [x] `seats.status` migration added and run (`database/migrations/2026_12_29_042309_add_status_to_seats_table.php`, default `'active'`); `Seat` model includes `status` in `#[Fillable]`.
-- [x] Resource routes registered inside the protected `['auth', 'role:admin,super_admin']` middleware group in `routes/web.php`: `Route::resource('/admin/seats', SeatController::class)->except(['show']);`.
-- [x] `app/Http/Controllers/Admin/SeatController.php` completed with all 6 methods (no `$seatTypes = SeatType::all()`):
-  - `index()` — Loads halls with `cinema`, `seatType`, and `withCount` (`seats_count`, `active_seats_count`, `inactive_seats_count`); selects hall from `?hall_id=` (defaulting to the first hall with seats); loads that hall's seats with `withExists('bookingSeats')`, grouped by `seat_row` and sorted numerically by `seat_number`.
+- [x] Resource routes registered inside the protected `['auth', 'role:admin,super_admin']` middleware group in `routes/web.php`: `Route::resource('/admin/seats', SeatController::class)->except(['show']);` (group comment updated to include Seat Management).
+- [x] `app/Http/Controllers/Admin/SeatController.php` completed with all 6 methods:
+  - `index()` — Loads halls with `cinema`, `seatType`, and `withCount` (`seats_count`, `active_seats_count`, `inactive_seats_count`); selects hall from `?hall_id=` (defaulting to the first hall with seats); loads that hall's seats with `withExists('bookingSeats')`, grouped by `seat_row` and sorted numerically by `seat_number`; reads allow-listed `view` (`map`/`list`) and `status_filter` (`all`/`active`/`inactive`).
   - `create()` — Loads only halls with zero seats (`whereDoesntHave('seats')`) and supports optional `?hall_id=` preselection.
-  - `store()` — Validates `hall_id`, `rows` (`1–26`), and `seats_per_row` (`>= 1`); blocks halls that already have seats; generates `A1`, `A2`, ..., `B1`, etc. inside `DB::transaction()` with server-derived `seat_type_id` from `$hall->seat_type_id` and hardcoded `status = 'active'`; redirects to `seats.index` with `?hall_id=`.
-  - `edit()` / `update()` — Allows updating `status` only (`in:active,inactive`), ignoring any tampered `seat_type_id`, `seat_row`, or `seat_number`; redirects back to `?hall_id=`.
-  - `destroy()` — Blocks deletion when `$seat->bookingSeats()->exists()` and redirects back to `?hall_id=` with success/error flash messages.
-- [x] Seat Management Tailwind CSS 4 Blade views implemented under `resources/views/admin/seats/`:
-  - `index.blade.php` — Dark gradient hero header with role-aware **Back to Dashboard** link, dismissible success/error alerts, 3 overall stat cards (Total/Active/Inactive Seats), hall selector cards, **visual cinema seat map** (curved `SCREEN` arc, armchair SVG seats, left/right row letters, legend with Active/Inactive/Selected/Has Bookings), **Selected Seat Inspector** (1-click Active/Inactive toggle, edit link, delete button disabled when bookings exist), and **List View** toggle with `All`/`Active`/`Inactive` filter pills.
-  - `create.blade.php` — Matches Hall form layout, preselects `?hall_id=`, shows hall seat type + base price, and includes a client-side **Live Layout Preview** (capped at 25 seats/row in preview for responsiveness while submitting the full count).
-  - `edit.blade.php` — Matches Hall form layout with seat label badge, read-only inherited info, `Seat Status` select, and Back/Cancel links returning to that seat's hall map.
-- [x] Admin Dashboard (`resources/views/admin/dashboard.blade.php`) **Seat Management** card linked to `route('seats.index')`.
-- [x] **Read-only code review & safe testing passed (December 29, 2026):**
-  - `php -l` passed on `SeatController.php`, `Seat.php`, `Hall.php`, `SeatType.php`, `BookingSeat.php`, `HallController.php`, and `routes/web.php`.
-  - `php artisan route:list --name=seats -v` passed (6 routes, all guarded by `web`, `auth`, `role:admin,super_admin`).
-  - `php artisan view:cache` passed; `npm run build` passed (86 ms).
-  - `php artisan test` passed: **13 tests, 105 assertions** *(does not yet include Seat Management tests)*.
-  - In-memory SQLite HTTP kernel checks passed (no real MySQL data touched): guest `302` → `/login`, customer `403`, inactive admin `403`, admin & super_admin allowed, missing seat `404`, validation errors on empty/invalid/non-integer inputs, `3 × 5` (`A1..C5`) & `26 × 1` (`A..Z`) generation, tamper resistance on `store()` (`seat_type_id`, `status`) and `update()` (`seat_type_id`, `seat_row`, `seat_number`), duplicate generation blocked, `create` excludes populated halls, free delete succeeds, booking-history delete blocked, and **4 SQL queries total** on `seats.index` (**no N+1**).
-- [ ] **Remaining items before marking Seat Management completed:**
-  1. Link the **Seat Management** card on `resources/views/super_admin/dashboard.blade.php` to `route('seats.index')` and update its description (`"Generate, edit, and manage cinema hall seats."`).
-  2. Move `Hall::whereKey($validated['hall_id'])->lockForUpdate()->firstOrFail()` and the `exists()` check inside `DB::transaction()` in `SeatController::store()` (and similarly guard `HallController::update()` seat-type change against concurrent generation).
-  3. Add a generous technical safety `max` on `seats_per_row` (not tied to seat types) and optionally chunk `Seat::insert()`.
-  4. Add `tests/Feature/SeatManagementTest.php` covering authorization, empty states, generation, inheritance, duplicate prevention, validation, status updates, tamper resistance, booking-history delete protection, and dashboard links.
-  5. Run live Chrome visual/interactive checks (seat map clicking, inspector actions, delete confirm dialog, List View filters, Live Preview, mobile layout) and real MySQL verification.
-  6. Optional minor polish: confirm row order (`A` closest to `SCREEN` vs highest row like `H` closest to `SCREEN`), align List View vs Inspector toggle button styling, update `routes/web.php` group comment, and clean up minor leading/trailing blank lines.
+  - `store()` — Validates `hall_id`, `rows` (`1–26`), and `seats_per_row` (`1–100`); locks hall inside `DB::transaction()` with `lockForUpdate()`; blocks halls that already have seats; generates `A1`, `A2`, ..., `B1`, etc. with server-derived `seat_type_id` from `$hall->seat_type_id` and hardcoded `status = 'active'`.
+  - `edit()` / `update()` — Allows updating `status` only (`in:active,inactive`), locks seat inside `DB::transaction()` with `lockForUpdate()`, blocks deactivating seats with upcoming `pending`/`confirmed` bookings for scheduled future showtimes (`ValidationException` on `status`), and redirects safely via `indexRedirectParams()`.
+  - `destroy()` — Blocks deletion when `$seat->bookingSeats()->exists()` and redirects safely via `indexRedirectParams()` with success/error flash messages.
+- [x] **Hall concurrency guard (local working tree, excluded from Seat Management commit):** `HallController::update()` also locks the hall inside `DB::transaction()` with `lockForUpdate()` when checking seats before allowing `seat_type_id` changes (kept unstaged per commit scope).
+- [x] **Dashboards:** Both `resources/views/admin/dashboard.blade.php` and `resources/views/super_admin/dashboard.blade.php` link **Seat Management** to `route('seats.index')` with matching subtitle `"Generate, edit, and manage cinema hall seats."`; role-aware **Back to Dashboard** preserves Option A.
+- [x] **Seat Management Tailwind CSS 4 Blade views (`resources/views/admin/seats/`):**
+  - `index.blade.php` — Dark gradient hero header, dismissible `session('success')` / `session('error')` / `$errors` validation alerts, 3 stat cards, hall selector cards, column-aligned **visual cinema seat map** (curved `SCREEN`, armchair SVG seats, left/right row letters, legend, responsive mobile spacing), **Selected Seat Inspector** (1-click Active/Inactive toggle, edit link, booking-history delete guard), and **List View** with `All`/`Active`/`Inactive` filter pills, URL/filter state sync, and filtered footer count.
+  - `create.blade.php` — Hall preselection via `?hall_id=`, inherited seat type/price display, `max="100"` HTML validation on `seats_per_row`, disabled `Generate Seats` button when no empty halls exist, and client-side **Live Layout Preview** (capped at 25 seats/row in preview).
+  - `edit.blade.php` — Seat label badge, visually muted disabled inherited fields (`bg-slate-100`, `cursor-not-allowed`), `Seat Status` select, and Back/Cancel links returning to the hall map.
+- [x] **QA Bug Fixes Completed (Bugs #1–#11, December 29, 2026):**
+  - **Bug #1:** Added dismissible `@if ($errors->any())` validation alert (`id="validation-error-alert"`) with deduplicated messages on `admin/seats/index.blade.php` so upcoming-booking deactivation errors are visible.
+  - **Bug #2:** Added `max="100"` HTML attribute on `#seats_per_row` in `admin/seats/create.blade.php` to match backend `max:100`.
+  - **Bug #3:** Aligned seat map rows by column number (`1..$maxSeatNumber`) with `h-10 w-10 shrink-0` spacers for missing seats so Row `A` (`A2–A5`) aligns with Rows `B` and `C` (`1–5`).
+  - **Bug #4:** Disabled the List View `Delete` button (`type="button"`, `disabled`, tooltip, no `DELETE` form) when `$seat->booking_seats_exists` is true, reusing `withExists('bookingSeats')` with zero extra queries.
+  - **Bug #5:** Preserved validated `view` (`map`/`list`) and `status_filter` (`all`/`active`/`inactive`) via `SeatController::indexRedirectParams()`, hidden form inputs, server-rendered initial tab/filter, and `history.replaceState` URL sync (safe allow-list; never redirects to arbitrary URLs).
+  - **Bug #6:** Tightened mobile (`< 640px`) padding/gaps in `admin/seats/index.blade.php` (`p-4 sm:p-6`, `p-4 sm:p-8`, `gap-1.5 sm:gap-3`, `w-4 sm:w-6`, `gap-1 sm:gap-2`) so both left and right row labels fit cleanly at `390×844` while keeping `40px × 40px` seat buttons and original `sm:` desktop spacing.
+  - **Bug #7:** Disabled `Generate Seats` submit button (`disabled`, muted slate styling, `aria-describedby="no-empty-halls-help"`) when `$halls->isEmpty()`.
+  - **Bug #8:** Updated List View workspace footer (`#workspace-footer-count`) to show filtered counts (e.g., `Showing Hall 01 - Standard · 0 of 14 seats (inactive)`) in both Blade and JS with zero extra queries.
+  - **Bug #9:** Fixed single-row Inspector range label to render `A (1)` instead of `A–A (1)` while preserving `A–C (3)` for multiple rows.
+  - **Bug #10:** Darkened Inspector `Mark as Inactive` button from `bg-amber-600` (`#e17100`, **`3.19:1`** vs white — failed AA) to `bg-amber-700 hover:bg-amber-800` (`#bb4d00`, **`5.05:1`** vs white — passes WCAG AA; hover `#973c00` = `7.13:1`).
+  - **Bug #11:** Standardized seat-type/price separator to em dash (`—`, e.g., `Standard — $3.00`) across Seat Management views; strengthened disabled input styling on `admin/seats/edit.blade.php`; matched Super Admin Dashboard Seat Management subtitle to Admin Dashboard; updated `routes/web.php` group comment to include Seat Management; fixed singular/plural Hall count wording in `admin/halls/index.blade.php` (`1 Hall`, `Showing 1 cinema hall`).
+- [x] **Final Verification Results (December 29, 2026):**
+  - `php -l` passed on `routes/web.php`, `tests/Feature/SeatManagementTest.php`, and `app/Http/Controllers/Admin/SeatController.php`.
+  - `npm run build` passed (`59 ms`, `app-DjTUbyg8.css`).
+  - `php artisan view:cache` passed (`Blade templates cached successfully.`).
+  - `php artisan test` passed: **36 passed, 208 assertions, 0 failures** (`280 ms`, covering auth, Hall Management, and comprehensive Seat Management tests in `tests/Feature/SeatManagementTest.php`).
+  - Live Chrome checks passed with `0` console errors: Admin & Super Admin navigation (Option A), seat generation & inheritance & cleanup (`QA Temp Hall` `#7`, temp seats `#1217`–`#1222`), duplicate-prevention UI/GET, `Seat A2` (`#1203`) status toggling + baseline restoration, List View filters & footer counts, URL/reload state persistence, mobile (`390×844`) / tablet (`768×1024`) / desktop (`1280×800`) layout alignment, disabled Edit fields, disabled empty-hall `Generate Seats` button, burnt-amber button contrast, and singular Hall wording. Original MySQL baseline preserved (`Hall 01 - Standard` `#6`, 14 `Active` seats `#1203`–`#1216`).
+- **Live Browser Checks Not Performed (verified via automated SQLite tests instead, to avoid modifying MySQL data):**
+  - Visual Chrome check of a **booked** seat's disabled `Delete` button (`Hall 01` has 0 bookings).
+  - Live Chrome trigger of the upcoming-booking deactivation validation banner on `/admin/seats` (no bookings in MySQL).
+  - Live Chrome write submission of List View status toggle and seat deletion after Bug #5 (no unapproved DB writes during Bug #5 check).
+  - Live Chrome visual check of a single-row hall (`A (1)`) or a separate all-complete-rows hall (Rows `B` and `C` are complete).
+  - Raw tampered duplicate `POST /admin/seats` bypass from browser DevTools.
 - **Agreed Seat Generation Rules (preserved):**
   1. Admin selects an existing hall.
   2. Admin enters the number of rows.
@@ -397,11 +409,10 @@
 
 ## Current Stage
 
-Hall Management Complete & Verified; **Seat Management Implemented & Reviewed — READY WITH MINOR ISSUES (In Progress)** (December 29, 2026):
-- **Completed:** Hall Management CRUD (including hall-level seat types, restored `test_hall_cannot_be_deleted_when_seats_exist()`, **9 Hall tests / 100 assertions; 13 total tests / 105 assertions / 0 failures**), plus Seat Management backend (`SeatController` all 6 methods), visual cinema seat map / list / live preview Blade views, Admin Dashboard link, and read-only code review + in-memory verification.
-- **In Progress:** **Seat Management** — finish the 5 remaining items above (Super Admin link, `lockForUpdate()`, `seats_per_row` technical `max`, `SeatManagementTest.php`, and live Chrome/MySQL check) before marking completed.
-- **Next Major Stage After Seat Management:** **Showtime Management**.
-- **Optional Follow-Ups:** Minor blank-line/wording polish, empty-state/visual browser checks for Movies & Cinemas, and dedicated automated feature tests for Movies & Cinemas.
+**Seat Management Complete & Verified** (December 29, 2026):
+- **Completed:** Authentication, Role Middleware & Dashboards, Movie Management CRUD, Cinema Management CRUD, Hall Management CRUD (including hall-level seat types), Role-Aware Navigation & Super Admin Dashboard, and **Seat Management** (all 6 `SeatController` methods, visual seat map / inspector / list view / live preview, Bugs #1–#11 fixed, **36 tests / 208 assertions / 0 failures**, and live Chrome verification).
+- **Next Major Stage:** **Showtime Management**.
+- **Optional Follow-Ups:** Minor blank-line/wording polish, empty-state/visual browser checks for Movies & Cinemas, dedicated automated feature tests for Movies & Cinemas, optional contrast review of `bg-emerald-600` (`3.67:1` vs white on `Mark as Active`), and optional preview-JS cap message when `seats_per_row > 100`.
 
 ## Pending Tasks
 
@@ -445,8 +456,8 @@ Hall Management Complete & Verified; **Seat Management Implemented & Reviewed �
   - [ ] Optional follow-ups (minor blank-line/wording cleanup, Super Admin navigation links, live empty-state & Chrome confirm checks, automated feature tests).
 - [x] Develop hall management (completed December 28, 2026; hall-level seat types and final verification completed December 29, 2026 — `halls.seat_type_id` migration, `Hall::seatType()`/`SeatType::halls()`, `HallController` validation, seat-type-change protection when seats exist, deletion protection when seats or showtimes exist, `base_price`-ordered dropdown, index seat type/price display, browser Create/Edit checks, restored `test_hall_cannot_be_deleted_when_seats_exist()`, **9 Hall tests / 100 assertions**, **13 total tests / 105 assertions / 0 failures**; earlier pre-restoration run: 8 Hall tests / 96 assertions, 12 total tests / 101 assertions).
 - [x] Update role-aware navigation & Super Admin Dashboard (completed December 28, 2026 — role-aware "Back to Dashboard" links in Movie, Cinema, and Hall Management index views; Super Admin Dashboard updated to match Admin Dashboard style and link to Movies, Cinemas, and Halls; verified in Blade files and confirmed by the developer).
-- [ ] Develop seat management (**in progress — READY WITH MINOR ISSUES** — all 6 `SeatController` methods, visual seat map / inspector / list view / live preview Blade views, and Admin Dashboard link are implemented and reviewed; remaining before completion: link Super Admin Dashboard card, move `lockForUpdate()` + `exists()` check inside `DB::transaction()`, add technical `max` on `seats_per_row`, add `tests/Feature/SeatManagementTest.php`, and run live Chrome/MySQL checks).
-- [ ] Develop showtime management *(next major stage after Seat Management)*.
+- [x] Develop seat management (completed and verified December 29, 2026 — all 6 `SeatController` methods, `lockForUpdate()` concurrency guards, upcoming-booking deactivation guard, visual seat map / inspector / list view / live preview, Super Admin & Admin dashboard links, Bugs #1–#11 fixed, **36 total tests / 208 assertions / 0 failures**, and live Chrome verification).
+- [ ] Develop showtime management *(next major stage)*.
 - [ ] Develop seat selection.
 - [ ] Develop ticket booking.
 - [ ] Develop booking history.

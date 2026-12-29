@@ -56,7 +56,7 @@
                             id="seat_label"
                             value="{{ $seat->seat_row }}{{ $seat->seat_number }}"
                             disabled
-                            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                            class="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 px-4 py-3 text-sm font-medium text-slate-500">
                     </div>
 
                     <!-- Seat Type -->
@@ -68,9 +68,9 @@
                         <input
                             type="text"
                             id="seat_type_display"
-                            value="{{ $seat->hall->seatType->name }} - ${{ number_format($seat->hall->seatType->base_price, 2) }}"
+                            value="{{ $seat->hall->seatType->name }} — ${{ number_format($seat->hall->seatType->base_price, 2) }}"
                             disabled
-                            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                            class="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 px-4 py-3 text-sm font-medium text-slate-500">
                     </div>
 
                     <!-- Cinema -->
@@ -84,7 +84,7 @@
                             id="cinema_name"
                             value="{{ $seat->hall->cinema->name }}"
                             disabled
-                            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                            class="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 px-4 py-3 text-sm font-medium text-slate-500">
                     </div>
 
                     <!-- Hall -->
@@ -98,7 +98,7 @@
                             id="hall_name"
                             value="{{ $seat->hall->name }}"
                             disabled
-                            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                            class="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 px-4 py-3 text-sm font-medium text-slate-500">
                     </div>
 
                     <!-- Status -->

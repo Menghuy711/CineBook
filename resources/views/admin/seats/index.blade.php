@@ -170,6 +170,46 @@
         </div>
         @endif
 
+        <!-- Validation Error Notification -->
+        @if ($errors->any())
+            @php
+                $validationErrors = array_values(array_unique($errors->all()));
+            @endphp
+        <div
+            id="validation-error-alert"
+            role="alert"
+            aria-live="assertive"
+            class="mb-8 flex items-center justify-between gap-4 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-red-900 shadow-sm">
+
+            <div>
+                <p class="text-sm font-semibold text-red-900">
+                    Unable to Complete!
+                </p>
+
+                @if (count($validationErrors) === 1)
+                    <p class="mt-1 text-sm text-red-700">
+                        {{ $validationErrors[0] }}
+                    </p>
+                @else
+                    <ul class="mt-1 list-disc space-y-1 pl-5 text-sm text-red-700">
+                        @foreach ($validationErrors as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
+
+            <button
+                type="button"
+                aria-label="Dismiss validation error message"
+                onclick="document.getElementById('validation-error-alert')?.remove()"
+                class="shrink-0 rounded-lg p-2 text-red-700 transition hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">
+                &times;
+            </button>
+
+        </div>
+        @endif
+
         <!-- Overall Statistics -->
         <div class="mb-8 grid grid-cols-1 gap-5 sm:grid-cols-3">
 
@@ -304,7 +344,7 @@
 
                         <div class="mt-3 flex items-center justify-between gap-2 border-t border-slate-200/70 pt-3 text-xs">
                             <span class="font-medium text-slate-600">
-                                {{ $hall->seatType->name }} · ${{ number_format($hall->seatType->base_price, 2) }}
+                                {{ $hall->seatType->name }} — ${{ number_format($hall->seatType->base_price, 2) }}
                             </span>
 
                             @if ($hall->seats_count === 0)
@@ -340,7 +380,7 @@
                         </span>
 
                         <span class="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
-                            {{ $selectedHall->seatType->name }} · ${{ number_format($selectedHall->seatType->base_price, 2) }}
+                            {{ $selectedHall->seatType->name }} — ${{ number_format($selectedHall->seatType->base_price, 2) }}
                         </span>
                     </div>
 
@@ -359,16 +399,20 @@
                     <button
                         type="button"
                         id="tab-map-btn"
-                        aria-pressed="true"
-                        class="rounded-lg bg-white px-4 py-2 text-xs font-semibold text-indigo-700 shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+                        aria-pressed="{{ $activeView === 'map' ? 'true' : 'false' }}"
+                        class="{{ $activeView === 'map'
+                            ? 'rounded-lg bg-white px-4 py-2 text-xs font-semibold text-indigo-700 shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600'
+                            : 'rounded-lg px-4 py-2 text-xs font-semibold text-slate-600 transition hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600' }}">
                         Seat Map
                     </button>
 
                     <button
                         type="button"
                         id="tab-list-btn"
-                        aria-pressed="false"
-                        class="rounded-lg px-4 py-2 text-xs font-semibold text-slate-600 transition hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+                        aria-pressed="{{ $activeView === 'list' ? 'true' : 'false' }}"
+                        class="{{ $activeView === 'list'
+                            ? 'rounded-lg bg-white px-4 py-2 text-xs font-semibold text-indigo-700 shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600'
+                            : 'rounded-lg px-4 py-2 text-xs font-semibold text-slate-600 transition hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600' }}">
                         List View
                     </button>
                 </div>
@@ -403,11 +447,11 @@
             @else
 
             <!-- ========== SEAT MAP VIEW ========== -->
-            <div id="seat-map-panel" class="grid grid-cols-1 gap-6 p-6 lg:grid-cols-12">
+            <div id="seat-map-panel" class="grid grid-cols-1 gap-6 p-4 sm:p-6 lg:grid-cols-12" @if ($activeView === 'list') hidden @endif>
 
                 <!-- Dark Cinema Stage -->
                 <div class="min-w-0 lg:col-span-8">
-                    <div class="overflow-hidden rounded-2xl bg-slate-950 p-5 text-white shadow-inner sm:p-8">
+                    <div class="overflow-hidden rounded-2xl bg-slate-950 p-4 text-white shadow-inner sm:p-8">
 
                         <!-- Curved Screen -->
                         <div class="mx-auto mb-8 max-w-lg text-center">
@@ -428,52 +472,66 @@
                         </div>
 
                         <!-- Scrollable Seat Grid -->
+                        @php
+                            $maxSeatNumber = (int) $seats->max('seat_number');
+                        @endphp
                         <div tabindex="0" role="region" aria-label="Seat map for {{ $selectedHall->name }}" class="overflow-x-auto pb-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400">
                             <div class="mx-auto flex w-max min-w-full flex-col gap-3">
                                 @foreach ($seatRows as $rowLabel => $rowSeats)
-                                <div class="flex items-center justify-center gap-3">
+                                @php
+                                    $rowSeatsByNumber = $rowSeats->keyBy('seat_number');
+                                @endphp
+                                <div class="flex items-center justify-center gap-1.5 sm:gap-3">
                                     <!-- Left Row Label -->
-                                    <span class="w-6 shrink-0 text-center text-xs font-bold text-slate-400" aria-hidden="true">
+                                    <span class="w-4 shrink-0 text-center text-xs font-bold text-slate-400 sm:w-6" aria-hidden="true">
                                         {{ $rowLabel }}
                                     </span>
 
                                     <!-- Row Seats -->
-                                    <div class="flex items-center justify-center gap-1.5 sm:gap-2">
-                                        @foreach ($rowSeats as $seat)
+                                    <div class="flex items-center justify-center gap-1 sm:gap-2">
+                                        @for ($seatNumber = 1; $seatNumber <= $maxSeatNumber; $seatNumber++)
                                             @php
-                                                $label = $seat->seat_row . $seat->seat_number;
-                                                $statusText = $seat->status === 'active' ? 'Active' : 'Inactive';
-                                                $bookingNote = $seat->booking_seats_exists ? ', has booking history' : '';
+                                                $seat = $rowSeatsByNumber->get($seatNumber);
                                             @endphp
-                                            <button
-                                                type="button"
-                                                class="seat-btn"
-                                                data-seat-id="{{ $seat->id }}"
-                                                data-status="{{ $seat->status }}"
-                                                aria-pressed="false"
-                                                aria-label="Seat {{ $label }}, {{ $statusText }}{{ $bookingNote }}"
-                                                title="Seat {{ $label }} — {{ $statusText }}{{ $seat->booking_seats_exists ? ' (Has bookings)' : '' }}">
 
-                                                <svg class="h-10 w-10" viewBox="0 0 40 40" aria-hidden="true">
-                                                    <rect x="7" y="4" width="26" height="23" rx="6" class="seat-back" />
-                                                    <rect x="3" y="14" width="6" height="17" rx="3" class="seat-arm" />
-                                                    <rect x="31" y="14" width="6" height="17" rx="3" class="seat-arm" />
-                                                    <rect x="7" y="25" width="26" height="8" rx="3" class="seat-base" />
-                                                </svg>
+                                            @if ($seat)
+                                                @php
+                                                    $label = $seat->seat_row . $seat->seat_number;
+                                                    $statusText = $seat->status === 'active' ? 'Active' : 'Inactive';
+                                                    $bookingNote = $seat->booking_seats_exists ? ', has booking history' : '';
+                                                @endphp
+                                                <button
+                                                    type="button"
+                                                    class="seat-btn"
+                                                    data-seat-id="{{ $seat->id }}"
+                                                    data-status="{{ $seat->status }}"
+                                                    aria-pressed="false"
+                                                    aria-label="Seat {{ $label }}, {{ $statusText }}{{ $bookingNote }}"
+                                                    title="Seat {{ $label }} — {{ $statusText }}{{ $seat->booking_seats_exists ? ' (Has bookings)' : '' }}">
 
-                                                <span class="seat-num pointer-events-none absolute top-[9px] text-[11px] font-bold leading-none">
-                                                    {{ $seat->seat_number }}
-                                                </span>
+                                                    <svg class="h-10 w-10" viewBox="0 0 40 40" aria-hidden="true">
+                                                        <rect x="7" y="4" width="26" height="23" rx="6" class="seat-back" />
+                                                        <rect x="3" y="14" width="6" height="17" rx="3" class="seat-arm" />
+                                                        <rect x="31" y="14" width="6" height="17" rx="3" class="seat-arm" />
+                                                        <rect x="7" y="25" width="26" height="8" rx="3" class="seat-base" />
+                                                    </svg>
 
-                                                @if ($seat->booking_seats_exists)
-                                                    <span class="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-amber-400 ring-2 ring-slate-950" aria-hidden="true"></span>
-                                                @endif
-                                            </button>
-                                        @endforeach
+                                                    <span class="seat-num pointer-events-none absolute top-[9px] text-[11px] font-bold leading-none">
+                                                        {{ $seat->seat_number }}
+                                                    </span>
+
+                                                    @if ($seat->booking_seats_exists)
+                                                        <span class="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-amber-400 ring-2 ring-slate-950" aria-hidden="true"></span>
+                                                    @endif
+                                                </button>
+                                            @else
+                                                <span class="h-10 w-10 shrink-0" aria-hidden="true"></span>
+                                            @endif
+                                        @endfor
                                     </div>
 
                                     <!-- Right Row Label -->
-                                    <span class="w-6 shrink-0 text-center text-xs font-bold text-slate-400" aria-hidden="true">
+                                    <span class="w-4 shrink-0 text-center text-xs font-bold text-slate-400 sm:w-6" aria-hidden="true">
                                         {{ $rowLabel }}
                                     </span>
                                 </div>
@@ -538,8 +596,12 @@
                             <div class="mt-5 space-y-2.5 rounded-xl border border-slate-200 bg-white p-4 text-left text-xs">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="text-slate-500">Rows</span>
+                                    @php
+                                        $firstRowLabel = $seatRows->keys()->first();
+                                        $lastRowLabel = $seatRows->keys()->last();
+                                    @endphp
                                     <span class="font-semibold text-slate-900">
-                                        {{ $seatRows->keys()->first() }}–{{ $seatRows->keys()->last() }} ({{ $seatRows->count() }})
+                                        {{ $firstRowLabel === $lastRowLabel ? $firstRowLabel : $firstRowLabel . '–' . $lastRowLabel }} ({{ $seatRows->count() }})
                                     </span>
                                 </div>
 
@@ -660,7 +722,12 @@
             </div>
 
             <!-- ========== LIST VIEW ========== -->
-            <div id="seat-list-panel" hidden>
+            @php
+                $visibleListCount = $activeStatusFilter === 'all'
+                    ? $seats->count()
+                    : $seats->where('status', $activeStatusFilter)->count();
+            @endphp
+            <div id="seat-list-panel" data-initial-view="{{ $activeView }}" data-initial-filter="{{ $activeStatusFilter }}" @if ($activeView !== 'list') hidden @endif>
                 <!-- Status Filter Pills -->
                 <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-slate-50/70 px-6 py-4">
                     <h3 id="seat-list-heading" class="text-sm font-semibold text-slate-700">
@@ -668,18 +735,24 @@
                     </h3>
 
                     <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter seats by status">
-                        <button type="button" data-filter="all" aria-pressed="true"
-                            class="list-filter-btn rounded-full bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white transition">
+                        <button type="button" data-filter="all" aria-pressed="{{ $activeStatusFilter === 'all' ? 'true' : 'false' }}"
+                            class="{{ $activeStatusFilter === 'all'
+                                ? 'list-filter-btn rounded-full bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white transition'
+                                : 'list-filter-btn rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-100' }}">
                             All ({{ $seats->count() }})
                         </button>
 
-                        <button type="button" data-filter="active" aria-pressed="false"
-                            class="list-filter-btn rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-100">
+                        <button type="button" data-filter="active" aria-pressed="{{ $activeStatusFilter === 'active' ? 'true' : 'false' }}"
+                            class="{{ $activeStatusFilter === 'active'
+                                ? 'list-filter-btn rounded-full bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white transition'
+                                : 'list-filter-btn rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-100' }}">
                             Active ({{ $selectedHall->active_seats_count }})
                         </button>
 
-                        <button type="button" data-filter="inactive" aria-pressed="false"
-                            class="list-filter-btn rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-100">
+                        <button type="button" data-filter="inactive" aria-pressed="{{ $activeStatusFilter === 'inactive' ? 'true' : 'false' }}"
+                            class="{{ $activeStatusFilter === 'inactive'
+                                ? 'list-filter-btn rounded-full bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white transition'
+                                : 'list-filter-btn rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-100' }}">
                             Inactive ({{ $selectedHall->inactive_seats_count }})
                         </button>
                     </div>
@@ -709,7 +782,7 @@
 
                         <tbody class="divide-y divide-slate-100 bg-white">
                             @foreach ($seats as $seat)
-                            <tr class="seat-list-row transition duration-200 hover:bg-indigo-50/40" data-status="{{ $seat->status }}">
+                            <tr class="seat-list-row transition duration-200 hover:bg-indigo-50/40" data-status="{{ $seat->status }}" @if ($activeStatusFilter !== 'all' && $seat->status !== $activeStatusFilter) hidden @endif>
                                 <td class="whitespace-nowrap px-6 py-4">
                                     <div class="flex items-center gap-3">
                                         <span class="flex h-10 min-w-10 items-center justify-center rounded-lg bg-gradient-to-br from-slate-800 to-indigo-900 px-2 text-xs font-bold text-white">
@@ -739,7 +812,7 @@
                                         {{ $selectedHall->seatType->name }}
                                     </span>
                                     <span class="ml-1.5 text-xs text-slate-500">
-                                        ${{ number_format($selectedHall->seatType->base_price, 2) }}
+                                        — ${{ number_format($selectedHall->seatType->base_price, 2) }}
                                     </span>
                                 </td>
 
@@ -761,6 +834,8 @@
                                             @csrf
                                             @method('PUT')
                                             <input type="hidden" name="status" value="{{ $seat->status === 'active' ? 'inactive' : 'active' }}">
+                                            <input type="hidden" name="view" value="list">
+                                            <input type="hidden" name="status_filter" class="list-status-filter-input" value="{{ $activeStatusFilter }}">
                                             <button type="submit"
                                                 class="inline-flex items-center justify-center rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-200">
                                                 {{ $seat->status === 'active' ? 'Set Inactive' : 'Set Active' }}
@@ -772,21 +847,33 @@
                                             Edit
                                         </a>
 
-                                        <form action="{{ route('seats.destroy', $seat) }}" method="POST"
-                                            onsubmit="return confirm('Are you sure you want to delete this seat?');">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit"
-                                                class="inline-flex items-center justify-center rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100">
+                                        @if ($seat->booking_seats_exists)
+                                            <button type="button"
+                                                disabled
+                                                title="Cannot delete a seat with booking history."
+                                                aria-label="Cannot delete Seat {{ $seat->seat_row }}{{ $seat->seat_number }} because it has booking history."
+                                                class="inline-flex cursor-not-allowed items-center justify-center rounded-lg bg-slate-200 px-3 py-2 text-xs font-semibold text-slate-500">
                                                 Delete
                                             </button>
-                                        </form>
+                                        @else
+                                            <form action="{{ route('seats.destroy', $seat) }}" method="POST"
+                                                onsubmit="return confirm('Are you sure you want to delete this seat?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <input type="hidden" name="view" value="list">
+                                                <input type="hidden" name="status_filter" class="list-status-filter-input" value="{{ $activeStatusFilter }}">
+                                                <button type="submit"
+                                                    class="inline-flex items-center justify-center rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100">
+                                                    Delete
+                                                </button>
+                                            </form>
+                                        @endif
                                     </div>
                                 </td>
                             </tr>
                             @endforeach
 
-                            <tr id="seat-list-empty-filter" hidden>
+                            <tr id="seat-list-empty-filter" @if ($visibleListCount > 0) hidden @endif>
                                 <td colspan="5" class="px-6 py-12 text-center text-sm text-slate-500">
                                     No seats match the selected status filter.
                                 </td>
@@ -821,9 +908,29 @@
             @endif
 
             <!-- Workspace Footer -->
+            @php
+                $footerTotal = $selectedHall->seats_count;
+                $footerSeatWord = $footerTotal === 1 ? 'seat' : 'seats';
+                $footerVisible = match ($activeStatusFilter) {
+                    'active' => $selectedHall->active_seats_count,
+                    'inactive' => $selectedHall->inactive_seats_count,
+                    default => $footerTotal,
+                };
+                $showFilteredFooter = $activeView === 'list' && $activeStatusFilter !== 'all';
+            @endphp
             <div class="flex flex-col justify-between gap-2 border-t border-slate-100 bg-slate-50 px-6 py-4 sm:flex-row sm:items-center">
-                <p class="text-xs text-slate-500">
-                    Showing {{ $selectedHall->name }} · {{ $selectedHall->seats_count }} {{ $selectedHall->seats_count === 1 ? 'seat' : 'seats' }}
+                <p
+                    id="workspace-footer-count"
+                    class="text-xs text-slate-500"
+                    data-hall-name="{{ $selectedHall->name }}"
+                    data-total-seats="{{ $footerTotal }}"
+                    data-active-seats="{{ $selectedHall->active_seats_count }}"
+                    data-inactive-seats="{{ $selectedHall->inactive_seats_count }}">
+                    @if ($showFilteredFooter)
+                        Showing {{ $selectedHall->name }} · {{ $footerVisible }} of {{ $footerTotal }} {{ $footerSeatWord }} ({{ $activeStatusFilter }})
+                    @else
+                        Showing {{ $selectedHall->name }} · {{ $footerTotal }} {{ $footerSeatWord }}
+                    @endif
                 </p>
 
                 <p class="text-xs font-medium text-slate-400">
@@ -897,7 +1004,7 @@
                     statusPillEl.className = 'rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700';
                     toggleStatusInput.value = 'inactive';
                     toggleBtn.textContent = 'Mark as Inactive';
-                    toggleBtn.className = 'w-full rounded-xl bg-amber-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-amber-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600';
+                    toggleBtn.className = 'w-full rounded-xl bg-amber-700 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700';
                 } else {
                     statusPillEl.textContent = 'Inactive';
                     statusPillEl.className = 'rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-700';
@@ -938,18 +1045,58 @@
             const tabListBtn = document.getElementById('tab-list-btn');
             const mapPanel = document.getElementById('seat-map-panel');
             const listPanel = document.getElementById('seat-list-panel');
+            const filterInputs = document.querySelectorAll('.list-status-filter-input');
+            const footerCountEl = document.getElementById('workspace-footer-count');
+
+            let currentView = listPanel?.dataset.initialView === 'list' ? 'list' : 'map';
+            let currentFilter = listPanel?.dataset.initialFilter || 'all';
+
+            function updateFooterCount() {
+                if (!footerCountEl) return;
+                const hallName = footerCountEl.dataset.hallName || '';
+                const total = Number(footerCountEl.dataset.totalSeats || 0);
+                const seatWord = total === 1 ? 'seat' : 'seats';
+
+                if (currentView === 'list' && (currentFilter === 'active' || currentFilter === 'inactive')) {
+                    const visible = currentFilter === 'active'
+                        ? Number(footerCountEl.dataset.activeSeats || 0)
+                        : Number(footerCountEl.dataset.inactiveSeats || 0);
+                    footerCountEl.textContent = `Showing ${hallName} · ${visible} of ${total} ${seatWord} (${currentFilter})`;
+                } else {
+                    footerCountEl.textContent = `Showing ${hallName} · ${total} ${seatWord}`;
+                }
+            }
 
             const activeTabClass = 'rounded-lg bg-white px-4 py-2 text-xs font-semibold text-indigo-700 shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
             const inactiveTabClass = 'rounded-lg px-4 py-2 text-xs font-semibold text-slate-600 transition hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
 
+            function syncUrlState() {
+                const url = new URL(window.location.href);
+                if (currentView === 'list') {
+                    url.searchParams.set('view', 'list');
+                    if (currentFilter === 'active' || currentFilter === 'inactive') {
+                        url.searchParams.set('status_filter', currentFilter);
+                    } else {
+                        url.searchParams.delete('status_filter');
+                    }
+                } else {
+                    url.searchParams.delete('view');
+                    url.searchParams.delete('status_filter');
+                }
+                window.history.replaceState({}, '', url);
+            }
+
             function showView(view) {
-                const isMap = view === 'map';
+                currentView = view === 'list' ? 'list' : 'map';
+                const isMap = currentView === 'map';
                 mapPanel.hidden = !isMap;
                 listPanel.hidden = isMap;
                 tabMapBtn.setAttribute('aria-pressed', String(isMap));
                 tabListBtn.setAttribute('aria-pressed', String(!isMap));
                 tabMapBtn.className = isMap ? activeTabClass : inactiveTabClass;
                 tabListBtn.className = isMap ? inactiveTabClass : activeTabClass;
+                updateFooterCount();
+                syncUrlState();
             }
 
             tabMapBtn?.addEventListener('click', () => showView('map'));
@@ -966,15 +1113,21 @@
             filterBtns.forEach((btn) => {
                 btn.addEventListener('click', () => {
                     const filter = btn.dataset.filter;
+                    currentFilter = filter === 'active' || filter === 'inactive' ? filter : 'all';
+
                     filterBtns.forEach((b) => {
                         const isActive = b === btn;
                         b.setAttribute('aria-pressed', String(isActive));
                         b.className = isActive ? activeFilterClass : inactiveFilterClass;
                     });
 
+                    filterInputs.forEach((input) => {
+                        input.value = currentFilter;
+                    });
+
                     let visibleCount = 0;
                     listRows.forEach((row) => {
-                        const show = filter === 'all' || row.dataset.status === filter;
+                        const show = currentFilter === 'all' || row.dataset.status === currentFilter;
                         row.hidden = !show;
                         if (show) visibleCount += 1;
                     });
@@ -982,6 +1135,9 @@
                     if (emptyFilterRow) {
                         emptyFilterRow.hidden = visibleCount > 0;
                     }
+
+                    updateFooterCount();
+                    syncUrlState();
                 });
             });
         })();

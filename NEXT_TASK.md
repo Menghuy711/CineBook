@@ -2,7 +2,7 @@
 
 ## Current Stage
 
-Hall Management Verification Complete (December 29, 2026) — Hall Management CRUD (including hall-level seat type selection, seat-type-change protection when seats exist, deletion protection when seats or showtimes exist, restored `test_hall_cannot_be_deleted_when_seats_exist()`, **9 Hall tests / 100 assertions**, and **13 total tests / 105 assertions / 0 failures**) is complete and verified. **Seat Management** is implemented and reviewed (**READY WITH MINOR ISSUES — still in progress**, pending the short finish-up checklist below). **Showtime Management** is the next major stage after Seat Management.
+**Seat Management Complete & Verified** (December 29, 2026) — Authentication, Role Middleware & Dashboards, Movie Management CRUD, Cinema Management CRUD, Hall Management CRUD (including hall-level seat types), Role-Aware Navigation & Super Admin Dashboard, and **Seat Management** (Bugs #1–#11 fixed, **36 passed / 208 assertions / 0 failures**, and live Chrome checks passing) are all completed. **Next Major Stage: Showtime Management** (do not start coding until confirmed by the developer).
 
 ## Current Situation
 
@@ -76,58 +76,33 @@ Hall Management Verification Complete (December 29, 2026) — Hall Management CR
 
 ## Next Main Goal
 
-**Finish Seat Management (In Progress)** — followed by **Showtime Management** as the next major stage.
+**Start Showtime Management** — followed by **Seat Selection & Booking (Demo Payment)** → **Booking History & Receipts** → **Admin Account Management** (Super Admin).
 
-### Agreed Cinema Seating & Seat Generation Rules (Legend Cinema Model)
+### Completed: Seat Management (December 29, 2026)
 
-Hall-level seat-type rules are **implemented** (December 29, 2026); seat generation is **in progress**.
+- All 6 `SeatController` methods (`index`, `create`, `store`, `edit`, `update`, `destroy`) inside `['auth', 'role:admin,super_admin']`, with `lockForUpdate()` concurrency guards in `SeatController::store()`/`update()` (`HallController::update()` locking exists locally as an unstaged change outside this commit).
+- Seat generation (`1–26` rows `A–Z`, `1–100` seats/row), hall `seat_type_id` inheritance, default `active` status, duplicate-generation prevention, upcoming-booking deactivation guard, booking-history deletion protection.
+- Both Admin and Super Admin dashboards link to `route('seats.index')` with matching subtitle (`"Generate, edit, and manage cinema hall seats."`).
+- All QA fixes **Bugs #1–#11** completed (validation error alert on `index.blade.php`, `max="100"` HTML validation, column-aligned seat map rows, disabled List View `Delete` button for booked seats, safe allow-listed `view`/`status_filter` state preservation, mobile `390×844` row-label spacing, disabled empty-hall `Generate Seats` button, filtered List View footer count, single-row `A (1)` label, `amber-700` button contrast `5.05:1` passing WCAG AA, and consistent em-dash `—` price separator / disabled Edit field styling / routes comment / Hall singular-plural wording).
+- Verification passed: `php -l`, `npm run build` (`app-DjTUbyg8.css`), `php artisan view:cache`, `php artisan test` (**36 passed, 208 assertions, 0 failures**), and live Chrome verification across mobile (`390×844`), tablet (`768×1024`), and desktop (`1280×800`).
+- Live Chrome checks not performed (verified via automated SQLite tests instead): booked-seat disabled `Delete` button visual check, upcoming-booking error banner live trigger, List View live status-toggle/delete write submissions after Bug #5, single-row hall visual check, and raw tampered duplicate POST bypass.
 
-- Each cinema hall has **exactly one** seat type (`Standard`, `VIP`, or `Premium`), selected when creating or editing the hall.
-- Current base prices: `Standard` `$3`, `VIP` `$6`, `Premium` `$9`. The `$1` weekend surcharge remains a future booking-calculation rule.
-- Intended capacity hierarchy (business guideline, **not** hardcoded validation; **no fixed seat counts**): `Standard` > `VIP` > `Premium`. The admin determines actual capacity.
-- **Seat Generation Rules (to finish implementing):**
-  1. Admin selects an existing hall.
-  2. Admin enters the number of rows.
-  3. Admin enters the number of seats per row.
-  4. Seat labels are generated automatically: `A1`, `A2`, `A3`, `B1`, `B2`, `B3`, etc.
-  5. Every generated seat inherits `seat_type_id` from its selected hall.
-  6. Every generated seat starts with `active` status.
-  7. An admin can generate seats only if the selected hall currently has zero seats.
-  8. Admin cannot individually change a seat's type or price.
-  9. Admin can edit seat status between Active and Inactive.
-  10. Seats with booking history must be protected from deletion.
-
-### Verified Current State of Seat Management (December 29, 2026)
-
-- **Code Review Assessment:** **READY WITH MINOR ISSUES** (read-only review completed; Seat Management stays **in progress** until the remaining items below are completed).
-- **`halls` table:** includes `id`, `cinema_id`, `seat_type_id` (required FK → `seat_types.id`, no cascade deletion), `name`, `screening_format`, timestamps.
-- **`Hall` model:** `cinema()`, `seatType()`, `seats()`, `showtimes()`.
-- **`SeatType` model:** `seats()`, `halls()`.
-- **`seats` table** (`2026_12_18_084932_create_seats_table.php` + `2026_12_29_042309_add_status_to_seats_table.php`): `id`, `hall_id`, `seat_type_id`, `seat_row`, `seat_number`, `status` (default `'active'`), timestamps, `UNIQUE (hall_id, seat_row, seat_number)`.
-- **`Seat` model:** `hall()`, `seatType()`, `bookingSeats()`; `#[Fillable]` includes `hall_id`, `seat_type_id`, `seat_row`, `seat_number`, and `status`.
-- **Routes (`routes/web.php`):** `Route::resource('/admin/seats', SeatController::class)->except(['show']);` is registered inside `['auth', 'role:admin,super_admin']` (verified via `php artisan route:list --name=seats -v`).
-- **`SeatController`** (`app/Http/Controllers/Admin/SeatController.php`): all 6 methods implemented (`index`, `create`, `store`, `edit`, `update`, `destroy`) — no `$seatTypes = SeatType::all()`. Index runs **4 SQL queries total (no N+1)**.
-- **Blade views under `resources/views/admin/seats/`:** all 3 implemented with Tailwind CSS 4:
-  - `index.blade.php` — hall selector cards, visual cinema seat map (curved `SCREEN`, armchair SVG seats, left/right row labels, legend), Selected Seat Inspector (1-click Active/Inactive toggle, edit link, booking-history delete guard), List View toggle with status filters, role-aware Back to Dashboard link.
-  - `create.blade.php` — hall preselection via `?hall_id=`, inherited seat type/price display, and Live Layout Preview.
-  - `edit.blade.php` — seat label badge, read-only inherited seat info, `Seat Status` select, Back/Cancel links returning to the hall map.
-- **Dashboards:** `resources/views/admin/dashboard.blade.php` links to `route('seats.index')`; `resources/views/super_admin/dashboard.blade.php` is **not yet linked** (still a static placeholder card).
-- **Checks passed:** `php -l`, `route:list --name=seats -v`, `view:cache`, `npm run build` (86 ms), `php artisan test` (**13 tests, 105 assertions** — no Seat tests yet), and in-memory SQLite HTTP kernel checks (auth, validation, `3 × 5` & `26 × 1` generation, tamper resistance, duplicate prevention, free delete, booking-history protection).
-- **Not yet tested live:** Chrome interactive UI checks (clicking seats, inspector toggle, confirm dialog, List View filters, Live Preview, mobile view) and live MySQL verification.
-
-**Why this comes next:** Showtimes require `movie_id` and `hall_id`, and customer seat selection/booking requires individual seats in each hall linked to `seat_types` (`Standard`, `VIP`, `Premium`). Completing Seat Management prepares the database and UI needed before Showtime Management.
+**Why Showtime Management comes next:** Movies, Cinemas, Halls (with hall-level seat types), and Seats are all complete. Customers need scheduled showtimes (linking a `Movie` and a `Hall` on a date and time) before they can select seats and book tickets.
 
 ## Tasks to Do Next
 
-When resuming development, finish these Seat Management items (from the December 29, 2026 review):
-
-1. Link the **Seat Management** card on `resources/views/super_admin/dashboard.blade.php` to `route('seats.index')` (and update its subtitle to `"Generate, edit, and manage cinema hall seats."`).
-2. Harden `SeatController::store()` concurrency: move `Hall::whereKey($validated['hall_id'])->lockForUpdate()->firstOrFail()` and the `exists()` check inside `DB::transaction()` (and similarly consider locking in `HallController::update()` when checking seats before changing `seat_type_id`).
-3. Add a generous technical safety `max` on `seats_per_row` (not tied to `Standard`/`VIP`/`Premium`) and optionally chunk `Seat::insert()`.
-4. Add `tests/Feature/SeatManagementTest.php` covering authorization (guest/customer/inactive admin/admin/super_admin), empty states, generation & `A..Z` labels, `seat_type_id` inheritance & default `active` status, duplicate prevention, validation, status updates & tamper resistance, booking-history deletion protection, and dashboard links.
-5. Run live Chrome visual/interactive checks and real MySQL checks (and decide if row order should stay `A` closest to `SCREEN` or flip to highest row like `H` closest to `SCREEN`).
-6. Update `README.md`, `DEVELOPMENT_PROGRESS.md`, and `NEXT_TASK.md` to mark Seat Management complete, then move to the next major stage: **Showtime Management** → **Seat Selection & Booking (Demo Payment)** → **Booking History & Receipts** → **Admin Account Management** (Super Admin).
-7. Later polish / optional follow-ups (kept separate so they don't block core progress): minor Movie/Cinema/Hall/Seat UI/wording/blank-line cleanup, `routes/web.php` comment update, live empty-state checks, and dedicated automated feature tests for Movies & Cinemas.
+### First Task for Showtime Management (Do Not Start Coding Yet)
+1. **Inspect existing Showtime foundation** (read-only):
+   - Review `database/migrations/*_create_showtimes_table.php` (`movie_id`, `hall_id`, `show_date`, `start_time`, `status`, FKs without cascade deletion).
+   - Review `app/Models/Showtime.php`, `Movie::showtimes()`, `Hall::showtimes()`, and `Showtime::bookings()`.
+   - Confirm exact overlap-prevention logic (using the selected movie's `duration` + `hall_id` + `show_date` + `start_time` to block overlapping showtimes in the same hall) and status values (`scheduled` / `cancelled`).
+2. **Wait for developer approval**, then implement Showtime Management step by step:
+   - Resource routes inside `['auth', 'role:admin,super_admin']` in `routes/web.php` + links on Admin and Super Admin dashboards.
+   - `app/Http/Controllers/Admin/ShowtimeController.php` (CRUD, validation, overlap check inside transaction/guard, protection against deleting showtimes with booking history — use `cancelled` status instead).
+   - Tailwind CSS 4 Blade views under `resources/views/admin/showtimes/` (`index`, `create`, `edit`, role-aware **Back to Dashboard**).
+   - Focused automated tests (`tests/Feature/ShowtimeManagementTest.php`) and live Chrome verification.
+3. **Later major stages:** **Seat Selection & Booking (Demo Payment)** → **Booking History & Receipts** → **Admin Account Management** (Super Admin).
+4. **Optional polish / follow-ups (separate from core stages):** minor blank-line/wording cleanup, empty-state/visual browser checks for Movies & Cinemas, dedicated automated feature tests for Movies & Cinemas, optional contrast review of `bg-emerald-600` (`3.67:1` vs white on `Mark as Active`), and optional preview-JS cap message when `seats_per_row > 100`.
 
 ## Instructions for AI Assistants
 

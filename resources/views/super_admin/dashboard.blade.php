@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -103,10 +102,18 @@
 
                 </a>
 
-                <!-- Seat Management (Upcoming) -->
-                <div class="rounded-xl border border-gray-200 bg-white p-5">
-                    <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100 text-2xl">
-                        💺
+                <!-- Seat Management -->
+                <a href="{{ route('seats.index') }}"
+                    class="group block rounded-xl border border-gray-200 bg-white p-5 transition duration-200 hover:-translate-y-1 hover:border-indigo-300 hover:shadow-lg">
+
+                    <div class="mb-4 flex items-center justify-between">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-100 text-2xl transition group-hover:bg-indigo-600">
+                            💺
+                        </div>
+
+                        <span class="text-sm font-semibold text-indigo-600 transition group-hover:translate-x-1">
+                            Manage Seats →
+                        </span>
                     </div>
 
                     <h3 class="text-lg font-bold text-gray-900">
@@ -114,9 +121,10 @@
                     </h3>
 
                     <p class="mt-2 text-sm text-gray-500">
-                        Manage seats and seat types.
+                        Generate, edit, and manage cinema hall seats.
                     </p>
-                </div>
+
+                </a>
 
                 <!-- Showtime Management (Upcoming) -->
                 <div class="rounded-xl border border-gray-200 bg-white p-5">

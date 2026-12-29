@@ -56,14 +56,14 @@
                                     value="{{ $hall->id }}"
                                     data-seat-type="{{ $hall->seatType->name }} — ${{ number_format($hall->seatType->base_price, 2) }}"
                                     {{ old('hall_id', $selectedHallId) == $hall->id ? 'selected' : '' }}>
-                                    {{ $hall->cinema->name }} - {{ $hall->name }} ({{ $hall->seatType->name }} - ${{ number_format($hall->seatType->base_price, 2) }})
+                                    {{ $hall->cinema->name }} - {{ $hall->name }} ({{ $hall->seatType->name }} — ${{ number_format($hall->seatType->base_price, 2) }})
                                 </option>
                             @endforeach
 
                         </select>
 
                         @if ($halls->isEmpty())
-                            <p class="mt-1.5 text-xs text-slate-500">
+                            <p id="no-empty-halls-help" class="mt-1.5 text-xs text-slate-500">
                                 No empty halls are currently available. Every existing hall already has seats, or no halls have been added yet.
                             </p>
                         @endif
@@ -114,6 +114,7 @@
                             id="seats_per_row"
                             value="{{ old('seats_per_row') }}"
                             min="1"
+                            max="100"
                             inputmode="numeric"
                             required
                             placeholder="e.g. 10"
@@ -189,7 +190,10 @@
 
                     <button
                         type="submit"
-                        class="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+                        @if ($halls->isEmpty()) disabled aria-describedby="no-empty-halls-help" @endif
+                        class="inline-flex items-center justify-center rounded-xl px-6 py-3 text-sm font-semibold shadow-sm transition {{ $halls->isEmpty()
+                            ? 'cursor-not-allowed bg-slate-200 text-slate-500'
+                            : 'bg-indigo-600 text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600' }}">
                         Generate Seats
                     </button>
 

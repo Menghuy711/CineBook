@@ -173,7 +173,7 @@
                 </div>
 
                 <span class="w-fit rounded-full bg-indigo-50 px-4 py-2 text-xs font-semibold text-indigo-700">
-                    {{ $halls->count() }} Halls
+                    {{ $halls->count() }} {{ $halls->count() === 1 ? 'Hall' : 'Halls' }}
                 </span>
 
             </div>
@@ -337,7 +337,7 @@
             <div class="flex flex-col justify-between gap-2 border-t border-slate-100 bg-slate-50 px-6 py-4 sm:flex-row sm:items-center">
 
                 <p class="text-xs text-slate-500">
-                    Showing {{ $halls->count() }} cinema halls
+                    Showing {{ $halls->count() }} cinema {{ $halls->count() === 1 ? 'hall' : 'halls' }}
                 </p>
 
                 <p class="text-xs font-medium text-slate-400">

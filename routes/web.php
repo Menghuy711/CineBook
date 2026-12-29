@@ -51,7 +51,7 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
     })->name('super_admin.dashboard');
 });
 
-// ====== MOVIE, CINEMA && HALL Management (Admin + Super Admin) ======
+// ====== Movie, Cinema, Hall & Seat Management (Admin + Super Admin) ======
 Route::middleware(['auth', 'role:admin,super_admin'])->group(function () {
 
     // Movie Management

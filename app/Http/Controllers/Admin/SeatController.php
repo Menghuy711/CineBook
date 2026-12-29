@@ -18,8 +18,8 @@ class SeatController extends Controller
         $halls = Hall::with(['cinema', 'seatType'])
             ->withCount([
                 'seats',
-                'seats as active_seats_count' => fn ($query) => $query->where('status', 'active'),
-                'seats as inactive_seats_count' => fn ($query) => $query->where('status', 'inactive'),
+                'seats as active_seats_count' => fn($query) => $query->where('status', 'active'),
+                'seats as inactive_seats_count' => fn($query) => $query->where('status', 'inactive'),
             ])
             ->orderBy('cinema_id')
             ->orderBy('name')
@@ -48,6 +48,12 @@ class SeatController extends Controller
         $activeSeats = $halls->sum('active_seats_count');
         $inactiveSeats = $halls->sum('inactive_seats_count');
 
+        $activeView = $request->query('view') === 'list' ? 'list' : 'map';
+        $requestedFilter = $request->query('status_filter');
+        $activeStatusFilter = in_array($requestedFilter, ['active', 'inactive'], true)
+            ? $requestedFilter
+            : 'all';
+
         return view('admin.seats.index', compact(
             'halls',
             'selectedHall',
@@ -56,6 +62,8 @@ class SeatController extends Controller
             'totalSeats',
             'activeSeats',
             'inactiveSeats',
+            'activeView',
+            'activeStatusFilter',
         ));
     }
 
@@ -74,28 +82,32 @@ class SeatController extends Controller
         return view('admin.seats.create', compact('halls', 'selectedHallId'));
     }
 
+
     // ----- GENERATE SEATS -----
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'hall_id' => ['required', 'exists:halls,id'],
             'rows' => ['required', 'integer', 'min:1', 'max:26'],
-            'seats_per_row' => ['required', 'integer', 'min:1'],
+            'seats_per_row' => ['required', 'integer', 'min:1', 'max:100'],
         ]);
 
-        $hall = Hall::findOrFail($validated['hall_id']);
+        $hallId = $validated['hall_id'];
 
-        // Prevent generating seats more than once.
-        if ($hall->seats()->exists()) {
-            return redirect()
-                ->route('seats.create')
-                ->withErrors([
+        DB::transaction(function () use ($hallId, $validated) {
+
+            // Lock the selected hall while generating seats.
+            $hall = Hall::whereKey($hallId)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Prevent generating seats more than once.
+            if ($hall->seats()->exists()) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
                     'hall_id' => 'This hall already has seats. Seat generation is not allowed again.',
-                ])
-                ->withInput();
-        }
+                ]);
+            }
 
-        DB::transaction(function () use ($hall, $validated) {
             $seats = [];
 
             for ($row = 0; $row < $validated['rows']; $row++) {
@@ -118,9 +130,10 @@ class SeatController extends Controller
         });
 
         return redirect()
-            ->route('seats.index', ['hall_id' => $hall->id])
+            ->route('seats.index', ['hall_id' => $hallId])
             ->with('success', 'Seats generated successfully!');
     }
+
 
     // ----- SHOW EDIT SEAT FORM -----
     public function edit(Seat $seat): View
@@ -133,6 +146,7 @@ class SeatController extends Controller
         return view('admin.seats.edit', compact('seat'));
     }
 
+
     // ----- UPDATE SEAT STATUS -----
     public function update(Request $request, Seat $seat): RedirectResponse
     {
@@ -140,32 +154,89 @@ class SeatController extends Controller
             'status' => ['required', 'in:active,inactive'],
         ]);
 
-        // Only the status can be changed.
-        $seat->update([
-            'status' => $validated['status'],
-        ]);
+        DB::transaction(function () use ($seat, $validated) {
+
+            // Lock the seat while checking and updating its status.
+            $lockedSeat = Seat::whereKey($seat->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Only check upcoming bookings when deactivating a seat.
+            if ($validated['status'] === 'inactive') {
+
+                $hasUpcomingBookings = $lockedSeat->bookingSeats()
+                    ->whereHas('booking', function ($bookingQuery) {
+                        $bookingQuery
+                            ->whereIn('booking_status', ['pending', 'confirmed'])
+                            ->whereHas('showtime', function ($showtimeQuery) {
+                                $showtimeQuery
+                                    ->where('status', 'scheduled')
+                                    ->where(function ($dateQuery) {
+                                        $dateQuery
+                                            ->whereDate('show_date', '>', today())
+                                            ->orWhere(function ($todayQuery) {
+                                                $todayQuery
+                                                    ->whereDate('show_date', today())
+                                                    ->whereTime('start_time', '>', now()->format('H:i:s'));
+                                            });
+                                    });
+                            });
+                    })
+                    ->exists();
+
+                if ($hasUpcomingBookings) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'status' => 'This seat cannot be deactivated because it has upcoming bookings. Please resolve those bookings first.',
+                    ]);
+                }
+            }
+
+            // Update the seat status.
+            $lockedSeat->update([
+                'status' => $validated['status'],
+            ]);
+        });
 
         return redirect()
-            ->route('seats.index', ['hall_id' => $seat->hall_id])
+            ->route('seats.index', $this->indexRedirectParams($request, $seat->hall_id))
             ->with('success', 'Seat status updated successfully!');
     }
 
+
     // ----- DELETE SEAT -----
-    public function destroy(Seat $seat): RedirectResponse
+    public function destroy(Request $request, Seat $seat): RedirectResponse
     {
         $hallId = $seat->hall_id;
 
         // Protect seats that have booking history.
         if ($seat->bookingSeats()->exists()) {
             return redirect()
-                ->route('seats.index', ['hall_id' => $hallId])
+                ->route('seats.index', $this->indexRedirectParams($request, $hallId))
                 ->with('error', 'This seat cannot be deleted because it has booking history.');
         }
 
         $seat->delete();
 
         return redirect()
-            ->route('seats.index', ['hall_id' => $hallId])
+            ->route('seats.index', $this->indexRedirectParams($request, $hallId))
             ->with('success', 'Seat deleted successfully!');
+    }
+
+
+    // ----- BUILD SAFE INDEX REDIRECT PARAMETERS -----
+    private function indexRedirectParams(Request $request, int $hallId): array
+    {
+        $params = ['hall_id' => $hallId];
+
+        if ($request->input('view') === 'list') {
+            $params['view'] = 'list';
+
+            $statusFilter = $request->input('status_filter');
+            if (in_array($statusFilter, ['active', 'inactive'], true)) {
+                $params['status_filter'] = $statusFilter;
+            }
+        }
+
+        return $params;
     }
 }
