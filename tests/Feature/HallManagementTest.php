@@ -249,7 +249,38 @@ class HallManagementTest extends TestCase
     }
 
     // ----- PREVENT DELETION WHEN SEATS EXIST -----
+    public function test_hall_cannot_be_deleted_when_seats_exist(): void
+    {
+        $admin = $this->createUserWithRole('admin');
+        $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
 
+        $hall = Hall::create([
+            'cinema_id' => $cinema->id,
+            'seat_type_id' => $seatType->id,
+            'name' => 'Seated Hall',
+            'screening_format' => '2D',
+        ]);
+
+        Seat::create([
+            'hall_id' => $hall->id,
+            'seat_type_id' => $seatType->id,
+            'seat_row' => 'A',
+            'seat_number' => 1,
+        ]);
+
+        $this->actingAs($admin)
+            ->delete(route('halls.destroy', $hall))
+            ->assertRedirect(route('halls.index'))
+            ->assertSessionHas(
+                'error',
+                'This hall cannot be deleted because it has existing seats.'
+            );
+
+        $this->assertDatabaseHas('halls', ['id' => $hall->id]);
+    }
+
+    // ----- PREVENT SEAT TYPE CHANGE WHEN SEATS EXIST -----
     public function test_hall_seat_type_cannot_be_changed_when_seats_exist(): void
     {
         $admin = $this->createUserWithRole('admin');
@@ -307,7 +338,6 @@ class HallManagementTest extends TestCase
         $this->assertSame('3D', $hall->screening_format);
         $this->assertSame($standard->id, $hall->seat_type_id);
     }
-
 
     // ----- PREVENT DELETION WHEN SHOWTIMES EXIST -----
     public function test_hall_cannot_be_deleted_when_showtimes_exist(): void

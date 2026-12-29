@@ -2,7 +2,7 @@
 
 ## Current Stage
 
-Hall-Level Seat Types Complete & Verified (December 29, 2026) — Hall Management CRUD (including `halls.seat_type_id`, `Hall::seatType()`, `SeatType::halls()`, seat-type-change protection, and updated tests) is complete and verified. **Seat Management** is currently **in progress** (not completed). **Showtime Management** is the next major stage after Seat Management.
+Hall Management Verification Complete (December 29, 2026) — Hall Management CRUD (including hall-level seat type selection, seat-type-change protection when seats exist, deletion protection when seats or showtimes exist, restored `test_hall_cannot_be_deleted_when_seats_exist()`, **9 Hall tests / 100 assertions**, and **13 total tests / 105 assertions / 0 failures**) is complete and verified. **Seat Management** is currently **in progress** (not completed). **Showtime Management** is the next major stage after Seat Management.
 
 ## Current Situation
 
@@ -65,7 +65,14 @@ Hall-Level Seat Types Complete & Verified (December 29, 2026) — Hall Managemen
   - `app/Models/Seat.php`: existing fields/relationships remain intact; `#[Fillable]` includes `hall_id`, `seat_type_id`, `seat_row`, `seat_number`, and `status`.
   - `app/Http/Controllers/Admin/HallController.php`: `index()` eager-loads `cinema` and `seatType`; `create()` and `edit()` load seat types ordered by `base_price` (`Standard — $3.00`, `VIP — $6.00`, `Premium — $9.00`); `store()` and `update()` validate `seat_type_id`; `update()` prevents changing a hall's seat type if the hall already contains seats; existing deletion protection for seats/showtimes remains intact.
   - Blade views updated: `resources/views/admin/halls/create.blade.php` (Seat Type dropdown), `edit.blade.php` (Seat Type dropdown with current value selected), and `index.blade.php` (displays seat type name and base price).
-  - Verification passed: PHP syntax checks (`php -l`), `php artisan view:cache`, browser verification of Create and Edit pages and dropdown ordering, `HallManagementTest` (**8 tests, 96 assertions**), and full test suite (**12 tests, 101 assertions**). *(Minor note: `test_hall_cannot_be_deleted_when_seats_exist` was replaced by `test_hall_seat_type_cannot_be_changed_when_seats_exist` in `HallManagementTest.php`; `HallController::destroy()` still retains seat-deletion protection.)*
+  - Verification passed: PHP syntax checks (`php -l`), `php artisan view:cache`, browser verification of Create and Edit pages and dropdown ordering, `HallManagementTest` (**8 tests, 96 assertions**), and full test suite (**12 tests, 101 assertions**). *(Minor note: `test_hall_cannot_be_deleted_when_seats_exist` was replaced by `test_hall_seat_type_cannot_be_changed_when_seats_exist` in `HallManagementTest.php`; `HallController::destroy()` still retains seat-deletion protection. Resolved later on December 29, 2026 — see below.)*
+
+- **Hall Management final verification confirmed (December 29, 2026):**
+  - Hall Management is complete, including hall-level seat type selection.
+  - A hall's seat type cannot be changed when seats already exist.
+  - A hall cannot be deleted when it has existing seats or existing showtimes.
+  - Restored the missing automated test `test_hall_cannot_be_deleted_when_seats_exist()` in `tests/Feature/HallManagementTest.php`.
+  - Latest automated test results: `HallManagementTest.php` passes **9 tests with 100 assertions**; complete test suite passes **13 tests with 105 assertions and 0 failures**.
 
 ## Next Main Goal
 
@@ -117,7 +124,7 @@ Hall-level seat-type rules are **implemented** (December 29, 2026); seat generat
 3. Validate duplicate seat prevention (`UNIQUE (hall_id, seat_row, seat_number)`) and zero-seat-hall enforcement.
 4. Test Seat Management thoroughly (authorization, zero-seat generation guard, inherited `seat_type_id`, default `active` status, Active/Inactive status edit, no per-seat type/price override, booking-history deletion protection, and automated feature tests).
 5. After Seat Management, move to the next major stage: **Showtime Management** → **Seat Selection & Booking (Demo Payment)** → **Booking History & Receipts** → **Admin Account Management** (Super Admin).
-6. Later polish / optional follow-ups (kept separate so they don't block core progress): minor Movie/Cinema/Hall UI/wording/blank-line cleanup, live empty-state/visual UI checks, restoring a dedicated seat-deletion-protection test in `HallManagementTest.php`, and dedicated automated feature tests for Movies & Cinemas.
+6. Later polish / optional follow-ups (kept separate so they don't block core progress): minor Movie/Cinema/Hall UI/wording/blank-line cleanup, live empty-state/visual UI checks, and dedicated automated feature tests for Movies & Cinemas.
 
 ## Instructions for AI Assistants
 
