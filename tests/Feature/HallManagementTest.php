@@ -16,6 +16,7 @@ class HallManagementTest extends TestCase
 {
     use RefreshDatabase;
 
+    // ----- CREATE TEST USER -----
     private function createUserWithRole(string $role, string $status = 'active'): User
     {
         $user = User::factory()->create();
@@ -26,6 +27,7 @@ class HallManagementTest extends TestCase
         return $user;
     }
 
+    // ----- CREATE TEST CINEMA -----
     private function createCinema(string $name = 'Legend Cinema', string $city = 'Phnom Penh'): Cinema
     {
         return Cinema::create([
@@ -39,11 +41,26 @@ class HallManagementTest extends TestCase
         ]);
     }
 
+    // ----- CREATE TEST SEAT TYPE -----
+    private function createSeatType(
+        string $name = 'Standard',
+        float $basePrice = 3.00
+    ): SeatType {
+        return SeatType::create([
+            'name' => $name,
+            'base_price' => $basePrice,
+        ]);
+    }
+
+    // ----- GUEST ACCESS -----
     public function test_guest_cannot_access_hall_management_routes(): void
     {
         $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
+
         $hall = Hall::create([
             'cinema_id' => $cinema->id,
+            'seat_type_id' => $seatType->id,
             'name' => 'Hall 1',
             'screening_format' => '2D',
         ]);
@@ -56,12 +73,16 @@ class HallManagementTest extends TestCase
         $this->delete(route('halls.destroy', $hall))->assertRedirect('/login');
     }
 
+    // ----- CUSTOMER ACCESS -----
     public function test_customer_cannot_access_hall_management_routes(): void
     {
         $customer = $this->createUserWithRole('customer');
         $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
+
         $hall = Hall::create([
             'cinema_id' => $cinema->id,
+            'seat_type_id' => $seatType->id,
             'name' => 'Hall 1',
             'screening_format' => '2D',
         ]);
@@ -76,6 +97,7 @@ class HallManagementTest extends TestCase
         $this->delete(route('halls.destroy', $hall))->assertForbidden();
     }
 
+    // ----- INACTIVE ADMIN ACCESS -----
     public function test_inactive_admin_cannot_access_hall_management(): void
     {
         $inactiveAdmin = $this->createUserWithRole('admin', 'inactive');
@@ -85,6 +107,7 @@ class HallManagementTest extends TestCase
             ->assertForbidden();
     }
 
+    // ----- SUPER ADMIN ACCESS -----
     public function test_super_admin_can_access_hall_management(): void
     {
         $superAdmin = $this->createUserWithRole('super_admin');
@@ -96,11 +119,13 @@ class HallManagementTest extends TestCase
             ->assertSee('No cinema halls yet');
     }
 
+    // ----- HALL CRUD -----
     public function test_admin_can_create_read_update_and_delete_hall(): void
     {
         $admin = $this->createUserWithRole('admin');
         $cinemaA = $this->createCinema('Cinema A', 'Phnom Penh');
         $cinemaB = $this->createCinema('Cinema B', 'Siem Reap');
+        $seatType = $this->createSeatType();
 
         $this->actingAs($admin);
 
@@ -108,10 +133,12 @@ class HallManagementTest extends TestCase
         $this->get(route('halls.create'))
             ->assertOk()
             ->assertSee('Cinema A - Phnom Penh')
-            ->assertSee('Cinema B - Siem Reap');
+            ->assertSee('Cinema B - Siem Reap')
+            ->assertSee('Standard');
 
         $storeResponse = $this->post(route('halls.store'), [
             'cinema_id' => $cinemaA->id,
+            'seat_type_id' => $seatType->id,
             'name' => 'Hall 1',
             'screening_format' => 'IMAX',
         ]);
@@ -120,7 +147,9 @@ class HallManagementTest extends TestCase
             ->assertSessionHas('success', 'Hall created successfully!');
 
         $hall = Hall::firstOrFail();
+
         $this->assertSame($cinemaA->id, $hall->cinema_id);
+        $this->assertSame($seatType->id, $hall->seat_type_id);
         $this->assertSame('Hall 1', $hall->name);
         $this->assertSame('IMAX', $hall->screening_format);
 
@@ -129,16 +158,21 @@ class HallManagementTest extends TestCase
             ->assertOk()
             ->assertSee('Hall 1')
             ->assertSee('Cinema A')
-            ->assertSee('IMAX');
+            ->assertSee('IMAX')
+            ->assertSee('Standard')
+            ->assertSee('$3.00');
 
-        // Edit form & Update
+        // Edit form
         $this->get(route('halls.edit', $hall))
             ->assertOk()
             ->assertSee('Hall 1')
-            ->assertSee('Cinema B - Siem Reap');
+            ->assertSee('Cinema B - Siem Reap')
+            ->assertSee('Standard');
 
+        // Update
         $updateResponse = $this->put(route('halls.update', $hall), [
             'cinema_id' => $cinemaB->id,
+            'seat_type_id' => $seatType->id,
             'name' => 'Hall 1 Updated',
             'screening_format' => '4DX',
         ]);
@@ -147,40 +181,64 @@ class HallManagementTest extends TestCase
             ->assertSessionHas('success', 'Hall updated successfully!');
 
         $hall->refresh();
+
         $this->assertSame($cinemaB->id, $hall->cinema_id);
+        $this->assertSame($seatType->id, $hall->seat_type_id);
         $this->assertSame('Hall 1 Updated', $hall->name);
         $this->assertSame('4DX', $hall->screening_format);
 
         // Delete (no dependent seats or showtimes)
         $deleteResponse = $this->delete(route('halls.destroy', $hall));
+
         $deleteResponse->assertRedirect(route('halls.index'))
             ->assertSessionHas('success', 'Hall deleted successfully!');
 
         $this->assertDatabaseMissing('halls', ['id' => $hall->id]);
     }
 
+    // ----- VALIDATION -----
     public function test_validation_rejects_invalid_hall_inputs_and_allows_supported_formats(): void
     {
         $admin = $this->createUserWithRole('admin');
         $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
 
         $this->actingAs($admin);
 
         // Missing required fields
         $this->post(route('halls.store'), [])
-            ->assertSessionHasErrors(['cinema_id', 'name', 'screening_format']);
+            ->assertSessionHasErrors([
+                'cinema_id',
+                'seat_type_id',
+                'name',
+                'screening_format',
+            ]);
 
-        // Invalid cinema_id, overly long name, unsupported screening format
+        // Invalid seat type
+        $this->post(route('halls.store'), [
+            'cinema_id' => $cinema->id,
+            'seat_type_id' => 99999,
+            'name' => 'Invalid Seat Type Hall',
+            'screening_format' => '2D',
+        ])->assertSessionHasErrors(['seat_type_id']);
+
+        // Invalid cinema_id, overly long name, unsupported format
         $this->post(route('halls.store'), [
             'cinema_id' => 99999,
+            'seat_type_id' => $seatType->id,
             'name' => str_repeat('A', 256),
             'screening_format' => 'VR',
-        ])->assertSessionHasErrors(['cinema_id', 'name', 'screening_format']);
+        ])->assertSessionHasErrors([
+            'cinema_id',
+            'name',
+            'screening_format',
+        ]);
 
-        // All 5 allowed screening formats succeed
+        // All 5 supported screening formats
         foreach (['2D', '3D', '4DX', 'ScreenX', 'IMAX'] as $index => $format) {
             $this->post(route('halls.store'), [
                 'cinema_id' => $cinema->id,
+                'seat_type_id' => $seatType->id,
                 'name' => "Format Hall {$index}",
                 'screening_format' => $format,
             ])->assertRedirect(route('halls.index'))
@@ -190,43 +248,81 @@ class HallManagementTest extends TestCase
         $this->assertDatabaseCount('halls', 5);
     }
 
-    public function test_hall_cannot_be_deleted_when_seats_exist(): void
+    // ----- PREVENT DELETION WHEN SEATS EXIST -----
+
+    public function test_hall_seat_type_cannot_be_changed_when_seats_exist(): void
     {
         $admin = $this->createUserWithRole('admin');
         $cinema = $this->createCinema();
+
+        $standard = $this->createSeatType('Standard', 3.00);
+        $vip = $this->createSeatType('VIP', 6.00);
+
         $hall = Hall::create([
             'cinema_id' => $cinema->id,
-            'name' => 'Seated Hall',
+            'seat_type_id' => $standard->id,
+            'name' => 'Hall 1',
             'screening_format' => '2D',
         ]);
-        $seatType = SeatType::create([
-            'name' => 'Standard',
-            'base_price' => 3.00,
-        ]);
+
         Seat::create([
             'hall_id' => $hall->id,
-            'seat_type_id' => $seatType->id,
+            'seat_type_id' => $standard->id,
             'seat_row' => 'A',
             'seat_number' => 1,
         ]);
 
-        $this->actingAs($admin)
-            ->delete(route('halls.destroy', $hall))
-            ->assertRedirect(route('halls.index'))
-            ->assertSessionHas('error', 'This hall cannot be deleted because it has existing seats.');
+        $this->actingAs($admin);
 
-        $this->assertDatabaseHas('halls', ['id' => $hall->id]);
+        // Attempt to change Standard to VIP.
+        $this->put(route('halls.update', $hall), [
+            'cinema_id' => $cinema->id,
+            'seat_type_id' => $vip->id,
+            'name' => 'Hall 1',
+            'screening_format' => '2D',
+        ])
+            ->assertRedirect(route('halls.edit', $hall))
+            ->assertSessionHasErrors([
+                'seat_type_id' => 'You cannot change the seat type because this hall already has seats.',
+            ]);
+
+        // Confirm the original seat type remains unchanged.
+        $hall->refresh();
+
+        $this->assertSame($standard->id, $hall->seat_type_id);
+
+        // Changing other hall information is still allowed.
+        $this->put(route('halls.update', $hall), [
+            'cinema_id' => $cinema->id,
+            'seat_type_id' => $standard->id,
+            'name' => 'Updated Hall 1',
+            'screening_format' => '3D',
+        ])
+            ->assertRedirect(route('halls.index'))
+            ->assertSessionHas('success', 'Hall updated successfully!');
+
+        $hall->refresh();
+
+        $this->assertSame('Updated Hall 1', $hall->name);
+        $this->assertSame('3D', $hall->screening_format);
+        $this->assertSame($standard->id, $hall->seat_type_id);
     }
 
+
+    // ----- PREVENT DELETION WHEN SHOWTIMES EXIST -----
     public function test_hall_cannot_be_deleted_when_showtimes_exist(): void
     {
         $admin = $this->createUserWithRole('admin');
         $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
+
         $hall = Hall::create([
             'cinema_id' => $cinema->id,
+            'seat_type_id' => $seatType->id,
             'name' => 'Scheduled Hall',
             'screening_format' => '3D',
         ]);
+
         $movie = Movie::create([
             'title' => 'Test Movie',
             'description' => 'Description',
@@ -234,6 +330,7 @@ class HallManagementTest extends TestCase
             'duration' => 120,
             'release_date' => '2026-12-01',
         ]);
+
         Showtime::create([
             'movie_id' => $movie->id,
             'hall_id' => $hall->id,
@@ -245,7 +342,10 @@ class HallManagementTest extends TestCase
         $this->actingAs($admin)
             ->delete(route('halls.destroy', $hall))
             ->assertRedirect(route('halls.index'))
-            ->assertSessionHas('error', 'This hall cannot be deleted because it has existing showtimes.');
+            ->assertSessionHas(
+                'error',
+                'This hall cannot be deleted because it has existing showtimes.'
+            );
 
         $this->assertDatabaseHas('halls', ['id' => $hall->id]);
     }

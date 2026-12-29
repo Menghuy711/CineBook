@@ -197,6 +197,10 @@
                                 Screening Format
                             </th>
 
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
+                                Seat Type
+                            </th>
+
                             <th class="px-6 py-4 text-right text-xs font-bold uppercase tracking-wider text-slate-500">
                                 Actions
                             </th>
@@ -248,6 +252,17 @@
                                 </span>
                             </td>
 
+                            <!-- Seat Type -->
+                            <td class="whitespace-nowrap px-6 py-5">
+                                <p class="font-semibold text-slate-800">
+                                    {{ $hall->seatType->name }}
+                                </p>
+
+                                <p class="mt-1 text-xs text-slate-500">
+                                    ${{ number_format($hall->seatType->base_price, 2) }}
+                                </p>
+                            </td>
+
 
                             <!-- Actions -->
                             <td class="whitespace-nowrap px-6 py-5 text-right">
@@ -282,7 +297,7 @@
                         @empty
 
                         <tr>
-                            <td colspan="4" class="px-6 py-20 text-center">
+                            <td colspan="5" class="px-6 py-20 text-center">
 
                                 <div class="mx-auto max-w-sm">
 

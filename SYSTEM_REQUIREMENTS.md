@@ -158,13 +158,20 @@ Cinema rules:
 ### 4. halls
 Stores screening halls belonging to cinema branches.
 
-Proposed fields:
+Current database fields (verified in `2026_12_18_084700_create_halls_table.php` and `2026_12_29_050044_add_seat_type_id_to_halls_table.php`):
 - `id`
-- `cinema_id`
+- `cinema_id` (required FK referencing `cinemas.id`, no cascade deletion)
+- `seat_type_id` (required FK referencing `seat_types.id`, no cascade deletion — **implemented December 29, 2026**)
 - `name`
 - `screening_format`
 - `created_at`
 - `updated_at`
+
+Hall rules:
+- Each hall has exactly one seat type (`Standard`, `VIP`, or `Premium`), selected when creating or editing the hall.
+- Seat types in Hall create/edit dropdowns are ordered by `base_price` (`Standard — $3.00`, `VIP — $6.00`, `Premium — $9.00`).
+- Changing a hall's `seat_type_id` is prevented if the hall already has existing seats.
+- A hall cannot be deleted if it has existing seats or showtimes.
 
 Each hall has one fixed screening format:
 - 2D
@@ -188,20 +195,53 @@ These are starting prices. Admin can change them through the dashboard.
 ### 6. seats
 Stores individual seats in each hall.
 
-Proposed fields:
+Current database fields (verified in `2026_12_18_084932_create_seats_table.php` and `2026_12_29_042309_add_status_to_seats_table.php`):
 - `id`
 - `hall_id`
 - `seat_type_id`
 - `seat_row`
 - `seat_number`
+- `status` (default: `'active'`)
 - `created_at`
 - `updated_at`
 
-Seat generation:
-- Admin enters the number of rows and seats per row.
-- System automatically generates seats.
-- Example: A1, A2, A3, B1, B2, B3.
-- Admin can assign Standard, VIP, or Premium categories to seats.
+Agreed seat generation rules (**implementation in progress**):
+1. Admin selects an existing hall.
+2. Admin enters the number of rows.
+3. Admin enters the number of seats per row.
+4. Seat labels are generated automatically: `A1`, `A2`, `A3`, `B1`, `B2`, `B3`, etc.
+5. Every generated seat inherits `seat_type_id` from its selected hall.
+6. Every generated seat starts with `active` status.
+7. An admin can generate seats only if the selected hall currently has zero seats.
+8. Admin cannot individually change a seat's type or price.
+9. Admin can edit seat status between Active and Inactive.
+10. Seats with booking history must be protected from deletion.
+
+### Cinema Seating Business Rules (Legend Cinema Model)
+
+Approved business-rule decision (December 29, 2026) — hall-level seat-type rules are **implemented**; seat generation is **in progress**:
+
+1. Each cinema hall has **exactly ONE** seat type.
+2. Available seat types are: `Standard`, `VIP`, and `Premium`.
+3. A `Standard` hall generally has the highest seating capacity.
+4. A `VIP` hall generally has fewer seats than a `Standard` hall.
+5. A `Premium` hall generally has fewer seats than a `VIP` hall.
+6. Every seat inside a hall must use the seat type assigned to that hall.
+7. All seats in the same hall have the same base ticket price because they share the same seat type.
+8. The admin selects the seat type when creating or editing a hall, not when generating seats.
+9. The admin determines the actual seating capacity by entering the number of rows and seats per row.
+10. Seat labels are automatically generated, such as `A1`, `A2`, `A3`, `B1`, `B2`, `B3`.
+
+Clarifications:
+- `Standard`, `VIP`, and `Premium` do **not** have fixed seat counts.
+- The admin can decide the actual capacity of each hall.
+- The capacity hierarchy describes the intended business model, **not** a hardcoded validation rule.
+- Current base prices are `$3` (`Standard`), `$6` (`VIP`), and `$9` (`Premium`). The flat `$1` weekend surcharge remains a future booking-calculation rule.
+
+**Expected System Workflow:**
+- **Hall Management (implemented):** Admin selects a cinema, enters hall name and required hall information, and selects exactly one seat type (`Standard`, `VIP`, or `Premium`). Changing the seat type is blocked if the hall already has seats.
+- **Seat Management (in progress):** Admin selects an existing hall with zero seats; CineBook automatically uses that hall's seat type; admin enters rows and seats per row; CineBook generates seats automatically starting with `active` status so every seat inherits the hall's `seat_type_id`; admin cannot individually change a seat's type or price, can toggle seat status between Active and Inactive, and seats with booking history are protected from deletion.
+- **Booking:** Customers select showtimes and seats; ticket pricing uses the seat type associated with the hall.
 
 ### 7. showtimes
 Stores movie screening schedules.
@@ -272,9 +312,10 @@ The actual ticket price is saved for each seat so historical receipts remain unc
 
 We agreed on these relationships:
 
-- One Cinema has many Halls.
-- One Hall has many Seats.
-- One Seat Type can be assigned to many Seats.
+- One Cinema has many Halls (`Cinema::halls()` ↔ `Hall::cinema()`).
+- One Seat Type can be assigned to many Halls (`SeatType::halls()` ↔ `Hall::seatType()` via `halls.seat_type_id`, **implemented December 29, 2026**).
+- One Hall has many Seats (`Hall::seats()` ↔ `Seat::hall()`).
+- One Seat Type can be assigned to many Seats (`SeatType::seats()` ↔ `Seat::seatType()`; every seat in a hall must share its hall's seat type).
 - One Movie has many Showtimes.
 - One Hall has many Showtimes.
 - One Customer can have many Bookings.
@@ -299,8 +340,9 @@ Important constraints and rules:
 - Currency: USD only.
 - Pricing is shared across all cinema branches.
 - Standard, VIP, and Premium seats have different base prices.
+- Because each hall has exactly one seat type, all seats in the same hall share the same base ticket price. Ticket pricing uses the seat type associated with the hall.
 - Monday–Friday tickets use the normal base price.
-- Saturday and Sunday tickets add a flat $1 surcharge per ticket.
+- Saturday and Sunday tickets add a flat $1 surcharge per ticket *(future booking-calculation rule)*.
 - The system calculates the price automatically.
 - Actual ticket prices are saved in `booking_seats.ticket_price` so changing base prices later does not affect historical receipts.
 

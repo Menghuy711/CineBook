@@ -16,8 +16,15 @@ class SeatType extends Model
         ];
     }
 
-    public function seats() : HasMany {
+    // ----- SEATS -----
+    public function seats(): HasMany
+    {
         return $this->hasMany(Seat::class);
-        
+    }
+
+    // ----- HALLS -----
+    public function halls(): HasMany
+    {
+        return $this->hasMany(Hall::class);
     }
 }

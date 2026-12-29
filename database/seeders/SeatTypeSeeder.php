@@ -14,17 +14,17 @@ class SeatTypeSeeder extends Seeder
     {
         // ----- SEAT TYPES -----
 
-        SeatType::updateOrCreate(
+        SeatType::firstOrCreate(
             ['name' => 'Standard'],
             ['base_price' => 3.00]
         );
 
-        SeatType::updateOrCreate(
+        SeatType::firstOrCreate(
             ['name' => 'VIP'],
             ['base_price' => 6.00]
         );
 
-        SeatType::updateOrCreate(
+        SeatType::firstOrCreate(
             ['name' => 'Premium'],
             ['base_price' => 9.00]
         );

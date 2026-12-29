@@ -7,7 +7,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['hall_id', 'seat_type_id', 'seat_row', 'seat_number'])]
+#[Fillable([
+    'hall_id',
+    'seat_type_id',
+    'seat_row',
+    'seat_number',
+    'status',
+])]
 class Seat extends Model
 {
     // ----- SEAT TYPE -----
@@ -15,7 +21,6 @@ class Seat extends Model
     {
         return $this->belongsTo(SeatType::class);
     }
-
     // ----- HALL -----
     public function hall(): BelongsTo
     {

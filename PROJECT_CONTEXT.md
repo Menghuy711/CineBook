@@ -49,27 +49,40 @@ The main purpose of CineBook is to make movie ticket booking easier and more con
 - Admin dashboard.
 - Manage movies (Create, Read, Update, Delete).
 - Manage cinemas (name, address, city, optional phone, 24-hour opening/closing times, and HTTP/HTTPS Google Maps link up to 2,048 characters; restricted to Admin and Super Admin; blocked from deletion if halls exist).
-- Manage cinema halls.
-- Manage seats.
+- Manage cinema halls (including screening format and assigning exactly one seat type per hall: `Standard`, `VIP`, or `Premium` — **implemented**; cannot change seat type once a hall has seats).
+- Manage seats (**in progress** — automatically generated from rows and seats per row, e.g., `A1`, `A2`, `B1`, only for halls with zero seats; seats inherit the hall's `seat_type_id`, start with `active` status, can be toggled Active/Inactive, cannot have individual seat-type or price overrides, and are protected from deletion if they have booking history).
 - Manage showtimes.
 - Manage bookings.
 - View booking records.
 
-## 5. Development Priorities
+## 5. Cinema Seating Business Rules (Legend Cinema Model)
+
+Hall-level seat-type rules are **implemented** (December 29, 2026); seat generation is currently **in progress**.
+
+- Each cinema hall has **exactly one** seat type: `Standard`, `VIP`, or `Premium`.
+- Base prices are currently `$3` (`Standard`), `$6` (`VIP`), and `$9` (`Premium`). The `$1` weekend surcharge remains a future booking-calculation rule.
+- Intended capacity hierarchy (business guideline, **not** a hardcoded validation rule and **no fixed seat counts**): `Standard` halls generally have the highest capacity, `VIP` halls generally have fewer seats than `Standard`, and `Premium` halls generally have fewer seats than `VIP`.
+- The admin selects the hall's seat type when creating or editing the hall, not when generating seats. Changing a hall's seat type is blocked once the hall contains seats.
+- The admin sets actual capacity by entering the number of rows and seats per row; seat labels (`A1`, `A2`, `A3`, `B1`, `B2`, `B3`, etc.) are generated automatically.
+- Seat generation is allowed only if the selected hall currently has zero seats. Every generated seat inherits the hall's `seat_type_id` and starts with `active` status.
+- Admin cannot individually change a seat's type or price, can edit seat status between Active and Inactive, and seats with booking history must be protected from deletion.
+- All seats in the same hall share the same base ticket price. Ticket pricing during booking uses the seat type associated with the hall.
+
+## 6. Development Priorities
 
 1. Set up the Laravel project.
 2. Design the MySQL database.
 3. Develop user authentication.
 4. Develop customer and admin roles.
 5. Develop movie management.
-6. Develop cinema and hall management.
-7. Develop showtime management.
+6. Develop cinema, hall, and seat management *(cinemas and halls with hall-level seat types are complete; seat management is currently **in progress**)*.
+7. Develop showtime management *(next major stage after seat management)*.
 8. Develop seat selection.
 9. Develop ticket booking.
 10. Develop booking history and confirmation.
 11. Test the complete system.
 
-## 6. Development Rules
+## 7. Development Rules
 
 - Keep the project simple and achievable.
 - Develop one feature at a time.
@@ -82,7 +95,7 @@ The main purpose of CineBook is to make movie ticket booking easier and more con
 - Test each feature before moving forward.
 - Keep the code organized and maintainable.
 
-## 7. AI Assistant Instructions
+## 8. AI Assistant Instructions
 
 You are helping a beginner develop CineBook.
 

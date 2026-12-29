@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -60,6 +59,35 @@
                         @error('cinema_id')
                             <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                         @enderror
+                    </div>
+
+                    <!-- Seat Type -->
+                    <div class="sm:col-span-2">
+                        <label for="seat_type_id" class="mb-2 block text-sm font-semibold text-slate-700">
+                            Seat Type <span class="text-red-500">*</span>
+                        </label>
+
+                        <select id="seat_type_id" name="seat_type_id" required
+                            class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+
+                            <option value="">Select a seat type</option>
+
+                            @foreach ($seatTypes as $seatType)
+                                <option value="{{ $seatType->id }}"
+                                    {{ old('seat_type_id') == $seatType->id ? 'selected' : '' }}>
+                                    {{ $seatType->name }} - ${{ number_format($seatType->base_price, 2) }}
+                                </option>
+                            @endforeach
+
+                        </select>
+
+                        @error('seat_type_id')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+
+                        <p class="mt-1 text-sm text-slate-500">
+                            All seats generated in this hall will use this seat type and its base price.
+                        </p>
                     </div>
 
                     <!-- Hall Name -->

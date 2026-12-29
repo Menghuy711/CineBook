@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\MovieController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\HallController;
+use App\Http\Controllers\Admin\SeatController;
 
 
 Route::get('/', function () {
@@ -61,4 +62,7 @@ Route::middleware(['auth', 'role:admin,super_admin'])->group(function () {
 
     // Hall Management
     Route::resource('/admin/halls', HallController::class)->except(['show']);
+
+    // Seat Management
+    Route::resource('/admin/seats', SeatController::class)->except(['show']);
 });
