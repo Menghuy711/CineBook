@@ -100,15 +100,19 @@
 ## Tasks to Do Next
 
 ### First Task for Seat Selection & Booking (Do Not Start Coding Yet)
-1. **Inspect existing booking foundation** (read-only):
-   - Review `database/migrations/*_create_bookings_table.php` and `*_create_booking_seats_table.php` (`booking_reference`, `total_amount`, `booking_status`, `payment_status`, `payment_method`, `ticket_price`, and `UNIQUE (booking_id, seat_id)`).
-   - Review `app/Models/Booking.php`, `app/Models/BookingSeat.php`, `Showtime::bookings()`, `Seat::bookingSeats()`, and `User::bookings()`.
-   - Confirm how existing requirements will be applied (no extra features):
-     - Customers browse movies, view cinema branches & scheduled showtimes, and view available seats for a chosen showtime (only `active` seats belonging to the showtime's hall; exclude seats held by active/confirmed bookings, and release seats from cancelled/failed bookings).
-     - Select multiple available seats; calculate ticket prices automatically from the hall's `seat_type_id` (`Standard` `$3`, `VIP` `$6`, `Premium` `$9`, plus flat `$1` Saturday/Sunday surcharge) and save actual prices in `booking_seats.ticket_price`.
-     - Process booking inside `DB::transaction()` with database row locking to prevent duplicate seat bookings.
-     - Complete the **demo payment** step (**Pay Now (Demo)** → `paid`/`confirmed`, or **Simulate Payment Failure** → `failed`, leaving seats available).
-2. **Wait for developer approval**, then implement Seat Selection & Booking step by step (routes, controllers, Tailwind CSS 4 Blade views, automated tests, and verification).
+1. **Booking foundation & approved 10-minute reservation design (read-only inspection completed; implementation not started):**
+   - Existing foundation reviewed: `database/migrations/*_create_bookings_table.php` and `*_create_booking_seats_table.php` (`booking_reference`, `total_amount`, `booking_status`, `payment_status`, `payment_method`, `ticket_price`, and `UNIQUE (booking_id, seat_id)`), plus `app/Models/Booking.php`, `app/Models/BookingSeat.php`, `Showtime::bookings()`, `Seat::bookingSeats()`, and `User::bookings()`.
+   - Confirm how existing requirements and the **approved 10-minute temporary seat reservation** (December 30, 2026) will be implemented (no extra features):
+     - **Schema update needed during implementation:** Add a nullable/required `expires_at` timestamp column to `bookings` (not yet migrated) and support the `expired` booking status.
+     - **Seat availability & browsing:** Customers browse movies, view cinema branches & scheduled showtimes, and view available seats for a chosen showtime (only `active` seats belonging to the showtime's hall; exclude seats held by `confirmed` bookings or **unexpired** `pending` bookings; release seats from `expired`, `failed`, and `cancelled` bookings).
+     - **Temporary reservation & concurrency:** When a customer creates a `pending` booking, reserve the selected seats for **10 minutes** by storing the server-calculated `expires_at` timestamp inside `DB::transaction()` with database row locking to prevent two customers from reserving the same seat.
+     - **Server-side pricing:** Select multiple available seats; calculate ticket prices and totals on the server from the seat's assigned seat type (`Standard` `$3`, `VIP` `$6`, `Premium` `$9`, plus flat `$1` Saturday/Sunday surcharge) and save actual prices in `booking_seats.ticket_price`.
+     - **Authoritative backend expiration:** Check expiration in Laravel on every relevant action/request — never trust the browser countdown or client clock as the source of truth (so changing the browser clock cannot extend a reservation). Also update existing active-booking checks (such as `Admin/SeatController.php`'s `whereIn('booking_status', ['pending', 'confirmed'])` check) so expired `pending` bookings do not falsely block seat deactivation.
+     - **Countdown & demo payment experience:** Display a 10-minute countdown on the booking/payment page.
+       - **Pay Now (Demo)** before expiration → `paid`/`confirmed`, stop countdown, generate digital receipt.
+       - **Simulate Payment Failure** → `failed`, release seats (leaving them available).
+       - **Reservation expired before payment** → update `booking_status` to `expired`, release seats, preserve `bookings` and `booking_seats` history (do not delete records), display an expiration dialog with the exact message: *"Your 10-minute reservation has expired because payment was not completed in time. Your selected seats have been released and are now available for other customers."*, show a **Back to Seat Selection** button, auto-redirect to the same showtime's seat-selection page after **5 seconds**, and let customers click the button to return immediately.
+2. **Wait for developer approval**, then implement Seat Selection & Booking step by step (migration for `expires_at`, routes, controllers, Tailwind CSS 4 Blade views, countdown/expiration dialog JS, automated tests including expiration & race-condition rules, and verification).
 3. **Later major stages:** **Booking History & Digital Receipts** (and Admin booking view/cancellation) → **Admin Account Management** (Super Admin).
 4. **Optional follow-ups (separate from core stages):** minor blank-line/wording cleanup, empty-state/visual browser checks for Movies & Cinemas, dedicated automated feature tests for Movies & Cinemas, optional contrast review of `bg-emerald-600` (`3.67:1` vs white on `Mark as Active`), optional preview-JS cap message when `seats_per_row > 100`, and optional Showtime logic enhancements (movie-duration conflict re-check, `> 24h` window, past-date/operating-hours rules).
 

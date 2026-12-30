@@ -83,7 +83,40 @@ Showtime Management is **implemented & verified** (December 30, 2026).
 - **Example:** If Movie A starts at `10:00 AM` with a duration of `120` minutes (ends at `12:00 PM`), Movie B cannot start at `12:10 PM`, can start at `12:15 PM`, and can also start at `12:30 PM`.
 - **Technical notes:** `show_date` uses strict `Y-m-d` validation, `start_time` uses `H:i`, scheduling runs inside `DB::transaction()` with `lockForUpdate()`, and the Showtime List page uses `withExists('bookings')` to avoid N+1 queries. Both Admin and Super Admin access Showtime Management via `['auth', 'role:admin,super_admin']` and their respective dashboards.
 
-## 7. Development Priorities
+## 7. Booking Reservation & Expiration Rules (Approved Decision — December 30, 2026)
+
+*Status: Approved design decision (**not yet implemented**). The `expires_at` column has not yet been added to the `bookings` migration.*
+
+### Temporary Seat Reservation
+- When a customer creates a `pending` booking, the selected seats are temporarily reserved for **10 minutes**.
+- Store the expiration timestamp in an `expires_at` field on the `bookings` table.
+- The **Laravel backend** is authoritative for checking expiration. Do **not** trust the browser countdown timer as the source of truth.
+- Customers must not be able to extend a reservation by changing their browser/system clock.
+- `pending` bookings hold seats **only** while they have not expired (`expires_at` has not passed).
+- `confirmed` bookings continue to hold their seats.
+- `expired`, `failed`, and `cancelled` bookings release their seats so other customers can book them.
+
+### Countdown & Expiration Experience
+- Display a **10-minute countdown** on the booking/payment page.
+- If the customer completes demo payment successfully before expiration, confirm the booking and stop the countdown.
+- If the reservation expires before payment is completed:
+  1. Update the booking status to `expired`.
+  2. Release the selected seats so other customers can book them.
+  3. Display an expiration dialog with this exact message:
+     > "Your 10-minute reservation has expired because payment was not completed in time. Your selected seats have been released and are now available for other customers."
+  4. Display a **Back to Seat Selection** button.
+  5. Automatically redirect to the seat-selection page for the same showtime after **5 seconds**.
+  6. Allow customers to click **Back to Seat Selection** to return immediately without waiting.
+
+### Technical Rules
+- Laravel backend expiration checks are authoritative.
+- Seat availability queries must exclude expired bookings.
+- Database transactions and row locking must prevent two customers from successfully reserving the same seat.
+- Ticket prices must be calculated on the server using the seat's assigned seat type and any applicable weekend surcharge.
+- Preserve `bookings` and `booking_seats` records for history when a booking expires; do not delete historical booking records.
+- Uses a standard countdown and server-side checks only (no WebSockets or real-time broadcasting).
+
+## 8. Development Priorities
 
 1. Set up the Laravel project.
 2. Design the MySQL database.
@@ -92,12 +125,12 @@ Showtime Management is **implemented & verified** (December 30, 2026).
 5. Develop movie management.
 6. Develop cinema, hall, and seat management *(cinemas, halls with hall-level seat types, and seat management are completed & verified; seat management verified December 29, 2026)*.
 7. Develop showtime management *(completed & verified December 30, 2026)*.
-8. Develop seat selection *(next major stage: **Seat Selection & Booking**)*.
+8. Develop seat selection *(next major stage: **Seat Selection & Booking**, including the approved 10-minute temporary reservation design)*.
 9. Develop ticket booking.
 10. Develop booking history and confirmation.
 11. Test the complete system.
 
-## 8. Development Rules
+## 9. Development Rules
 
 - Keep the project simple and achievable.
 - Develop one feature at a time.
@@ -110,7 +143,7 @@ Showtime Management is **implemented & verified** (December 30, 2026).
 - Test each feature before moving forward.
 - Keep the code organized and maintainable.
 
-## 9. AI Assistant Instructions
+## 10. AI Assistant Instructions
 
 You are helping a beginner develop CineBook.
 

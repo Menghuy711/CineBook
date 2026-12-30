@@ -469,6 +469,22 @@
   - The `±1 day` lookup window assumes movies are shorter than 24 hours (`1440` minutes).
   - No past-date or cinema operating-hours enforcement is implemented yet.
 
+### Booking Reservation & Expiration Design Approved (December 30, 2026)
+
+- **Status:** **APPROVED DESIGN DECISION — NOT YET IMPLEMENTED** (Seat Selection & Booking remains unstarted).
+- [x] **Approved temporary seat reservation rules:**
+  - `pending` bookings temporarily reserve selected seats for **10 minutes**, stored in a planned `bookings.expires_at` field (not yet added to the migration).
+  - Laravel backend expiration checks are authoritative; the browser countdown/clock must never be trusted as the source of truth or allow extending a reservation.
+  - `pending` bookings hold seats only while unexpired; `confirmed` bookings continue to hold seats; `expired`, `failed`, and `cancelled` bookings release seats.
+  - Seat availability must exclude expired bookings.
+  - Database transactions and row locking must prevent double booking.
+  - Ticket prices must be calculated on the server using the seat's assigned seat type and any applicable weekend surcharge.
+  - Historical `bookings` and `booking_seats` records must be preserved when a booking expires (never deleted).
+- [x] **Approved countdown & expiration UX:**
+  - Show a 10-minute countdown on the booking/payment page; stop the countdown and confirm the booking when demo payment succeeds before expiration.
+  - On expiration: update `booking_status` to `expired`, release seats, display the approved expiration dialog message (*"Your 10-minute reservation has expired because payment was not completed in time. Your selected seats have been released and are now available for other customers."*), show a **Back to Seat Selection** button, auto-redirect to the same showtime's seat-selection page after **5 seconds**, and allow immediate return via the button.
+- [ ] **Implementation pending:** No migration, model, controller, route, Blade view, or JavaScript changes have been made for Seat Selection & Booking yet.
+
 ## Current Stage
 
 **Showtime Management Complete & Verified** (December 30, 2026):

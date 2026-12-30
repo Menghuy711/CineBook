@@ -37,6 +37,7 @@ All three roles share one `users` table and one login page. After login, Laravel
 - Browse and search movies by title.
 - View movie details, cinema branches, and showtimes.
 - Select multiple available seats.
+- Temporarily reserve selected seats for 10 minutes while completing checkout *(approved design — not yet implemented; uses a countdown, server-side expiration check, and automatic seat release/redirect if payment is not completed in time)*.
 - Book movie tickets and complete simulated (demo) payment.
 - View booking history and digital booking receipts.
 
@@ -79,7 +80,7 @@ All three roles share one `users` table and one login page. After login, Laravel
 - **Showtime Management completed and verified** (December 30, 2026): Full `ShowtimeController` CRUD (`index`, `create`, `store`, `edit`, `update`, `destroy`), role-protected resource routes (`['auth', 'role:admin,super_admin']`), linked cards on both Admin (`🕒`) and Super Admin (`🕒`) dashboards, Tailwind CSS 4 Blade views under `resources/views/admin/showtimes/`, fixed 15-minute cleaning interval (`Movie end time + 15 minutes`), same-hall conflict prevention with `DB::transaction()` and `lockForUpdate()`, simultaneous different-hall support, cancelled showtimes ignored, cross-database `whereDate()` bidirectional midnight conflict detection, strict `date_format:Y-m-d` validation, booked-showtime reschedule protection & cancel-instead-of-delete preserving history, `withExists('bookings')` N+1 fix, all 6 UI improvements (mobile/tablet scroll hint, custom select arrow spacing, singular/plural wording, booked/cancelled edit warnings, dismissible `role="alert"` validation alert, distinct `🕒` icon), automated tests (`tests/Feature/ShowtimeManagementTest.php`: **17 passed, 152 assertions**; full suite: **53 passed, 360 assertions, 0 failures, 0 skipped**), `view:cache`, `npm run build`, and live MySQL Chrome QA.
 
 ### Not Yet Completed
-- Feature development: **Seat Selection & Booking** (next major stage, demo payment flow), booking history/receipts, and remaining Admin/Super Admin management CRUD features (including Admin Account Management).
+- Feature development: **Seat Selection & Booking** (next major stage — includes the approved 10-minute temporary seat reservation/expiration design and demo payment flow), booking history/receipts, and remaining Admin/Super Admin management CRUD features (including Admin Account Management).
 - Minor non-blocking follow-ups: Movie & Cinema empty-state UI live checks, remaining Hall index/delete browser checks, minor styling/accessibility/pluralization polish, and dedicated automated feature tests for Movie & Cinema Management.
 - Expanded automated test coverage for remaining authentication/role scenarios and final end-to-end testing.
 

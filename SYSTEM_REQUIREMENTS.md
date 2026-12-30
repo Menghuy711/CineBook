@@ -301,6 +301,7 @@ Proposed fields:
 - `booking_status`
 - `payment_status`
 - `payment_method`
+- `expires_at` *(approved December 30, 2026; not yet added to the migration — stores the server-calculated expiration time for temporary `pending` seat reservations, 10 minutes after creation)*
 - `created_at`
 - `updated_at`
 
@@ -308,14 +309,15 @@ Booking reference example:
 `CB-2026-0001`
 
 Booking status:
-- `pending`
-- `confirmed`
-- `cancelled`
+- `pending` *(holds selected seats only while `expires_at` has not passed)*
+- `confirmed` *(continues to hold selected seats)*
+- `cancelled` *(releases selected seats while preserving history)*
+- `expired` *(approved December 30, 2026 — assigned when a `pending` booking is not paid before `expires_at`; releases selected seats while preserving history)*
 
 Payment status:
 - `pending`
 - `paid`
-- `failed`
+- `failed` *(failed payment does not confirm the booking and releases selected seats)*
 
 Payment method:
 - `demo`
@@ -358,8 +360,8 @@ Important constraints and rules:
 - **Unique Seat Per Booking:** `booking_seats` must have a composite unique constraint `UNIQUE (booking_id, seat_id)` so the same seat cannot appear twice in one booking.
 - **Required Foreign Keys:** Foreign keys (`user_id`, `showtime_id`, `hall_id`, `seat_id`, `seat_type_id`, etc.) must not be empty (`NOT NULL`).
 - **Soft/Status Preservation:** Do not delete users, showtimes, or seats that have booking history; use `status` fields instead (`users.status`: `active` / `inactive`; `showtimes.status`: e.g. `scheduled` / `cancelled`).
-- **Duplicate Seat Booking Prevention:** Keep the 9 tables; use Laravel database transactions and database row locking when processing bookings, check whether a seat is already booked for the selected showtime, and reject duplicate bookings.
-- **Seat Release After Cancellation / Failed Payment:** Cancelled bookings remain in the database for records, and their seats become available again. Failed or unpaid bookings must not permanently block seats. Booking status must be checked when determining seat availability.
+- **Duplicate Seat Booking Prevention:** Keep the 9 tables; use Laravel database transactions and database row locking when processing bookings, check whether a seat is already held by a `confirmed` booking or an unexpired `pending` booking for the selected showtime, and reject duplicate bookings.
+- **Seat Release After Cancellation / Expiration / Failed Payment:** Cancelled, expired, and failed bookings remain in the database for records (`bookings` and `booking_seats` are never deleted on expiration), and their seats become available again. Expired `pending` bookings (where `expires_at` has passed), failed payments, and unpaid bookings must not permanently block seats. Both `booking_status` and `expires_at` must be checked by the Laravel backend when determining seat availability.
 - A seat can be booked again for a different showtime.
 
 ## 8. Ticket Pricing Rules
@@ -380,20 +382,20 @@ Approved prices:
 
 ## 9. Booking Process
 
-The agreed customer booking process:
+The agreed customer booking process (updated December 30, 2026 — **approved design, not yet implemented**):
 
 1. Customer selects a movie.
 2. Customer selects a cinema and showtime.
-3. Customer selects available seats.
-4. System calculates the total price.
-5. Customer reviews the booking.
-6. Customer proceeds to the demo payment page.
-7. Customer chooses one of two buttons:
+3. Customer selects available seats (excluding seats held by `confirmed` bookings or unexpired `pending` bookings).
+4. System calculates the ticket prices and total amount on the server using the hall's assigned seat type and any applicable weekend surcharge.
+5. Customer reviews the booking and creates a `pending` booking inside a database transaction with row locking, reserving the selected seats temporarily for **10 minutes** (`expires_at` saved on the `bookings` record).
+6. Customer proceeds to the booking/demo payment page, where a **10-minute countdown** is displayed.
+7. Customer chooses one of two buttons before the reservation expires:
    - Pay Now (Demo)
    - Simulate Payment Failure
-8. System processes the simulated payment result.
-9. If successful, booking becomes confirmed.
-10. System displays the digital booking receipt.
+8. Laravel checks expiration on the server before processing the payment result (never trusting the browser clock or countdown).
+9. If paid successfully before expiration, booking status becomes `confirmed`, payment status becomes `paid`, the countdown stops, and the system displays the digital booking receipt.
+10. If the reservation expires before payment is completed, booking status becomes `expired`, the selected seats are released, booking history is preserved, and the expiration dialog redirects the customer back to seat selection for the same showtime (see Section 10).
 
 ## 10. Demo Payment System
 
@@ -401,20 +403,44 @@ The agreed customer booking process:
 - No real money will be charged.
 - The payment page is only for demonstrating the booking process.
 
+### Temporary Seat Reservation & Expiration Rules (Approved December 30, 2026 — Not Yet Implemented)
+
+- **10-minute reservation hold:** Creating a `pending` booking temporarily reserves the selected seats for 10 minutes.
+- **Database field:** Store the server-calculated expiration timestamp in `bookings.expires_at`.
+- **Backend authority:** Laravel is the single source of truth for checking expiration. Do not trust the browser countdown timer as authoritative.
+- **Clock tampering protection:** Customers must not be able to extend a reservation by changing their browser/system clock.
+- **Seat-holding rules:**
+  - `pending` bookings hold seats **only** while they have not expired (`expires_at` is in the future).
+  - `confirmed` bookings continue to hold their seats.
+  - `expired`, `failed`, and `cancelled` bookings release their seats so other customers can book them.
+- **History preservation:** When a booking expires, keep the `bookings` and `booking_seats` records in the database for history. Do **not** delete historical booking records.
+- **Countdown & completion:** Display a 10-minute countdown on the booking/payment page. If the customer completes demo payment successfully before expiration, confirm the booking and stop the countdown.
+- **Expiration customer experience:** If the reservation expires before payment is completed:
+  1. Update `booking_status` to `expired`.
+  2. Release the selected seats so other customers can book them.
+  3. Display an expiration dialog with this exact message:
+
+     > "Your 10-minute reservation has expired because payment was not completed in time. Your selected seats have been released and are now available for other customers."
+
+  4. Display a **Back to Seat Selection** button.
+  5. Automatically redirect to the seat-selection page for the same showtime after **5 seconds**.
+  6. Allow customers to click **Back to Seat Selection** to return immediately without waiting.
+- **Scope note:** A page countdown with server-side Laravel expiration checks is **not** a real-time seat update system (no WebSockets or broadcasting are introduced).
+
 Two buttons:
 
 ### Pay Now (Demo)
-- Simulates successful payment.
+- Simulates successful payment (allowed only if the reservation has not expired on the server).
 - Payment status becomes `paid`.
 - Booking status becomes `confirmed`.
-- Selected seats become unavailable.
+- Countdown stops and selected seats remain reserved/unavailable.
 - Digital receipt is generated.
 
 ### Simulate Payment Failure
 - Simulates unsuccessful payment.
 - Payment status becomes `failed`.
 - Booking is not confirmed.
-- Seats are not permanently reserved.
+- Seats are released and not permanently reserved.
 - Customer can try again or leave the booking process.
 
 ## 11. Booking Cancellation Rules
@@ -451,9 +477,12 @@ We will display the receipt on the website. PDF receipt generation is not includ
 
 ## 13. Security and Technical Rules
 
-- Use Laravel database transactions when processing bookings.
+- Use Laravel database transactions and database row locking when creating and confirming bookings so two customers cannot reserve the same seat.
 - Prevent duplicate seat bookings for the same showtime.
-- Only allow customers to select available seats.
+- Only allow customers to select available seats; seat availability queries must exclude expired `pending` bookings (plus `expired`, `failed`, and `cancelled` bookings).
+- Treat Laravel backend expiration checks (`bookings.expires_at`) as authoritative; never rely on the browser countdown or client clock as the source of truth.
+- Calculate ticket prices and booking totals on the server using the seat's assigned seat type and any applicable weekend surcharge.
+- Preserve historical `bookings` and `booking_seats` records (including ticket price snapshots) when bookings expire or are cancelled; do not delete them.
 - Customers can view only their own booking history.
 - Use Laravel authentication and role-based authorization.
 - Validate user input.
