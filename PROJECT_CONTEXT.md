@@ -51,7 +51,7 @@ The main purpose of CineBook is to make movie ticket booking easier and more con
 - Manage cinemas (name, address, city, optional phone, 24-hour opening/closing times, and HTTP/HTTPS Google Maps link up to 2,048 characters; restricted to Admin and Super Admin; blocked from deletion if halls exist).
 - Manage cinema halls (including screening format and assigning exactly one seat type per hall: `Standard`, `VIP`, or `Premium` — **implemented**; cannot change seat type once a hall has seats).
 - Manage seats (**in progress** — automatically generated from rows and seats per row, e.g., `A1`, `A2`, `B1`, only for halls with zero seats; seats inherit the hall's `seat_type_id`, start with `active` status, can be toggled Active/Inactive, cannot have individual seat-type or price overrides, and are protected from deletion if they have booking history).
-- Manage showtimes.
+- Manage showtimes *(not yet implemented; confirmed rule uses a fixed 15-minute cleaning interval between movies in the same hall)*.
 - Manage bookings.
 - View booking records.
 
@@ -68,7 +68,21 @@ Hall-level seat-type rules are **implemented** (December 29, 2026); seat generat
 - Admin cannot individually change a seat's type or price, can edit seat status between Active and Inactive, and seats with booking history must be protected from deletion.
 - All seats in the same hall share the same base ticket price. Ticket pricing during booking uses the seat type associated with the hall.
 
-## 6. Development Priorities
+## 6. Showtime Scheduling Rules
+
+The showtime cleaning interval decision is **confirmed** (December 30, 2026); Showtime Management **implementation is not yet complete**.
+
+- CineBook uses a **fixed 15-minute cleaning interval** between movies scheduled in the same cinema hall.
+- The next available screening time is `Movie end time + 15 minutes` (where movie end time is calculated from the showtime's start time and the movie's duration).
+- **Example:** If Movie A starts at `10:00 AM` with a duration of `120` minutes (ends at `12:00 PM`), Movie B cannot start at `12:10 PM`, can start at `12:15 PM`, and can also start at `12:30 PM`.
+- **Confirmed scheduling behavior (for future implementation):**
+  - Prevent scheduling conflicts in the same hall on the same date and respect the 15-minute cleaning interval between consecutive movies.
+  - Allow simultaneous showtimes in different halls.
+  - Ignore cancelled showtimes when checking scheduling conflicts.
+  - Apply the same rule when creating or updating a showtime.
+- The 15-minute interval is fixed for the first version. No admin setting or configuration page will be added to change it.
+
+## 7. Development Priorities
 
 1. Set up the Laravel project.
 2. Design the MySQL database.
@@ -76,13 +90,13 @@ Hall-level seat-type rules are **implemented** (December 29, 2026); seat generat
 4. Develop customer and admin roles.
 5. Develop movie management.
 6. Develop cinema, hall, and seat management *(cinemas and halls with hall-level seat types are complete; seat management is currently **in progress**)*.
-7. Develop showtime management *(next major stage after seat management)*.
+7. Develop showtime management *(next major stage after seat management; 15-minute cleaning interval confirmed, implementation not yet complete)*.
 8. Develop seat selection.
 9. Develop ticket booking.
 10. Develop booking history and confirmation.
 11. Test the complete system.
 
-## 7. Development Rules
+## 8. Development Rules
 
 - Keep the project simple and achievable.
 - Develop one feature at a time.
@@ -95,7 +109,7 @@ Hall-level seat-type rules are **implemented** (December 29, 2026); seat generat
 - Test each feature before moving forward.
 - Keep the code organized and maintainable.
 
-## 8. AI Assistant Instructions
+## 9. AI Assistant Instructions
 
 You are helping a beginner develop CineBook.
 

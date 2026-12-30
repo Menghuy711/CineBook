@@ -262,6 +262,33 @@ The hall determines the screening format.
 
 Ticket prices come from seat categories, so a separate `base_price` field in showtimes is not needed in the current design.
 
+#### Showtime Scheduling and Cleaning Interval Rules
+
+Confirmed business-rule decision (December 30, 2026) — **decision confirmed; implementation is not yet complete**:
+
+- CineBook uses a **fixed 15-minute cleaning interval** between movies scheduled in the same cinema hall.
+- The next available screening time is calculated as:
+
+  `Movie end time + 15 minutes`
+
+- **Example:** If Movie A starts at `10:00 AM` and has a duration of `120` minutes, it ends at `12:00 PM`. With the 15-minute cleaning and preparation interval:
+  - Movie B **cannot** start at `12:10 PM`.
+  - Movie B **can** start at `12:15 PM`.
+  - Movie B **can** also start at `12:30 PM`.
+
+**Scheduling validation requirements for Showtime Management:**
+1. Calculate the movie's ending time using its start time and duration.
+2. Add a fixed 15-minute cleaning interval.
+3. Prevent scheduling conflicts in the same hall on the same date.
+4. Allow simultaneous showtimes in different halls.
+5. Ignore cancelled showtimes when checking scheduling conflicts.
+6. Apply the same rule when creating or updating a showtime.
+7. Ensure the cleaning interval is respected between consecutive movies.
+
+**First-version scope:**
+- The 15-minute cleaning interval is fixed for the first version.
+- Do not add an admin setting or configuration page for changing the interval.
+
 ### 8. bookings
 Stores customer booking information.
 
@@ -432,7 +459,7 @@ We will display the receipt on the website. PDF receipt generation is not includ
 - Validate user input.
 - Preserve historical booking and ticket price information.
 - Use a safe database strategy to release seats when Admin cancels bookings.
-- Showtime management: block two showtimes in the same hall at overlapping times.
+- Showtime management: prevent scheduling conflicts in the same hall on the same date by enforcing the fixed 15-minute cleaning interval (`Movie end time + 15 minutes`), allowing simultaneous showtimes in different halls, ignoring cancelled showtimes, and applying the rule on both create and update (see Section 7, *Showtime Scheduling and Cleaning Interval Rules*; implementation not yet complete).
 - Booking validation: check that each chosen seat belongs to the same hall as the showtime.
 
 ## 14. Features Excluded from the Project

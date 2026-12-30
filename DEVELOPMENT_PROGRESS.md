@@ -407,11 +407,20 @@
   10. Seats with booking history must be protected from deletion.
   *(No fixed seat capacities for `Standard`, `VIP`, or `Premium` halls — the admin determines actual capacity.)*
 
+### Showtime Scheduling Rule Decision Confirmed (December 30, 2026)
+
+- [x] **Confirmed scheduling rule (decision only — implementation is not yet complete):**
+  - CineBook will use a **fixed 15-minute cleaning interval** between movies scheduled in the same cinema hall.
+  - Next available screening time: `Movie end time + 15 minutes` (example: Movie A starts at `10:00 AM`, duration `120` minutes, ends at `12:00 PM` → Movie B cannot start at `12:10 PM`, can start at `12:15 PM`, and can also start at `12:30 PM`).
+  - Future Showtime Management validation must: calculate end time from start time and duration, add the fixed 15-minute cleaning interval, prevent scheduling conflicts in the same hall on the same date, allow simultaneous showtimes in different halls, ignore cancelled showtimes, apply the same rule on both create and update, and respect the cleaning interval between consecutive movies.
+  - The 15-minute interval is fixed for the first version (no admin setting or configuration page).
+  - **Status:** Documentation updated; Showtime Management code, routes, views, and tests have **not** been implemented yet.
+
 ## Current Stage
 
 **Seat Management Complete & Verified** (December 29, 2026):
 - **Completed:** Authentication, Role Middleware & Dashboards, Movie Management CRUD, Cinema Management CRUD, Hall Management CRUD (including hall-level seat types), Role-Aware Navigation & Super Admin Dashboard, and **Seat Management** (all 6 `SeatController` methods, visual seat map / inspector / list view / live preview, Bugs #1–#11 fixed, **36 tests / 208 assertions / 0 failures**, and live Chrome verification).
-- **Next Major Stage:** **Showtime Management**.
+- **Next Major Stage:** **Showtime Management** *(fixed 15-minute cleaning interval decision confirmed December 30, 2026; implementation not yet complete)*.
 - **Optional Follow-Ups:** Minor blank-line/wording polish, empty-state/visual browser checks for Movies & Cinemas, dedicated automated feature tests for Movies & Cinemas, optional contrast review of `bg-emerald-600` (`3.67:1` vs white on `Mark as Active`), and optional preview-JS cap message when `seats_per_row > 100`.
 
 ## Pending Tasks
@@ -457,7 +466,7 @@
 - [x] Develop hall management (completed December 28, 2026; hall-level seat types and final verification completed December 29, 2026 — `halls.seat_type_id` migration, `Hall::seatType()`/`SeatType::halls()`, `HallController` validation, seat-type-change protection when seats exist, deletion protection when seats or showtimes exist, `base_price`-ordered dropdown, index seat type/price display, browser Create/Edit checks, restored `test_hall_cannot_be_deleted_when_seats_exist()`, **9 Hall tests / 100 assertions**, **13 total tests / 105 assertions / 0 failures**; earlier pre-restoration run: 8 Hall tests / 96 assertions, 12 total tests / 101 assertions).
 - [x] Update role-aware navigation & Super Admin Dashboard (completed December 28, 2026 — role-aware "Back to Dashboard" links in Movie, Cinema, and Hall Management index views; Super Admin Dashboard updated to match Admin Dashboard style and link to Movies, Cinemas, and Halls; verified in Blade files and confirmed by the developer).
 - [x] Develop seat management (completed and verified December 29, 2026 — all 6 `SeatController` methods, `lockForUpdate()` concurrency guards, upcoming-booking deactivation guard, visual seat map / inspector / list view / live preview, Super Admin & Admin dashboard links, Bugs #1–#11 fixed, **36 total tests / 208 assertions / 0 failures**, and live Chrome verification).
-- [ ] Develop showtime management *(next major stage)*.
+- [ ] Develop showtime management *(next major stage — fixed 15-minute cleaning interval confirmed December 30, 2026; implementation not yet complete)*.
 - [ ] Develop seat selection.
 - [ ] Develop ticket booking.
 - [ ] Develop booking history.
