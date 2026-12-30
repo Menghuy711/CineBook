@@ -104,14 +104,26 @@
 
         <!-- Validation Errors -->
         @if ($errors->any())
-        <div class="mb-8 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-red-900 shadow-sm">
-            <p class="text-sm font-semibold">Please check the following:</p>
+        <div id="validation-error-alert"
+            role="alert"
+            aria-live="assertive"
+            class="mb-8 flex items-start justify-between gap-4 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-red-900 shadow-sm">
+            <div>
+                <p class="text-sm font-semibold">Please check the following:</p>
 
-            <ul class="mt-2 list-inside list-disc space-y-1 text-sm text-red-700">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
+                <ul class="mt-2 list-inside list-disc space-y-1 text-sm text-red-700">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+
+            <button type="button"
+                aria-label="Dismiss validation error message"
+                onclick="document.getElementById('validation-error-alert')?.remove()"
+                class="shrink-0 rounded-lg p-2 text-red-700 transition hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-red-400">
+                &times;
+            </button>
         </div>
         @endif
 
@@ -197,9 +209,16 @@
                 </div>
 
                 <span class="w-fit rounded-full bg-indigo-50 px-4 py-2 text-xs font-semibold text-indigo-700">
-                    {{ $showtimes->count() }} Showtimes
+                    {{ $showtimes->count() }} {{ \Illuminate\Support\Str::plural('Showtime', $showtimes->count()) }}
                 </span>
 
+            </div>
+
+            <!-- Horizontal Scroll Hint (Mobile & Tablet Only) -->
+            <div class="flex items-center justify-end border-b border-slate-100 bg-slate-50/70 px-6 py-2.5 lg:hidden">
+                <p class="text-xs font-medium text-slate-500">
+                    Swipe horizontally to view all showtime details &rarr;
+                </p>
             </div>
 
             <!-- Table -->
@@ -419,7 +438,7 @@
             <div class="flex flex-col justify-between gap-2 border-t border-slate-100 bg-slate-50 px-6 py-4 sm:flex-row sm:items-center">
 
                 <p class="text-xs text-slate-500">
-                    Showing {{ $showtimes->count() }} showtimes
+                    Showing {{ $showtimes->count() }} {{ \Illuminate\Support\Str::plural('showtime', $showtimes->count()) }}
                 </p>
 
                 <p class="text-xs font-medium text-slate-400">

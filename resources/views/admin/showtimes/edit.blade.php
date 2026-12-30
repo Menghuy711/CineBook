@@ -38,6 +38,41 @@
 
         </div>
 
+        <!-- Showtime Status Warnings -->
+        @if ($showtime->bookings_exists)
+        <div role="note"
+            class="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-amber-900 shadow-sm">
+            <span class="mt-0.5 text-lg" aria-hidden="true">⚠️</span>
+
+            <div>
+                <p class="text-sm font-semibold text-amber-900">
+                    Existing Bookings Found
+                </p>
+
+                <p class="mt-1 text-sm leading-6 text-amber-800">
+                    This showtime has existing bookings. Scheduling changes (movie, cinema hall, date, and start time) are restricted to protect booking history.
+                </p>
+            </div>
+        </div>
+        @endif
+
+        @if ($showtime->status === 'cancelled')
+        <div role="note"
+            class="mb-6 flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-red-900 shadow-sm">
+            <span class="mt-0.5 text-lg" aria-hidden="true">✕</span>
+
+            <div>
+                <p class="text-sm font-semibold text-red-900">
+                    Showtime Cancelled
+                </p>
+
+                <p class="mt-1 text-sm leading-6 text-red-800">
+                    This showtime is currently cancelled and does not block other screening schedules.
+                </p>
+            </div>
+        </div>
+        @endif
+
         <!-- Validation Errors -->
         @if ($errors->any())
         <div class="mb-8 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-red-900 shadow-sm">
@@ -87,22 +122,30 @@
                         Select Movie <span class="text-red-500">*</span>
                     </label>
 
-                    <select
-                        id="movie_id"
-                        name="movie_id"
-                        required
-                        class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100">
+                    <div class="relative">
+                        <select
+                            id="movie_id"
+                            name="movie_id"
+                            required
+                            class="w-full appearance-none rounded-xl border border-slate-300 bg-white px-4 py-3 pr-10 text-sm text-slate-800 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100">
 
-                        <option value="">Choose a movie</option>
+                            <option value="">Choose a movie</option>
 
-                        @foreach ($movies as $movie)
-                            <option value="{{ $movie->id }}"
-                                {{ old('movie_id', $showtime->movie_id) == $movie->id ? 'selected' : '' }}>
-                                {{ $movie->title }} ({{ $movie->duration }} minutes)
-                            </option>
-                        @endforeach
+                            @foreach ($movies as $movie)
+                                <option value="{{ $movie->id }}"
+                                    {{ old('movie_id', $showtime->movie_id) == $movie->id ? 'selected' : '' }}>
+                                    {{ $movie->title }} ({{ $movie->duration }} minutes)
+                                </option>
+                            @endforeach
 
-                    </select>
+                        </select>
+
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-500" aria-hidden="true">
+                            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M6 8l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </div>
+                    </div>
 
                     @error('movie_id')
                         <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
@@ -115,22 +158,30 @@
                         Select Cinema Hall <span class="text-red-500">*</span>
                     </label>
 
-                    <select
-                        id="hall_id"
-                        name="hall_id"
-                        required
-                        class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100">
+                    <div class="relative">
+                        <select
+                            id="hall_id"
+                            name="hall_id"
+                            required
+                            class="w-full appearance-none rounded-xl border border-slate-300 bg-white px-4 py-3 pr-10 text-sm text-slate-800 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100">
 
-                        <option value="">Choose a cinema hall</option>
+                            <option value="">Choose a cinema hall</option>
 
-                        @foreach ($halls as $hall)
-                            <option value="{{ $hall->id }}"
-                                {{ old('hall_id', $showtime->hall_id) == $hall->id ? 'selected' : '' }}>
-                                {{ $hall->cinema->name }} — {{ $hall->name }} ({{ $hall->screening_format }})
-                            </option>
-                        @endforeach
+                            @foreach ($halls as $hall)
+                                <option value="{{ $hall->id }}"
+                                    {{ old('hall_id', $showtime->hall_id) == $hall->id ? 'selected' : '' }}>
+                                    {{ $hall->cinema->name }} — {{ $hall->name }} ({{ $hall->screening_format }})
+                                </option>
+                            @endforeach
 
-                    </select>
+                        </select>
+
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-500" aria-hidden="true">
+                            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M6 8l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </div>
+                    </div>
 
                     @error('hall_id')
                         <p class="mt-2 text-sm text-red-600">{{ $message }}</p>

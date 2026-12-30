@@ -690,4 +690,131 @@ class ShowtimeManagementTest extends TestCase
         $this->assertCount(1, $queriesTouchingBookings);
         $this->assertCount(0, $separateBookingQueries);
     }
+
+    // ==========================================
+    // 7. UI POLISH & ACCESSIBILITY TESTS
+    // ==========================================
+
+    public function test_index_shows_correct_singular_plural_wording_scroll_hint_and_dismissible_validation_alert(): void
+    {
+        $admin = $this->createUserWithRole('admin');
+        $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
+        $hall = $this->createHall($cinema, $seatType);
+        $movie = $this->createMovie('Movie A', 90);
+
+        $this->actingAs($admin);
+
+        // 0 showtimes: plural wording + scroll hint present (hidden on lg+).
+        $this->get(route('showtimes.index'))
+            ->assertOk()
+            ->assertSee('0 Showtimes')
+            ->assertSee('Showing 0 showtimes')
+            ->assertSee('Swipe horizontally to view all showtime details')
+            ->assertSee('lg:hidden', false);
+
+        // 1 showtime: singular wording.
+        Showtime::create([
+            'movie_id' => $movie->id,
+            'hall_id' => $hall->id,
+            'show_date' => '2027-03-01',
+            'start_time' => '10:00',
+            'status' => 'scheduled',
+        ]);
+
+        $this->get(route('showtimes.index'))
+            ->assertOk()
+            ->assertSee('1 Showtime')
+            ->assertDontSee('1 Showtimes')
+            ->assertSee('Showing 1 showtime')
+            ->assertDontSee('Showing 1 showtimes');
+
+        // 2 showtimes: plural wording.
+        Showtime::create([
+            'movie_id' => $movie->id,
+            'hall_id' => $hall->id,
+            'show_date' => '2027-03-02',
+            'start_time' => '10:00',
+            'status' => 'scheduled',
+        ]);
+
+        $this->get(route('showtimes.index'))
+            ->assertOk()
+            ->assertSee('2 Showtimes')
+            ->assertSee('Showing 2 showtimes');
+
+        // Validation error alert includes role="alert" and dismiss button when redirected with errors.
+        $this->followingRedirects()
+            ->from(route('showtimes.index'))
+            ->post(route('showtimes.store'), [])
+            ->assertOk()
+            ->assertSee('id="validation-error-alert"', false)
+            ->assertSee('role="alert"', false)
+            ->assertSee('aria-label="Dismiss validation error message"', false)
+            ->assertSee('type="button"', false);
+    }
+
+    public function test_edit_page_shows_booked_and_cancelled_warnings_only_when_relevant_and_admin_dashboard_uses_clock_icon(): void
+    {
+        $admin = $this->createUserWithRole('admin');
+        $customer = $this->createUserWithRole('customer');
+        $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
+        $hall = $this->createHall($cinema, $seatType);
+        $movie = $this->createMovie('Movie A', 90);
+
+        $normal = Showtime::create([
+            'movie_id' => $movie->id,
+            'hall_id' => $hall->id,
+            'show_date' => '2027-03-05',
+            'start_time' => '10:00',
+            'status' => 'scheduled',
+        ]);
+
+        $booked = Showtime::create([
+            'movie_id' => $movie->id,
+            'hall_id' => $hall->id,
+            'show_date' => '2027-03-06',
+            'start_time' => '10:00',
+            'status' => 'scheduled',
+        ]);
+        $this->createBookingForShowtime($booked, $customer);
+
+        $cancelled = Showtime::create([
+            'movie_id' => $movie->id,
+            'hall_id' => $hall->id,
+            'show_date' => '2027-03-07',
+            'start_time' => '10:00',
+            'status' => 'cancelled',
+        ]);
+
+        $this->actingAs($admin);
+
+        // Normal unbooked scheduled showtime: no warnings.
+        $this->get(route('showtimes.edit', $normal))
+            ->assertOk()
+            ->assertDontSee('Existing Bookings Found')
+            ->assertDontSee('Showtime Cancelled')
+            ->assertSee('appearance-none', false)
+            ->assertSee('pr-10', false);
+
+        // Booked scheduled showtime: booked warning only.
+        $this->get(route('showtimes.edit', $booked))
+            ->assertOk()
+            ->assertSee('Existing Bookings Found')
+            ->assertDontSee('Showtime Cancelled');
+
+        // Cancelled unbooked showtime: cancelled warning only.
+        $this->get(route('showtimes.edit', $cancelled))
+            ->assertOk()
+            ->assertSee('Showtime Cancelled')
+            ->assertDontSee('Existing Bookings Found');
+
+        // Admin dashboard uses clock emoji for Showtime Management and keeps film emoji for Movie Management.
+        $this->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('🎬')
+            ->assertSee('🕒')
+            ->assertSee(route('showtimes.index'));
+    }
 }

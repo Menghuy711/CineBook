@@ -127,6 +127,9 @@ class ShowtimeController extends Controller
 
     public function edit(Showtime $showtime): View
     {
+        // Load booking existence flag for informational warning in the edit view.
+        $showtime->loadExists('bookings');
+
         // Get all movies for the movie dropdown.
         $movies = Movie::orderBy('title')->get();
 

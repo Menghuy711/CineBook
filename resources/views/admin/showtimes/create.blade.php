@@ -78,22 +78,30 @@
                         Select Movie <span class="text-red-500">*</span>
                     </label>
 
-                    <select
-                        id="movie_id"
-                        name="movie_id"
-                        required
-                        class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100">
+                    <div class="relative">
+                        <select
+                            id="movie_id"
+                            name="movie_id"
+                            required
+                            class="w-full appearance-none rounded-xl border border-slate-300 bg-white px-4 py-3 pr-10 text-sm text-slate-800 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100">
 
-                        <option value="">Choose a movie</option>
+                            <option value="">Choose a movie</option>
 
-                        @foreach ($movies as $movie)
-                            <option value="{{ $movie->id }}"
-                                {{ old('movie_id') == $movie->id ? 'selected' : '' }}>
-                                {{ $movie->title }} ({{ $movie->duration }} minutes)
-                            </option>
-                        @endforeach
+                            @foreach ($movies as $movie)
+                                <option value="{{ $movie->id }}"
+                                    {{ old('movie_id') == $movie->id ? 'selected' : '' }}>
+                                    {{ $movie->title }} ({{ $movie->duration }} minutes)
+                                </option>
+                            @endforeach
 
-                    </select>
+                        </select>
+
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-500" aria-hidden="true">
+                            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M6 8l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </div>
+                    </div>
 
                     @error('movie_id')
                         <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
@@ -106,22 +114,30 @@
                         Select Cinema Hall <span class="text-red-500">*</span>
                     </label>
 
-                    <select
-                        id="hall_id"
-                        name="hall_id"
-                        required
-                        class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100">
+                    <div class="relative">
+                        <select
+                            id="hall_id"
+                            name="hall_id"
+                            required
+                            class="w-full appearance-none rounded-xl border border-slate-300 bg-white px-4 py-3 pr-10 text-sm text-slate-800 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100">
 
-                        <option value="">Choose a cinema hall</option>
+                            <option value="">Choose a cinema hall</option>
 
-                        @foreach ($halls as $hall)
-                            <option value="{{ $hall->id }}"
-                                {{ old('hall_id') == $hall->id ? 'selected' : '' }}>
-                                {{ $hall->cinema->name }} — {{ $hall->name }} ({{ $hall->screening_format }})
-                            </option>
-                        @endforeach
+                            @foreach ($halls as $hall)
+                                <option value="{{ $hall->id }}"
+                                    {{ old('hall_id') == $hall->id ? 'selected' : '' }}>
+                                    {{ $hall->cinema->name }} — {{ $hall->name }} ({{ $hall->screening_format }})
+                                </option>
+                            @endforeach
 
-                    </select>
+                        </select>
+
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-500" aria-hidden="true">
+                            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M6 8l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </div>
+                    </div>
 
                     @error('hall_id')
                         <p class="mt-2 text-sm text-red-600">{{ $message }}</p>

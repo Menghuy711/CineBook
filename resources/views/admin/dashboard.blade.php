@@ -133,7 +133,7 @@
 
                     <div class="mb-4 flex items-center justify-between">
                         <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-100 text-2xl transition group-hover:bg-indigo-600">
-                            🎬
+                            🕒
                         </div>
 
                         <span class="text-sm font-semibold text-indigo-600 transition group-hover:translate-x-1">
