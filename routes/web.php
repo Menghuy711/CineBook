@@ -7,6 +7,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\HallController;
 use App\Http\Controllers\Admin\SeatController;
 
+use App\Http\Controllers\Admin\ShowtimeController;
+
 
 Route::get('/', function () {
     return view('welcome');
@@ -65,4 +67,7 @@ Route::middleware(['auth', 'role:admin,super_admin'])->group(function () {
 
     // Seat Management
     Route::resource('/admin/seats', SeatController::class)->except(['show']);
+
+    // Showtime Management
+    Route::resource('/admin/showtimes', ShowtimeController::class)->except(['show']);
 });

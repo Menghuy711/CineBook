@@ -126,10 +126,18 @@
 
                 </a>
 
-                <!-- Showtime Management (Upcoming) -->
-                <div class="rounded-xl border border-gray-200 bg-white p-5">
-                    <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100 text-2xl">
-                        🕒
+                <!-- Showtime Management -->
+                <a href="{{ route('showtimes.index') }}"
+                    class="group block rounded-xl border border-gray-200 bg-white p-5 transition duration-200 hover:-translate-y-1 hover:border-indigo-300 hover:shadow-lg">
+
+                    <div class="mb-4 flex items-center justify-between">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-100 text-2xl transition group-hover:bg-indigo-600">
+                            🕒
+                        </div>
+
+                        <span class="text-sm font-semibold text-indigo-600 transition group-hover:translate-x-1">
+                            Manage Showtimes →
+                        </span>
                     </div>
 
                     <h3 class="text-lg font-bold text-gray-900">
@@ -137,9 +145,10 @@
                     </h3>
 
                     <p class="mt-2 text-sm text-gray-500">
-                        Manage movie showtimes.
+                        Schedule movies, manage screening times, and prevent hall scheduling conflicts.
                     </p>
-                </div>
+
+                </a>
 
                 <!-- Booking Management (Upcoming) -->
                 <div class="rounded-xl border border-gray-200 bg-white p-5">

@@ -50,14 +50,14 @@ The main purpose of CineBook is to make movie ticket booking easier and more con
 - Manage movies (Create, Read, Update, Delete).
 - Manage cinemas (name, address, city, optional phone, 24-hour opening/closing times, and HTTP/HTTPS Google Maps link up to 2,048 characters; restricted to Admin and Super Admin; blocked from deletion if halls exist).
 - Manage cinema halls (including screening format and assigning exactly one seat type per hall: `Standard`, `VIP`, or `Premium` — **implemented**; cannot change seat type once a hall has seats).
-- Manage seats (**in progress** — automatically generated from rows and seats per row, e.g., `A1`, `A2`, `B1`, only for halls with zero seats; seats inherit the hall's `seat_type_id`, start with `active` status, can be toggled Active/Inactive, cannot have individual seat-type or price overrides, and are protected from deletion if they have booking history).
-- Manage showtimes *(not yet implemented; confirmed rule uses a fixed 15-minute cleaning interval between movies in the same hall)*.
+- Manage seats (**completed & verified** December 29, 2026 — automatically generated from rows and seats per row, e.g., `A1`, `A2`, `B1`, only for halls with zero seats; seats inherit the hall's `seat_type_id`, start with `active` status, can be toggled Active/Inactive, cannot have individual seat-type or price overrides, and are protected from deletion if they have booking history).
+- Manage showtimes (**implemented & verified** December 30, 2026 — fixed 15-minute cleaning interval, same-hall conflict & midnight detection, booked-showtime protection).
 - Manage bookings.
 - View booking records.
 
 ## 5. Cinema Seating Business Rules (Legend Cinema Model)
 
-Hall-level seat-type rules are **implemented** (December 29, 2026); seat generation is currently **in progress**.
+Hall-level seat-type rules and Seat Management (seat generation) are **completed & verified** (December 29, 2026).
 
 - Each cinema hall has **exactly one** seat type: `Standard`, `VIP`, or `Premium`.
 - Base prices are currently `$3` (`Standard`), `$6` (`VIP`), and `$9` (`Premium`). The `$1` weekend surcharge remains a future booking-calculation rule.
@@ -70,17 +70,18 @@ Hall-level seat-type rules are **implemented** (December 29, 2026); seat generat
 
 ## 6. Showtime Scheduling Rules
 
-The showtime cleaning interval decision is **confirmed** (December 30, 2026); Showtime Management **implementation is not yet complete**.
+Showtime Management is **implemented & verified** (December 30, 2026).
 
-- CineBook uses a **fixed 15-minute cleaning interval** between movies scheduled in the same cinema hall.
-- The next available screening time is `Movie end time + 15 minutes` (where movie end time is calculated from the showtime's start time and the movie's duration).
+1. **Cleaning interval is fixed at 15 minutes** between consecutive movies in the same cinema hall (`Movie end time + 15 minutes`). No admin setting or configuration page is included in the first version.
+2. **Scheduling conflicts are checked within the same hall**, including midnight rollover across adjacent dates (via cross-database `whereDate()` filtering compatible with both MySQL and SQLite).
+3. **Different halls may have simultaneous showtimes.**
+4. **Cancelled showtimes do not block scheduling.**
+5. **A showtime with bookings cannot be rescheduled** (`movie_id`, `hall_id`, `show_date`, and `start_time` cannot be changed).
+6. **A showtime with bookings must be cancelled rather than permanently deleted.** Showtimes without bookings are permanently deleted.
+7. **Booking history must be preserved** when a showtime is cancelled.
+
 - **Example:** If Movie A starts at `10:00 AM` with a duration of `120` minutes (ends at `12:00 PM`), Movie B cannot start at `12:10 PM`, can start at `12:15 PM`, and can also start at `12:30 PM`.
-- **Confirmed scheduling behavior (for future implementation):**
-  - Prevent scheduling conflicts in the same hall on the same date and respect the 15-minute cleaning interval between consecutive movies.
-  - Allow simultaneous showtimes in different halls.
-  - Ignore cancelled showtimes when checking scheduling conflicts.
-  - Apply the same rule when creating or updating a showtime.
-- The 15-minute interval is fixed for the first version. No admin setting or configuration page will be added to change it.
+- **Technical notes:** `show_date` uses strict `Y-m-d` validation, `start_time` uses `H:i`, scheduling runs inside `DB::transaction()` with `lockForUpdate()`, and the Showtime List page uses `withExists('bookings')` to avoid N+1 queries. Both Admin and Super Admin access Showtime Management via `['auth', 'role:admin,super_admin']` and their respective dashboards.
 
 ## 7. Development Priorities
 
@@ -89,9 +90,9 @@ The showtime cleaning interval decision is **confirmed** (December 30, 2026); Sh
 3. Develop user authentication.
 4. Develop customer and admin roles.
 5. Develop movie management.
-6. Develop cinema, hall, and seat management *(cinemas and halls with hall-level seat types are complete; seat management is currently **in progress**)*.
-7. Develop showtime management *(next major stage after seat management; 15-minute cleaning interval confirmed, implementation not yet complete)*.
-8. Develop seat selection.
+6. Develop cinema, hall, and seat management *(cinemas, halls with hall-level seat types, and seat management are completed & verified; seat management verified December 29, 2026)*.
+7. Develop showtime management *(completed & verified December 30, 2026)*.
+8. Develop seat selection *(next major stage: **Seat Selection & Booking**)*.
 9. Develop ticket booking.
 10. Develop booking history and confirmation.
 11. Test the complete system.

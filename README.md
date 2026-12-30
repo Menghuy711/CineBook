@@ -55,7 +55,7 @@ All three roles share one `users` table and one login page. After login, Laravel
 
 ## 6. Current Development Progress
 
-**Current Stage:** Seat Management Complete & Verified (December 29, 2026) — Next major stage: **Showtime Management**.
+**Current Stage:** Showtime Management Complete & Verified (December 30, 2026) — Next major stage: **Seat Selection & Booking**.
 
 ### Completed
 - Project planning, requirements, and system rules (`PROJECT_CONTEXT.md`, `DEVELOPMENT_RULES.md`, `SYSTEM_REQUIREMENTS.md`).
@@ -76,17 +76,18 @@ All three roles share one `users` table and one login page. After login, Laravel
 - **Hall Management CRUD completed and verified** (December 28, 2026; hall-level seat types and final verification completed December 29, 2026): Migration `2026_12_29_050044_add_seat_type_id_to_halls_table.php` (`halls.seat_type_id` required FK to `seat_types.id`, no cascade deletion), `Hall` (`seat_type_id` fillable, `cinema()`, `seatType()`, `seats()`, `showtimes()`) and `SeatType` (`seats()`, `halls()`) relationships, full `HallController` CRUD eager-loading `cinema` and `seatType`, seat types ordered by `base_price` (`Standard — $3.00`, `VIP — $6.00`, `Premium — $9.00`), role-protected resource routes (`['auth', 'role:admin,super_admin']`), Tailwind CSS 4 Blade views (`index` displays seat type and base price; `create`/`edit` include Seat Type dropdown with current value selected), screening format validation (`2D`, `3D`, `4DX`, `ScreenX`, `IMAX`), protection against changing a hall's seat type when seats exist, deletion protection for seats/showtimes, browser verification of Create/Edit pages and dropdown ordering, PHP syntax checks, Blade view cache, restored `test_hall_cannot_be_deleted_when_seats_exist()`, and latest automated tests (`tests/Feature/HallManagementTest.php`: **9 tests passed, 100 assertions**; full test suite: **13 tests passed, 105 assertions, 0 failures**).
 - **Navigation & Super Admin Dashboard improvements** (December 28, 2026): Role-aware **Back to Dashboard** links added to Movie, Cinema, and Hall Management index views (`super_admin` → `super_admin.dashboard`, `admin` → `admin.dashboard`, preserving Option A), and `resources/views/super_admin/dashboard.blade.php` updated to match the Admin Dashboard Tailwind CSS 4 card style with working links to Movie, Cinema, Hall, and Seat Management (upcoming sections remain unlinked placeholder cards).
 - **Seat Management completed and verified** (December 29, 2026): `seats.status` migration, all 6 `SeatController` methods with `lockForUpdate()` concurrency guards and upcoming-booking deactivation protection, role-protected resource routes (`['auth', 'role:admin,super_admin']`), Tailwind CSS 4 Blade views (column-aligned visual cinema seat map, Selected Seat Inspector, List View with status filters & URL/state preservation, Live Layout Preview, disabled empty-hall button, muted disabled Edit fields), Admin & Super Admin dashboard links, QA Bugs #1–#11 fixed (including WCAG AA `amber-700` contrast `5.05:1` and mobile `390×844` layout), live Chrome verification, and automated test suite (**36 passed, 208 assertions, 0 failures**).
+- **Showtime Management completed and verified** (December 30, 2026): Full `ShowtimeController` CRUD (`index`, `create`, `store`, `edit`, `update`, `destroy`), role-protected resource routes (`['auth', 'role:admin,super_admin']`), linked cards on both Admin and Super Admin dashboards, Tailwind CSS 4 Blade views under `resources/views/admin/showtimes/`, fixed 15-minute cleaning interval (`Movie end time + 15 minutes`), same-hall conflict prevention with `DB::transaction()` and `lockForUpdate()`, simultaneous different-hall support, cancelled showtimes ignored, cross-database `whereDate()` bidirectional midnight conflict detection, strict `date_format:Y-m-d` validation, booked-showtime reschedule protection & cancel-instead-of-delete preserving history, `withExists('bookings')` N+1 fix, automated tests (`tests/Feature/ShowtimeManagementTest.php`: **15 passed, 119 assertions**; full suite: **51 passed, 327 assertions, 0 failures**), `view:cache`, `npm run build`, and live MySQL Chrome verification (initial CRUD/conflict/midnight QA + post-fix read-only reload).
 
 ### Not Yet Completed
-- Feature development: **Showtime Management** (next major stage), seat selection, ticket booking, booking history, and Admin/Super Admin management CRUD features (including Admin Account Management).
+- Feature development: **Seat Selection & Booking** (next major stage, demo payment flow), booking history/receipts, and remaining Admin/Super Admin management CRUD features (including Admin Account Management).
 - Minor non-blocking follow-ups: Movie & Cinema empty-state UI live checks, remaining Hall index/delete browser checks, minor styling/accessibility/pluralization polish, and dedicated automated feature tests for Movie & Cinema Management.
 - Expanded automated test coverage for remaining authentication/role scenarios and final end-to-end testing.
 
 ## 7. Upcoming Development Tasks
 
-1. **Showtime Management** (next major stage).
-2. Seat selection, ticket booking (demo payment), and booking history/receipts.
-3. Admin and Super Admin management CRUD features (including Admin account management).
+1. **Seat Selection & Booking** (next major stage, demo payment flow).
+2. Booking history, digital receipts, and Admin booking management/cancellation.
+3. Admin account management (Super Admin).
 4. Expanded automated tests and final end-to-end testing.
 
 ## Developer

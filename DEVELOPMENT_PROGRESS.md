@@ -4,7 +4,7 @@
 
 **Project:** CineBook — Movie Ticket Booking System
 
-**Overall Status:** **Seat Management Complete & Verified** (December 29, 2026) — Next major stage: **Showtime Management**
+**Overall Status:** **Showtime Management Complete & Verified** (December 30, 2026) — Next major stage: **Seat Selection & Booking**
 
 **Developer:** Individual Student
 
@@ -416,12 +416,51 @@
   - The 15-minute interval is fixed for the first version (no admin setting or configuration page).
   - **Status:** Documentation updated; Showtime Management code, routes, views, and tests have **not** been implemented yet.
 
+### Showtime Management Complete & Verified (December 30, 2026)
+
+- **Status:** **COMPLETED** — Showtime Management CRUD, 15-minute cleaning interval enforcement, midnight conflict detection, booking-history protection, N+1 query fix, Super Admin dashboard link, automated feature tests, and live MySQL browser checks verified.
+- **Implemented functionality:**
+  - [x] Admin and Super Admin can view showtimes (`route('showtimes.index')`, protected by `['auth', 'role:admin,super_admin']`).
+  - [x] Create, edit, and delete showtimes (`ShowtimeController`: `index`, `create`, `store`, `edit`, `update`, `destroy`) with Tailwind CSS 4 Blade views under `resources/views/admin/showtimes/`.
+  - [x] Movie and hall selection (`movies` ordered by title with duration; `halls` eager-loaded with `cinema` and screening format).
+  - [x] Cinema and hall information displayed on the Showtime List page (plus movie duration, date, start time, calculated end time, `+1 day` indicator for midnight rollover, status badge, and role-aware **Back to Dashboard** link).
+  - [x] Showtime statuses: `scheduled` (forced on create; form tampering ignored) and `cancelled`.
+  - [x] **Fixed 15-minute cleaning interval** between movies scheduled in the same cinema hall (`Movie end time + 15 minutes`; no admin configuration setting in v1).
+  - [x] Same-hall scheduling conflict prevention inside `DB::transaction()` with `lockForUpdate()` (ascending hall ID lock ordering on `update()`).
+  - [x] Different halls can have simultaneous / overlapping showtimes.
+  - [x] Cancelled showtimes do not block new schedules.
+  - [x] Midnight scheduling conflict detection across dates in **both directions** using cross-database `whereDate()` filters (`subDay()` to `addDay()`) compatible with both MySQL and SQLite.
+  - [x] Strict `show_date` validation (`date_format:Y-m-d`) in both `store()` and `update()` so crafted invalid dates like `2027-01-10 14:30` return validation errors (preserving `old()` values) instead of HTTP `500`.
+  - [x] Booked showtimes cannot be rescheduled (`movie_id`, `hall_id`, `show_date`, and `start_time` locked when bookings exist).
+  - [x] Booked showtimes are **cancelled** instead of permanently deleted, preserving booking history; unbooked showtimes are permanently deleted.
+  - [x] Removed N+1 booking queries on the Showtime List page using `->withExists('bookings')` and `$showtime->bookings_exists`.
+  - [x] Clear action states & messages: **Delete** (no bookings), **Cancel** (booked & still `scheduled`), non-interactive **Cancelled** label (already cancelled with bookings), matching confirmation dialogs, and distinct success/error flash messages.
+  - [x] Super Admin Dashboard (`resources/views/super_admin/dashboard.blade.php`) includes a linked **Showtime Management** card pointing to `route('showtimes.index')` (matching the existing Admin Dashboard link).
+- **Verification results (automated SQLite vs. live MySQL clearly separated):**
+  - **Automated test suite (SQLite `:memory:`):**
+    - Showtime feature tests (`tests/Feature/ShowtimeManagementTest.php`): **15 passed, 119 assertions** (`270 ms`), covering guest/customer/inactive-admin access control, Admin & Super Admin access and dashboard link, valid create, status-tampering protection, overlap rejection, 15-minute interval enforcement & exact boundary, simultaneous different-hall showtimes, cancelled non-blocking, bidirectional midnight conflicts, strict `Y-m-d` date validation, update conflict & self-exclusion, booked-showtime reschedule protection, unbooked delete vs. booked cancel preserving history, already-cancelled re-cancel error, and no N+1 booking queries (`1` query touching `bookings` via `withExists` subquery; `0` standalone `bookings` queries).
+    - Full test suite (`php artisan test`): **51 passed, 327 assertions, 0 failures** (`575 ms`).
+  - **Build, syntax & route checks:**
+    - PHP syntax checks (`php -l`) passed on `ShowtimeController.php`, `Showtime.php`, `Movie.php`, `Hall.php`, `routes/web.php`, and `ShowtimeManagementTest.php`.
+    - Route verification (`php artisan route:list --name=showtimes -v`) passed — all 6 routes protected by `web`, `auth`, `role:admin,super_admin`.
+    - Blade view cache (`php artisan view:cache`) passed.
+    - Frontend build (`npm run build`) passed (`app-D6EV4dF6.css`, `107 ms`; optional `fontaine` warning only).
+  - **Live MySQL browser verification (Chrome):**
+    - Initial live QA run (prior to final fixes) tested Create, 15-minute interval conflicts, exact boundary, simultaneous different hall, forward **and** reverse midnight rollover, Edit conflict/valid update, Delete confirmation Cancel/OK, and cleanup of temporary records (`#7`–`#12`), leaving original `#4` and `#5` untouched.
+    - Post-fix live verification was **read-only** on `http://127.0.0.1:8000/admin/showtimes`: HTTP `200`, `app-D6EV4dF6.css` loaded, **0 Blade/PHP errors**, **0 console errors**, **0 `4xx`/`5xx` network errors**, and original records **#4** and **#5** preserved (`Total: 2`, `Scheduled: 2`, `Cancelled: 0`).
+    - *Not manually tested on live MySQL (verified via automated SQLite tests instead):* cancelling/editing showtimes **with existing bookings** (no bookings exist in MySQL yet), already-cancelled **Cancelled** label, Super Admin live dashboard click (Chrome session logged in as Admin), empty-state UI, and crafted non-UI `show_date` requests.
+- **Known optional / out-of-scope follow-ups (not blockers):**
+  - Editing a movie's `duration` in `MovieController::update()` does not yet re-check existing showtime conflicts.
+  - The `±1 day` lookup window assumes movies are shorter than 24 hours (`1440` minutes).
+  - No past-date or cinema operating-hours enforcement is implemented yet.
+  - Minor UI polish: mobile (`390×844`) table horizontal scroll hint, singular/plural `"1 Showtimes"` wording, pre-submit notice on `edit.blade.php` for booked/cancelled showtimes, `<select>` chevron spacing, and distinct dashboard emoji on `admin/dashboard.blade.php`.
+
 ## Current Stage
 
-**Seat Management Complete & Verified** (December 29, 2026):
-- **Completed:** Authentication, Role Middleware & Dashboards, Movie Management CRUD, Cinema Management CRUD, Hall Management CRUD (including hall-level seat types), Role-Aware Navigation & Super Admin Dashboard, and **Seat Management** (all 6 `SeatController` methods, visual seat map / inspector / list view / live preview, Bugs #1–#11 fixed, **36 tests / 208 assertions / 0 failures**, and live Chrome verification).
-- **Next Major Stage:** **Showtime Management** *(fixed 15-minute cleaning interval decision confirmed December 30, 2026; implementation not yet complete)*.
-- **Optional Follow-Ups:** Minor blank-line/wording polish, empty-state/visual browser checks for Movies & Cinemas, dedicated automated feature tests for Movies & Cinemas, optional contrast review of `bg-emerald-600` (`3.67:1` vs white on `Mark as Active`), and optional preview-JS cap message when `seats_per_row > 100`.
+**Showtime Management Complete & Verified** (December 30, 2026):
+- **Completed:** Authentication, Role Middleware & Dashboards, Movie Management CRUD, Cinema Management CRUD, Hall Management CRUD (including hall-level seat types), Role-Aware Navigation & Super Admin Dashboard, Seat Management, and **Showtime Management** (`ShowtimeController`, Tailwind CSS 4 Blade views, 15-minute cleaning interval, bidirectional midnight conflict detection, booking-history protection, N+1 fix, Super Admin link, **15 Showtime tests / 119 assertions**, **51 total tests / 327 assertions / 0 failures**, and live MySQL browser checks).
+- **Next Major Stage:** **Seat Selection & Booking** *(demo payment flow)*.
+- **Optional Follow-Ups:** Minor blank-line/wording polish, empty-state/visual browser checks for Movies & Cinemas, dedicated automated feature tests for Movies & Cinemas, optional contrast review of `bg-emerald-600` (`3.67:1` vs white on `Mark as Active`), optional preview-JS cap message when `seats_per_row > 100`, and the optional Showtime follow-ups noted above.
 
 ## Pending Tasks
 
@@ -466,8 +505,8 @@
 - [x] Develop hall management (completed December 28, 2026; hall-level seat types and final verification completed December 29, 2026 — `halls.seat_type_id` migration, `Hall::seatType()`/`SeatType::halls()`, `HallController` validation, seat-type-change protection when seats exist, deletion protection when seats or showtimes exist, `base_price`-ordered dropdown, index seat type/price display, browser Create/Edit checks, restored `test_hall_cannot_be_deleted_when_seats_exist()`, **9 Hall tests / 100 assertions**, **13 total tests / 105 assertions / 0 failures**; earlier pre-restoration run: 8 Hall tests / 96 assertions, 12 total tests / 101 assertions).
 - [x] Update role-aware navigation & Super Admin Dashboard (completed December 28, 2026 — role-aware "Back to Dashboard" links in Movie, Cinema, and Hall Management index views; Super Admin Dashboard updated to match Admin Dashboard style and link to Movies, Cinemas, and Halls; verified in Blade files and confirmed by the developer).
 - [x] Develop seat management (completed and verified December 29, 2026 — all 6 `SeatController` methods, `lockForUpdate()` concurrency guards, upcoming-booking deactivation guard, visual seat map / inspector / list view / live preview, Super Admin & Admin dashboard links, Bugs #1–#11 fixed, **36 total tests / 208 assertions / 0 failures**, and live Chrome verification).
-- [ ] Develop showtime management *(next major stage — fixed 15-minute cleaning interval confirmed December 30, 2026; implementation not yet complete)*.
-- [ ] Develop seat selection.
+- [x] Develop showtime management (completed and verified December 30, 2026 — `ShowtimeController` CRUD, fixed 15-minute cleaning interval, same-hall conflict prevention, bidirectional midnight detection via `whereDate()`, strict `Y-m-d` validation, simultaneous different-hall support, cancelled non-blocking, booked reschedule protection & cancel-instead-of-delete preserving history, `withExists('bookings')` N+1 fix, Super Admin dashboard link, **15 Showtime tests / 119 assertions**, **51 total tests / 327 assertions / 0 failures**, and live MySQL browser checks).
+- [ ] Develop seat selection *(next major stage: **Seat Selection & Booking**)*.
 - [ ] Develop ticket booking.
 - [ ] Develop booking history.
 - [x] Develop admin dashboard (base dashboard view completed December 24, 2026; management CRUD features pending).

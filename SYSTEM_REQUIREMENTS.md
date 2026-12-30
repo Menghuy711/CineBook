@@ -205,7 +205,7 @@ Current database fields (verified in `2026_12_18_084932_create_seats_table.php` 
 - `created_at`
 - `updated_at`
 
-Agreed seat generation rules (**implementation in progress**):
+Agreed seat generation rules (**implemented & verified** December 29, 2026):
 1. Admin selects an existing hall.
 2. Admin enters the number of rows.
 3. Admin enters the number of seats per row.
@@ -219,7 +219,7 @@ Agreed seat generation rules (**implementation in progress**):
 
 ### Cinema Seating Business Rules (Legend Cinema Model)
 
-Approved business-rule decision (December 29, 2026) — hall-level seat-type rules are **implemented**; seat generation is **in progress**:
+Approved business-rule decision (December 29, 2026) — hall-level seat-type rules and seat generation are **implemented & verified** (December 29, 2026):
 
 1. Each cinema hall has **exactly ONE** seat type.
 2. Available seat types are: `Standard`, `VIP`, and `Premium`.
@@ -240,7 +240,7 @@ Clarifications:
 
 **Expected System Workflow:**
 - **Hall Management (implemented):** Admin selects a cinema, enters hall name and required hall information, and selects exactly one seat type (`Standard`, `VIP`, or `Premium`). Changing the seat type is blocked if the hall already has seats.
-- **Seat Management (in progress):** Admin selects an existing hall with zero seats; CineBook automatically uses that hall's seat type; admin enters rows and seats per row; CineBook generates seats automatically starting with `active` status so every seat inherits the hall's `seat_type_id`; admin cannot individually change a seat's type or price, can toggle seat status between Active and Inactive, and seats with booking history are protected from deletion.
+- **Seat Management (implemented & verified December 29, 2026):** Admin selects an existing hall with zero seats; CineBook automatically uses that hall's seat type; admin enters rows and seats per row; CineBook generates seats automatically starting with `active` status so every seat inherits the hall's `seat_type_id`; admin cannot individually change a seat's type or price, can toggle seat status between Active and Inactive, and seats with booking history are protected from deletion.
 - **Booking:** Customers select showtimes and seats; ticket pricing uses the seat type associated with the hall.
 
 ### 7. showtimes
@@ -264,7 +264,7 @@ Ticket prices come from seat categories, so a separate `base_price` field in sho
 
 #### Showtime Scheduling and Cleaning Interval Rules
 
-Confirmed business-rule decision (December 30, 2026) — **decision confirmed; implementation is not yet complete**:
+Confirmed business-rule decision (December 30, 2026) — **implemented & verified** (December 30, 2026):
 
 - CineBook uses a **fixed 15-minute cleaning interval** between movies scheduled in the same cinema hall.
 - The next available screening time is calculated as:
@@ -459,7 +459,7 @@ We will display the receipt on the website. PDF receipt generation is not includ
 - Validate user input.
 - Preserve historical booking and ticket price information.
 - Use a safe database strategy to release seats when Admin cancels bookings.
-- Showtime management: prevent scheduling conflicts in the same hall on the same date by enforcing the fixed 15-minute cleaning interval (`Movie end time + 15 minutes`), allowing simultaneous showtimes in different halls, ignoring cancelled showtimes, and applying the rule on both create and update (see Section 7, *Showtime Scheduling and Cleaning Interval Rules*; implementation not yet complete).
+- Showtime management: prevent scheduling conflicts in the same hall (including across midnight) by enforcing the fixed 15-minute cleaning interval (`Movie end time + 15 minutes`), allowing simultaneous showtimes in different halls, ignoring cancelled showtimes, and applying the rule on both create and update (see Section 7, *Showtime Scheduling and Cleaning Interval Rules*; implemented & verified December 30, 2026).
 - Booking validation: check that each chosen seat belongs to the same hall as the showtime.
 
 ## 14. Features Excluded from the Project

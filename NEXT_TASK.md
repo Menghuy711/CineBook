@@ -2,7 +2,7 @@
 
 ## Current Stage
 
-**Seat Management Complete & Verified** (December 29, 2026) — Authentication, Role Middleware & Dashboards, Movie Management CRUD, Cinema Management CRUD, Hall Management CRUD (including hall-level seat types), Role-Aware Navigation & Super Admin Dashboard, and **Seat Management** (Bugs #1–#11 fixed, **36 passed / 208 assertions / 0 failures**, and live Chrome checks passing) are all completed. **Next Major Stage: Showtime Management** (fixed 15-minute cleaning interval decision confirmed December 30, 2026; do not start coding until confirmed by the developer).
+**Showtime Management Complete & Verified** (December 30, 2026) — Authentication, Role Middleware & Dashboards, Movie Management CRUD, Cinema Management CRUD, Hall Management CRUD (including hall-level seat types), Role-Aware Navigation & Super Admin Dashboard, Seat Management, and **Showtime Management** (**15 Showtime tests / 119 assertions**, **51 total tests / 327 assertions / 0 failures**, and live MySQL browser checks passing) are all completed. **Next Major Stage: Seat Selection & Booking** (do not start coding until confirmed by the developer).
 
 ## Current Situation
 
@@ -76,7 +76,7 @@
 
 ## Next Main Goal
 
-**Start Showtime Management** — followed by **Seat Selection & Booking (Demo Payment)** → **Booking History & Receipts** → **Admin Account Management** (Super Admin).
+**Start Seat Selection & Booking** (using the agreed demo payment flow) — followed by **Booking History & Receipts** → **Admin Account Management** (Super Admin).
 
 ### Completed: Seat Management (December 29, 2026)
 
@@ -87,31 +87,29 @@
 - Verification passed: `php -l`, `npm run build` (`app-DjTUbyg8.css`), `php artisan view:cache`, `php artisan test` (**36 passed, 208 assertions, 0 failures**), and live Chrome verification across mobile (`390×844`), tablet (`768×1024`), and desktop (`1280×800`).
 - Live Chrome checks not performed (verified via automated SQLite tests instead): booked-seat disabled `Delete` button visual check, upcoming-booking error banner live trigger, List View live status-toggle/delete write submissions after Bug #5, single-row hall visual check, and raw tampered duplicate POST bypass.
 
-**Why Showtime Management comes next:** Movies, Cinemas, Halls (with hall-level seat types), and Seats are all complete. Customers need scheduled showtimes (linking a `Movie` and a `Hall` on a date and time) before they can select seats and book tickets.
+### Completed: Showtime Management (December 30, 2026)
+
+- All 6 `ShowtimeController` methods (`index`, `create`, `store`, `edit`, `update`, `destroy`) inside `['auth', 'role:admin,super_admin']`, with Tailwind CSS 4 Blade views (`resources/views/admin/showtimes/index`, `create`, `edit`) and linked **Showtime Management** cards on both `admin/dashboard.blade.php` and `super_admin/dashboard.blade.php`.
+- Fixed 15-minute cleaning interval (`Movie end time + 15 minutes`), same-hall conflict prevention inside `DB::transaction()` with `lockForUpdate()`, simultaneous different-hall support, cancelled showtimes ignored, cross-database `whereDate()` bidirectional midnight conflict detection, and strict `date_format:Y-m-d` validation.
+- Booked showtimes cannot be rescheduled and are **cancelled** instead of permanently deleted (preserving booking history); unbooked showtimes are permanently deleted; `withExists('bookings')` removes N+1 booking queries on the Showtime List page.
+- Verification passed: `tests/Feature/ShowtimeManagementTest.php` (**15 passed, 119 assertions** on SQLite `:memory:`), full suite (**51 passed, 327 assertions, 0 failures**), `php -l`, `route:list --name=showtimes -v`, `view:cache`, `npm run build` (`app-D6EV4dF6.css`), and live MySQL Chrome verification (initial CRUD/conflict/midnight QA + post-fix read-only check; `#4` and `#5` preserved). Booked-showtime cancel/edit UI and Super Admin live dashboard click were verified via automated SQLite tests since MySQL has 0 bookings.
+
+**Why Seat Selection & Booking comes next:** Movies, Cinemas, Halls (with hall-level seat types), Seats, and Showtimes are all complete. Customers can now browse scheduled screenings and choose available seats to book tickets.
 
 ## Tasks to Do Next
 
-### First Task for Showtime Management (Do Not Start Coding Yet)
-1. **Inspect existing Showtime foundation** (read-only):
-   - Review `database/migrations/*_create_showtimes_table.php` (`movie_id`, `hall_id`, `show_date`, `start_time`, `status`, FKs without cascade deletion).
-   - Review `app/Models/Showtime.php`, `Movie::showtimes()`, `Hall::showtimes()`, and `Showtime::bookings()`.
-   - Confirm how the overlap-prevention logic will implement the confirmed **fixed 15-minute cleaning interval** (`Movie end time + 15 minutes`) using the selected movie's `duration`, `hall_id`, `show_date`, `start_time`, and status values (`scheduled` / `cancelled`).
-2. **Wait for developer approval**, then implement Showtime Management step by step:
-   - Resource routes inside `['auth', 'role:admin,super_admin']` in `routes/web.php` + links on Admin and Super Admin dashboards.
-   - `app/Http/Controllers/Admin/ShowtimeController.php` (CRUD, validation, conflict check inside transaction/guard, protection against deleting showtimes with booking history — use `cancelled` status instead).
-   - **Confirmed scheduling validation requirements (not yet implemented):**
-     1. Calculate the movie's ending time using its start time and duration.
-     2. Add a fixed 15-minute cleaning interval (`Movie end time + 15 minutes`; e.g., Movie A `10:00 AM` + `120` min = `12:00 PM` → Movie B cannot start at `12:10 PM`, can start at `12:15 PM`, and can also start at `12:30 PM`).
-     3. Prevent scheduling conflicts in the same hall on the same date.
-     4. Allow simultaneous showtimes in different halls.
-     5. Ignore cancelled showtimes when checking scheduling conflicts.
-     6. Apply the same rule when creating or updating a showtime.
-     7. Ensure the cleaning interval is respected between consecutive movies.
-     - Keep the 15-minute interval fixed for the first version; do **not** add an admin setting or configuration page for changing it.
-   - Tailwind CSS 4 Blade views under `resources/views/admin/showtimes/` (`index`, `create`, `edit`, role-aware **Back to Dashboard**).
-   - Focused automated tests (`tests/Feature/ShowtimeManagementTest.php`, covering the fixed 15-minute cleaning interval, blocked conflict inside the buffer, exact `end + 15 min` boundary allowed, simultaneous different-hall showtimes, ignored cancelled showtimes, and create/update enforcement) and live Chrome verification.
-3. **Later major stages:** **Seat Selection & Booking (Demo Payment)** → **Booking History & Receipts** → **Admin Account Management** (Super Admin).
-4. **Optional polish / follow-ups (separate from core stages):** minor blank-line/wording cleanup, empty-state/visual browser checks for Movies & Cinemas, dedicated automated feature tests for Movies & Cinemas, optional contrast review of `bg-emerald-600` (`3.67:1` vs white on `Mark as Active`), and optional preview-JS cap message when `seats_per_row > 100`.
+### First Task for Seat Selection & Booking (Do Not Start Coding Yet)
+1. **Inspect existing booking foundation** (read-only):
+   - Review `database/migrations/*_create_bookings_table.php` and `*_create_booking_seats_table.php` (`booking_reference`, `total_amount`, `booking_status`, `payment_status`, `payment_method`, `ticket_price`, and `UNIQUE (booking_id, seat_id)`).
+   - Review `app/Models/Booking.php`, `app/Models/BookingSeat.php`, `Showtime::bookings()`, `Seat::bookingSeats()`, and `User::bookings()`.
+   - Confirm how existing requirements will be applied (no extra features):
+     - Customers browse movies, view cinema branches & scheduled showtimes, and view available seats for a chosen showtime (only `active` seats belonging to the showtime's hall; exclude seats held by active/confirmed bookings, and release seats from cancelled/failed bookings).
+     - Select multiple available seats; calculate ticket prices automatically from the hall's `seat_type_id` (`Standard` `$3`, `VIP` `$6`, `Premium` `$9`, plus flat `$1` Saturday/Sunday surcharge) and save actual prices in `booking_seats.ticket_price`.
+     - Process booking inside `DB::transaction()` with database row locking to prevent duplicate seat bookings.
+     - Complete the **demo payment** step (**Pay Now (Demo)** → `paid`/`confirmed`, or **Simulate Payment Failure** → `failed`, leaving seats available).
+2. **Wait for developer approval**, then implement Seat Selection & Booking step by step (routes, controllers, Tailwind CSS 4 Blade views, automated tests, and verification).
+3. **Later major stages:** **Booking History & Digital Receipts** (and Admin booking view/cancellation) → **Admin Account Management** (Super Admin).
+4. **Optional polish / follow-ups (separate from core stages):** minor blank-line/wording cleanup, empty-state/visual browser checks for Movies & Cinemas, dedicated automated feature tests for Movies & Cinemas, optional contrast review of `bg-emerald-600` (`3.67:1` vs white on `Mark as Active`), optional preview-JS cap message when `seats_per_row > 100`, and optional Showtime polish (movie-duration conflict re-check, `> 24h` window, past-date/operating-hours rules, mobile table scroll hint, and `"1 Showtimes"` wording).
 
 ## Instructions for AI Assistants
 
