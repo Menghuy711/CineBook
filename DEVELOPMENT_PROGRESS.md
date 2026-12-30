@@ -414,11 +414,11 @@
   - Next available screening time: `Movie end time + 15 minutes` (example: Movie A starts at `10:00 AM`, duration `120` minutes, ends at `12:00 PM` → Movie B cannot start at `12:10 PM`, can start at `12:15 PM`, and can also start at `12:30 PM`).
   - Future Showtime Management validation must: calculate end time from start time and duration, add the fixed 15-minute cleaning interval, prevent scheduling conflicts in the same hall on the same date, allow simultaneous showtimes in different halls, ignore cancelled showtimes, apply the same rule on both create and update, and respect the cleaning interval between consecutive movies.
   - The 15-minute interval is fixed for the first version (no admin setting or configuration page).
-  - **Status:** Documentation updated; Showtime Management code, routes, views, and tests have **not** been implemented yet.
+  - **Status:** Historical decision entry (at the time of this decision, code had not been started yet; **superseded** — Showtime Management is now implemented and verified below).
 
 ### Showtime Management Complete & Verified (December 30, 2026)
 
-- **Status:** **COMPLETED** — Showtime Management CRUD, 15-minute cleaning interval enforcement, midnight conflict detection, booking-history protection, N+1 query fix, Super Admin dashboard link, automated feature tests, and live MySQL browser checks verified.
+- **Status:** **COMPLETED & VERIFIED — PASS WITH MINOR ISSUES** (core functionality is complete; only minor UI polish items remain, listed below).
 - **Implemented functionality:**
   - [x] Admin and Super Admin can view showtimes (`route('showtimes.index')`, protected by `['auth', 'role:admin,super_admin']`).
   - [x] Create, edit, and delete showtimes (`ShowtimeController`: `index`, `create`, `store`, `edit`, `update`, `destroy`) with Tailwind CSS 4 Blade views under `resources/views/admin/showtimes/`.
@@ -438,22 +438,29 @@
   - [x] Super Admin Dashboard (`resources/views/super_admin/dashboard.blade.php`) includes a linked **Showtime Management** card pointing to `route('showtimes.index')` (matching the existing Admin Dashboard link).
 - **Verification results (automated SQLite vs. live MySQL clearly separated):**
   - **Automated test suite (SQLite `:memory:`):**
-    - Showtime feature tests (`tests/Feature/ShowtimeManagementTest.php`): **15 passed, 119 assertions** (`270 ms`), covering guest/customer/inactive-admin access control, Admin & Super Admin access and dashboard link, valid create, status-tampering protection, overlap rejection, 15-minute interval enforcement & exact boundary, simultaneous different-hall showtimes, cancelled non-blocking, bidirectional midnight conflicts, strict `Y-m-d` date validation, update conflict & self-exclusion, booked-showtime reschedule protection, unbooked delete vs. booked cancel preserving history, already-cancelled re-cancel error, and no N+1 booking queries (`1` query touching `bookings` via `withExists` subquery; `0` standalone `bookings` queries).
-    - Full test suite (`php artisan test`): **51 passed, 327 assertions, 0 failures** (`575 ms`).
+    - Showtime feature tests (`tests/Feature/ShowtimeManagementTest.php`): **15 passed, 119 assertions, 0 skipped/incomplete**, covering guest/customer/inactive-admin access control, Admin & Super Admin access and dashboard link, valid create, status-tampering protection, overlap rejection, 15-minute interval enforcement & exact boundary, simultaneous different-hall showtimes, cancelled non-blocking, bidirectional midnight conflicts, strict `Y-m-d` date validation, update conflict & self-exclusion, booked-showtime reschedule protection, unbooked delete vs. booked cancel preserving history, already-cancelled re-cancel error, and no N+1 booking queries (`1` query touching `bookings` via `withExists` subquery; `0` standalone `bookings` queries).
+    - Full test suite (`php artisan test`): **51 passed, 327 assertions, 0 failures**.
   - **Build, syntax & route checks:**
     - PHP syntax checks (`php -l`) passed on `ShowtimeController.php`, `Showtime.php`, `Movie.php`, `Hall.php`, `routes/web.php`, and `ShowtimeManagementTest.php`.
     - Route verification (`php artisan route:list --name=showtimes -v`) passed — all 6 routes protected by `web`, `auth`, `role:admin,super_admin`.
     - Blade view cache (`php artisan view:cache`) passed.
-    - Frontend build (`npm run build`) passed (`app-D6EV4dF6.css`, `107 ms`; optional `fontaine` warning only).
+    - Frontend build (`npm run build`) passed (`app-D6EV4dF6.css`; optional `fontaine` warning only).
   - **Live MySQL browser verification (Chrome):**
-    - Initial live QA run (prior to final fixes) tested Create, 15-minute interval conflicts, exact boundary, simultaneous different hall, forward **and** reverse midnight rollover, Edit conflict/valid update, Delete confirmation Cancel/OK, and cleanup of temporary records (`#7`–`#12`), leaving original `#4` and `#5` untouched.
-    - Post-fix live verification was **read-only** on `http://127.0.0.1:8000/admin/showtimes`: HTTP `200`, `app-D6EV4dF6.css` loaded, **0 Blade/PHP errors**, **0 console errors**, **0 `4xx`/`5xx` network errors**, and original records **#4** and **#5** preserved (`Total: 2`, `Scheduled: 2`, `Cancelled: 0`).
-    - *Not manually tested on live MySQL (verified via automated SQLite tests instead):* cancelling/editing showtimes **with existing bookings** (no bookings exist in MySQL yet), already-cancelled **Cancelled** label, Super Admin live dashboard click (Chrome session logged in as Admin), empty-state UI, and crafted non-UI `show_date` requests.
-- **Known optional / out-of-scope follow-ups (not blockers):**
+    - Final post-fix live QA tested Create, 15-minute interval conflicts, exact midnight boundary (`#13`, `#14`), reverse midnight detection with `whereDate()` on real MySQL, simultaneous different halls (`#15`, `#16`), same-hall conflict rejection, Edit self-exclusion (`#14`), Delete confirmation Cancel/OK with distinct `"Showtime deleted successfully!"` message, responsive screenshots (`1440×900`, `768×1024`, `390×844`), and dashboard round-trip navigation.
+    - **Database safety confirmed:** All temporary test records (`#7`–`#12` in initial QA and `#13`–`#16` in final QA) were safely removed. Original **Showtimes #4 and #5** remain untouched (`Total: 2`, `Scheduled: 2`, `Cancelled: 0`), and no existing bookings or booking seats were modified.
+    - **0** browser console errors and **0** unexpected HTTP `4xx`/`5xx` responses during the tested session.
+    - *Not manually tested on live MySQL (verified via automated SQLite tests instead):* cancelling/editing showtimes **with existing bookings** (no bookings exist in MySQL yet), already-cancelled **Cancelled** label, cancelled showtimes not blocking new schedules, Super Admin live dashboard click (Chrome session logged in as Admin), empty-state UI, live post-fix Edit conflict check (tested pre-fix in Chrome and post-fix in SQLite), and crafted non-UI `show_date` requests.
+- **Remaining minor UI issues (future polish — not critical bugs):**
+  1. Add a horizontal scrolling hint to the Showtime table on mobile (`390×844`) and tablet (`768×1024`).
+  2. Improve native `<select>` dropdown arrow spacing on `create.blade.php` and `edit.blade.php`.
+  3. Correct singular/plural Showtime wording (`"1 Showtimes"` / `"Showing 1 showtimes"`).
+  4. Add an informational warning when editing booked or cancelled showtimes.
+  5. Add a dismiss button and `role="alert"` to the validation error notification on `index.blade.php`.
+  6. Optionally use a different icon for the Showtime Management card on `admin/dashboard.blade.php` (Super Admin Dashboard already uses `🕒`).
+- **Other optional / out-of-scope follow-ups:**
   - Editing a movie's `duration` in `MovieController::update()` does not yet re-check existing showtime conflicts.
   - The `±1 day` lookup window assumes movies are shorter than 24 hours (`1440` minutes).
   - No past-date or cinema operating-hours enforcement is implemented yet.
-  - Minor UI polish: mobile (`390×844`) table horizontal scroll hint, singular/plural `"1 Showtimes"` wording, pre-submit notice on `edit.blade.php` for booked/cancelled showtimes, `<select>` chevron spacing, and distinct dashboard emoji on `admin/dashboard.blade.php`.
 
 ## Current Stage
 
