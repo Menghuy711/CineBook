@@ -151,15 +151,49 @@
                         id="poster"
                         name="poster"
                         accept=".jpg,.jpeg,.png,.webp"
-                        class="w-full rounded-lg border border-slate-300 px-4 py-3">
+                        aria-describedby="poster-help"
+                        class="w-full rounded-lg border border-slate-300 px-4 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
 
-                    <p class="mt-1 text-sm text-slate-500">
+                    <p id="poster-help" class="mt-1 text-sm text-slate-500">
                         Allowed formats: JPG, JPEG, PNG, WEBP. Maximum size: 2 MB.
                     </p>
 
                     @error('poster')
                     <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                     @enderror
+
+                    <p id="poster-preview-error" role="alert" class="mt-2 hidden text-sm text-red-600"></p>
+                    <p id="poster-preview-status" role="status" aria-live="polite" class="sr-only"></p>
+
+                    <!-- New Poster Preview -->
+                    <div
+                        id="poster-preview-wrapper"
+                        class="mt-4 hidden rounded-xl border border-slate-200 bg-slate-50 p-4">
+                        <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
+                            <img
+                                id="poster-preview"
+                                alt="Selected new movie poster preview"
+                                class="h-56 w-40 shrink-0 rounded-lg object-cover shadow-sm ring-1 ring-slate-200">
+
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-semibold text-slate-800">
+                                    New Poster Preview
+                                </p>
+                                <p
+                                    id="poster-file-name"
+                                    class="mt-1 truncate text-sm text-slate-600"></p>
+                                <p
+                                    id="poster-file-size"
+                                    class="mt-0.5 text-xs text-slate-500"></p>
+                                <button
+                                    type="button"
+                                    id="remove-poster-btn"
+                                    class="mt-4 inline-flex items-center rounded-lg border border-red-200 bg-white px-3.5 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">
+                                    Remove Image
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Buttons -->
@@ -184,6 +218,102 @@
         </div>
 
     </div>
+
+    <script>
+        (() => {
+            const posterInput = document.getElementById('poster');
+            const previewWrapper = document.getElementById('poster-preview-wrapper');
+            const previewImage = document.getElementById('poster-preview');
+            const fileNameEl = document.getElementById('poster-file-name');
+            const fileSizeEl = document.getElementById('poster-file-size');
+            const removeBtn = document.getElementById('remove-poster-btn');
+            const previewError = document.getElementById('poster-preview-error');
+            const previewStatus = document.getElementById('poster-preview-status');
+
+            let currentObjectUrl = null;
+
+            function revokeCurrentUrl() {
+                if (currentObjectUrl) {
+                    URL.revokeObjectURL(currentObjectUrl);
+                    currentObjectUrl = null;
+                }
+            }
+
+            function formatFileSize(bytes) {
+                if (bytes < 1024) {
+                    return `${bytes} B`;
+                }
+                if (bytes < 1024 * 1024) {
+                    return `${(bytes / 1024).toFixed(1)} KB`;
+                }
+                return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+            }
+
+            function showError(message) {
+                previewError.textContent = message;
+                previewError.classList.remove('hidden');
+                posterInput.setAttribute('aria-invalid', 'true');
+            }
+
+            function clearError() {
+                previewError.textContent = '';
+                previewError.classList.add('hidden');
+                posterInput.removeAttribute('aria-invalid');
+            }
+
+            function clearPreview() {
+                revokeCurrentUrl();
+                previewImage.removeAttribute('src');
+                previewImage.alt = 'Selected new movie poster preview';
+                fileNameEl.textContent = '';
+                fileSizeEl.textContent = '';
+                previewWrapper.classList.add('hidden');
+            }
+
+            function updatePosterPreview() {
+                clearError();
+                clearPreview();
+
+                const file = posterInput.files && posterInput.files[0];
+                if (!file) {
+                    return;
+                }
+
+                if (!file.type.startsWith('image/')) {
+                    showError('Please select a valid image file to preview.');
+                    return;
+                }
+
+                currentObjectUrl = URL.createObjectURL(file);
+                previewImage.src = currentObjectUrl;
+                previewImage.alt = `Preview of ${file.name}`;
+                fileNameEl.textContent = file.name;
+                fileSizeEl.textContent = formatFileSize(file.size);
+                previewWrapper.classList.remove('hidden');
+                previewStatus.textContent = `New poster preview ready: ${file.name}`;
+            }
+
+            posterInput.addEventListener('change', updatePosterPreview);
+
+            previewImage.addEventListener('error', () => {
+                if (!previewImage.hasAttribute('src')) {
+                    return;
+                }
+                clearPreview();
+                showError('Unable to preview this image file.');
+            });
+
+            removeBtn.addEventListener('click', () => {
+                posterInput.value = '';
+                clearError();
+                clearPreview();
+                previewStatus.textContent = 'New poster image removed.';
+                posterInput.focus();
+            });
+
+            updatePosterPreview();
+        })();
+    </script>
 
 </body>
 

@@ -9,6 +9,7 @@ use App\Models\SeatType;
 use Illuminate\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 
 class HallController extends Controller
 {
@@ -81,20 +82,34 @@ class HallController extends Controller
             ],
         ]);
 
-        // Prevent changing seat type if the hall already has seats.
-        if (
-            $hall->seats()->exists() &&
-            (int) $validated['seat_type_id'] !== (int) $hall->seat_type_id
-        ) {
+        $seatTypeChangeBlocked = DB::transaction(function () use ($hall, $validated) {
+
+            // Lock the hall while checking and updating it.
+            $lockedHall = Hall::whereKey($hall->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Prevent changing seat type if seats already exist.
+            if (
+                $lockedHall->seats()->exists() &&
+                (int) $validated['seat_type_id'] !== (int) $lockedHall->seat_type_id
+            ) {
+                return true;
+            }
+
+            // Update hall information.
+            $lockedHall->update($validated);
+
+            return false;
+        });
+
+        if ($seatTypeChangeBlocked) {
             return redirect()
                 ->route('halls.edit', $hall)
                 ->withErrors([
                     'seat_type_id' => 'You cannot change the seat type because this hall already has seats.',
                 ]);
         }
-
-        // Update hall information.
-        $hall->update($validated);
 
         return redirect()
             ->route('halls.index')
