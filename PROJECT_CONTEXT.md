@@ -87,20 +87,31 @@ Showtime Management is **implemented & verified** (December 30, 2026).
 
 *Status: Approved design decision (**not yet implemented**). The `expires_at` column has not yet been added to the `bookings` migration.*
 
+### Approved Booking and Payment Status Mapping
+`booking_status` tracks the reservation/booking lifecycle, while `payment_status` tracks the demo payment result (`failed` is a **payment status**, not a booking status).
+
+| Situation | `booking_status` | `payment_status` | Seat availability |
+|---|---|---|---|
+| Customer creates a temporary reservation | `pending` | `pending` | Held for 10 minutes (only while `expires_at` has not passed) |
+| Demo payment succeeds | `confirmed` | `paid` | Held (confirmed booking) |
+| 10-minute reservation expires without payment | `expired` | `pending` | Released |
+| Demo payment fails | `cancelled` | `failed` | Released |
+
 ### Temporary Seat Reservation
-- When a customer creates a `pending` booking, the selected seats are temporarily reserved for **10 minutes**.
-- Store the expiration timestamp in an `expires_at` field on the `bookings` table.
+- When a customer creates a temporary reservation (`booking_status = pending`, `payment_status = pending`), the selected seats are temporarily reserved for **10 minutes**.
+- Store the server-calculated expiration timestamp in an `expires_at` field on the `bookings` table.
 - The **Laravel backend** is authoritative for checking expiration. Do **not** trust the browser countdown timer as the source of truth.
 - Customers must not be able to extend a reservation by changing their browser/system clock.
 - `pending` bookings hold seats **only** while they have not expired (`expires_at` has not passed).
-- `confirmed` bookings continue to hold their seats.
-- `expired`, `failed`, and `cancelled` bookings release their seats so other customers can book them.
+- `confirmed` bookings (`booking_status = confirmed`, `payment_status = paid`) keep their seats.
+- `expired` reservations (`booking_status = expired`, `payment_status = pending`) and `cancelled` bookings (including failed demo payments where `booking_status = cancelled` and `payment_status = failed`) release their seats so other customers can book them.
 
 ### Countdown & Expiration Experience
 - Display a **10-minute countdown** on the booking/payment page.
-- If the customer completes demo payment successfully before expiration, confirm the booking and stop the countdown.
+- If the customer completes demo payment successfully before expiration, set `booking_status = confirmed` and `payment_status = paid`, keep the seats, and stop the countdown.
+- If demo payment fails before expiration, set `booking_status = cancelled` and `payment_status = failed`, release the seats, and keep booking records for history.
 - If the reservation expires before payment is completed:
-  1. Update the booking status to `expired`.
+  1. Update `booking_status` to `expired` (`payment_status` remains `pending`).
   2. Release the selected seats so other customers can book them.
   3. Display an expiration dialog with this exact message:
      > "Your 10-minute reservation has expired because payment was not completed in time. Your selected seats have been released and are now available for other customers."

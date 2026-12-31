@@ -472,17 +472,26 @@
 ### Booking Reservation & Expiration Design Approved (December 30, 2026)
 
 - **Status:** **APPROVED DESIGN DECISION — NOT YET IMPLEMENTED** (Seat Selection & Booking remains unstarted).
+- [x] **Approved booking and payment status mapping** (`failed` is a **payment status**, not a booking status):
+
+  | Situation | `booking_status` | `payment_status` | Seat availability |
+  |---|---|---|---|
+  | Customer creates a temporary reservation | `pending` | `pending` | Held for 10 minutes (only while `expires_at` has not passed) |
+  | Demo payment succeeds | `confirmed` | `paid` | Held (confirmed booking) |
+  | 10-minute reservation expires without payment | `expired` | `pending` | Released |
+  | Demo payment fails | `cancelled` | `failed` | Released |
+
 - [x] **Approved temporary seat reservation rules:**
-  - `pending` bookings temporarily reserve selected seats for **10 minutes**, stored in a planned `bookings.expires_at` field (not yet added to the migration).
+  - Creating a temporary reservation (`booking_status = pending`, `payment_status = pending`) reserves selected seats for **10 minutes**, stored in a planned `bookings.expires_at` field (not yet added to the migration).
   - Laravel backend expiration checks are authoritative; the browser countdown/clock must never be trusted as the source of truth or allow extending a reservation.
-  - `pending` bookings hold seats only while unexpired; `confirmed` bookings continue to hold seats; `expired`, `failed`, and `cancelled` bookings release seats.
-  - Seat availability must exclude expired bookings.
+  - Only unexpired `pending` bookings and `confirmed` bookings block seat availability; `expired` reservations (`booking_status = expired`, `payment_status = pending`) and `cancelled` bookings (including failed demo payments where `booking_status = cancelled` and `payment_status = failed`) release their seats.
   - Database transactions and row locking must prevent double booking.
   - Ticket prices must be calculated on the server using the seat's assigned seat type and any applicable weekend surcharge.
-  - Historical `bookings` and `booking_seats` records must be preserved when a booking expires (never deleted).
+  - Historical `bookings` and `booking_seats` records must be preserved when a booking expires or is cancelled (never deleted).
 - [x] **Approved countdown & expiration UX:**
-  - Show a 10-minute countdown on the booking/payment page; stop the countdown and confirm the booking when demo payment succeeds before expiration.
-  - On expiration: update `booking_status` to `expired`, release seats, display the approved expiration dialog message (*"Your 10-minute reservation has expired because payment was not completed in time. Your selected seats have been released and are now available for other customers."*), show a **Back to Seat Selection** button, auto-redirect to the same showtime's seat-selection page after **5 seconds**, and allow immediate return via the button.
+  - Show a 10-minute countdown on the booking/payment page; stop the countdown and set `booking_status = confirmed` / `payment_status = paid` when demo payment succeeds before expiration.
+  - On failed demo payment: set `booking_status = cancelled` and `payment_status = failed`, release seats, and preserve history.
+  - On expiration: update `booking_status` to `expired` (`payment_status` remains `pending`), release seats, display the approved expiration dialog message (*"Your 10-minute reservation has expired because payment was not completed in time. Your selected seats have been released and are now available for other customers."*), show a **Back to Seat Selection** button, auto-redirect to the same showtime's seat-selection page after **5 seconds**, and allow immediate return via the button.
 - [ ] **Implementation pending:** No migration, model, controller, route, Blade view, or JavaScript changes have been made for Seat Selection & Booking yet.
 
 ## Current Stage
