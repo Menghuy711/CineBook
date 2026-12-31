@@ -85,7 +85,7 @@ Showtime Management is **implemented & verified** (December 30, 2026).
 
 ## 7. Booking Reservation & Expiration Rules (Approved Decision — December 30, 2026)
 
-*Status: Approved design decision (**not yet implemented**). The `expires_at` column has not yet been added to the `bookings` migration.*
+*Status: Approved design decision (**partially implemented** December 31, 2026). The nullable `expires_at` column is migrated and `BookingController` (`selectSeats()` / `store()`) is implemented locally (uncommitted), while demo payment, countdown, expiration handling, and full `store()` testing remain incomplete.*
 
 ### Approved Booking and Payment Status Mapping
 `booking_status` tracks the reservation/booking lifecycle, while `payment_status` tracks the demo payment result (`failed` is a **payment status**, not a booking status).
@@ -136,8 +136,8 @@ Showtime Management is **implemented & verified** (December 30, 2026).
 5. Develop movie management.
 6. Develop cinema, hall, and seat management *(cinemas, halls with hall-level seat types, and seat management are completed & verified; seat management verified December 29, 2026)*.
 7. Develop showtime management *(completed & verified December 30, 2026)*.
-8. Develop seat selection *(next major stage: **Seat Selection & Booking**, including the approved 10-minute temporary reservation design)*.
-9. Develop ticket booking.
+8. Develop seat selection *(in progress December 31, 2026 — Customer Showtime Browsing and simple Seat Selection UI/JS browser-tested; final UI redesign deferred until backend is complete)*.
+9. Develop ticket booking *(in progress December 31, 2026 — `expires_at` and temporary reservation `store()` foundation implemented, pending testing; demo payment & expiration handling not yet implemented)*.
 10. Develop booking history and confirmation.
 11. Test the complete system.
 

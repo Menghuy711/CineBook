@@ -8,7 +8,8 @@ use App\Http\Controllers\Admin\HallController;
 use App\Http\Controllers\Admin\SeatController;
 
 use App\Http\Controllers\Admin\ShowtimeController;
-
+use App\Http\Controllers\BookingController;
+use App\Http\Controllers\Customer\ShowtimeController as CustomerShowtimeController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -37,6 +38,18 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::get('/customer/dashboard', function () {
         return view('customer.dashboard');
     })->name('customer.dashboard');
+
+    // Customer Showtime Browsing
+    Route::get('/showtimes', [CustomerShowtimeController::class, 'index'])
+        ->name('customer.showtimes.index');
+
+    // Customer Seat Selection
+    Route::get('/showtimes/{showtime}/seats', [BookingController::class, 'selectSeats'])
+        ->name('bookings.seats');
+
+    // Create Temporary Booking
+    Route::post('/showtimes/{showtime}/bookings', [BookingController::class, 'store'])
+        ->name('bookings.store');
 });
 
 // ====== Admin =====

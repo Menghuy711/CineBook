@@ -7,13 +7,23 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['booking_reference', 'user_id', 'showtime_id', 'total_amount', 'booking_status', 'payment_status', 'payment_method'])]
+#[Fillable([
+    'booking_reference',
+    'user_id',
+    'showtime_id',
+    'total_amount',
+    'booking_status',
+    'payment_status',
+    'payment_method',
+    'expires_at',
+])]
 class Booking extends Model
 {
     protected function casts(): array
     {
         return [
             'total_amount' => 'decimal:2',
+            'expires_at' => 'datetime',
         ];
     }
 

@@ -4,7 +4,9 @@
 
 **Project:** CineBook — Movie Ticket Booking System
 
-**Overall Status:** **Showtime Management Complete & Verified** (December 30, 2026) — Next major stage: **Seat Selection & Booking**
+**Overall Status:** **Seat Selection & Booking Foundation In Progress** (December 31, 2026) — Showtime Management Complete & Verified; Customer Showtime Browsing (`/showtimes`), Cambodia Timezone (`Asia/Phnom_Penh`), `bookings.expires_at` migration/model, Seat Selection UI/JS, and temporary reservation `store()` foundation implemented (uncommitted). Demo payment, expiration processing, `store()` live/automated testing, and `Admin/SeatController.php` expired-pending fix remain pending.
+
+**Development Approach:** Build and verify all **backend** logic first using simple functional UI for testing; full frontend/UI design will be done after all backend features are complete.
 
 **Developer:** Individual Student
 
@@ -471,7 +473,7 @@
 
 ### Booking Reservation & Expiration Design Approved (December 30, 2026)
 
-- **Status:** **APPROVED DESIGN DECISION — NOT YET IMPLEMENTED** (Seat Selection & Booking remains unstarted).
+- **Status:** **APPROVED DESIGN DECISION (DECEMBER 30, 2026)** — Partially implemented on December 31, 2026 (see *Seat Selection & Booking Foundation Progress* below). Demo payment, countdown, and expiration processing are **not yet implemented**.
 - [x] **Approved booking and payment status mapping** (`failed` is a **payment status**, not a booking status):
 
   | Situation | `booking_status` | `payment_status` | Seat availability |
@@ -482,7 +484,7 @@
   | Demo payment fails | `cancelled` | `failed` | Released |
 
 - [x] **Approved temporary seat reservation rules:**
-  - Creating a temporary reservation (`booking_status = pending`, `payment_status = pending`) reserves selected seats for **10 minutes**, stored in a planned `bookings.expires_at` field (not yet added to the migration).
+  - Creating a temporary reservation (`booking_status = pending`, `payment_status = pending`) reserves selected seats for **10 minutes**, stored in `bookings.expires_at` (migration `2026_12_31_063931_add_expires_at_to_bookings_table.php` added and run on December 31, 2026).
   - Laravel backend expiration checks are authoritative; the browser countdown/clock must never be trusted as the source of truth or allow extending a reservation.
   - Only unexpired `pending` bookings and `confirmed` bookings block seat availability; `expired` reservations (`booking_status = expired`, `payment_status = pending`) and `cancelled` bookings (including failed demo payments where `booking_status = cancelled` and `payment_status = failed`) release their seats.
   - Database transactions and row locking must prevent double booking.
@@ -492,14 +494,79 @@
   - Show a 10-minute countdown on the booking/payment page; stop the countdown and set `booking_status = confirmed` / `payment_status = paid` when demo payment succeeds before expiration.
   - On failed demo payment: set `booking_status = cancelled` and `payment_status = failed`, release seats, and preserve history.
   - On expiration: update `booking_status` to `expired` (`payment_status` remains `pending`), release seats, display the approved expiration dialog message (*"Your 10-minute reservation has expired because payment was not completed in time. Your selected seats have been released and are now available for other customers."*), show a **Back to Seat Selection** button, auto-redirect to the same showtime's seat-selection page after **5 seconds**, and allow immediate return via the button.
-- [ ] **Implementation pending:** No migration, model, controller, route, Blade view, or JavaScript changes have been made for Seat Selection & Booking yet.
+- [ ] **Implementation in progress (updated December 31, 2026):** `expires_at` migration, `Booking` model update, `BookingController` (`selectSeats()` / `store()`), Customer Showtime Browsing, Seat Selection UI/JS, and `Asia/Phnom_Penh` timezone are implemented locally (uncommitted). Demo payment, countdown, expiration handling, receipts, and automated booking tests are still pending.
+
+### Seat Selection & Booking Foundation Progress (December 31, 2026)
+
+**Status:** **In Progress (Backend-first foundation — uncommitted in working tree)**
+
+#### Completed & Tested
+- [x] **Timezone Configuration (`config/app.php`):**
+  - Changed `'timezone'` from `'UTC'` to `'Asia/Phnom_Penh'` (UTC+7).
+  - Ran `php artisan config:clear` (`Configuration cache cleared successfully.`).
+  - Verified in Tinker: `config('app.timezone')` → `'Asia/Phnom_Penh'`, `now()->format('Y-m-d H:i:s T')` → `2026-12-31 15:01:15 +07` (`+07:00`).
+  - Reloaded `http://127.0.0.1:8000/showtimes` in Chrome: HTTP `200`, zero errors.
+- [x] **Booking `expires_at` Database & Model Foundation:**
+  - Migration `database/migrations/2026_12_31_063931_add_expires_at_to_bookings_table.php` adds nullable `timestamp('expires_at')->nullable()->after('payment_method')` (confirmed **Ran** in batch `[6]`; verified via MySQL `DESCRIBE bookings`).
+  - `app/Models/Booking.php`: added `'expires_at'` to `#[Fillable]` and cast `'expires_at' => 'datetime'`; preserved `total_amount` (`decimal:2`), `user()`, `showtime()`, and `bookingSeats()`.
+- [x] **Customer Showtime Browsing (`/showtimes`):**
+  - Created `app/Http/Controllers/Customer/ShowtimeController.php` (aliased as `CustomerShowtimeController` in `routes/web.php` to avoid conflicting with `Admin\ShowtimeController`).
+  - Added `GET /showtimes` (`customer.showtimes.index`) inside `['auth', 'role:customer']`.
+  - Created `resources/views/layouts/app.blade.php` and `resources/views/customer/showtimes/index.blade.php` (displays movie title, genre, cinema name, hall name, formatted date, formatted start time, and `Select Seats` link).
+  - Connected the **Browse Showtimes** button on `resources/views/customer/dashboard.blade.php`.
+  - Verified in Chrome: Dashboard → `/showtimes` (HTTP `200`), past showtimes `#4` and `#5` (`2026-12-30`) excluded, upcoming showtime `#17` (`01 Jan 2027`, `02:00 PM`) displayed with `Select Seats` → `/showtimes/17/seats`, zero console or `4xx`/`5xx` errors.
+- [x] **Customer Seat Selection Page & JavaScript:**
+  - Routes `GET /showtimes/{showtime}/seats` (`bookings.seats`) and `POST /showtimes/{showtime}/bookings` (`bookings.store`) registered inside `['auth', 'role:customer']`.
+  - Created `resources/views/customer/bookings/seats.blade.php` (simple test UI: showtime summary, `@csrf`, seat map, legend, booking summary, disabled `Continue to Payment` button when zero seats selected).
+  - Updated `resources/js/app.js` (seat click toggle, selected count, selected seat list, dynamic total price, `selected_seats[]` hidden inputs, zero-seat submit guard, safe early return on other pages).
+  - Verified in Chrome (read-only — no form submitted): initial state, selecting `A2`/`A3` (`2`, `A2 (Standard), A3 (Standard)`, `$6.00`, button enabled), deselecting `A2` while hovered (distinct lighter gray hover vs blue selected `A3`), full reset on deselecting `A3`, mobile layout (`390×844`), zero console or `4xx`/`5xx` errors.
+- [x] **Checks Passed (December 31, 2026):**
+  - `php -l` passed on `Booking.php`, `BookingController.php`, `Customer/ShowtimeController.php`, `2026_12_31_063931_add_expires_at_to_bookings_table.php`, `routes/web.php`, and `config/app.php`.
+  - `php artisan route:list` confirmed all 45 routes and `role:customer` / `role:admin` / `role:super_admin` protections.
+  - `php artisan view:cache` passed.
+  - `php artisan test` passed: **53 passed, 360 assertions, 0 failures** (existing auth, Hall, Seat, and Showtime tests).
+  - `npm run build` passed (`68 ms`; optional `fontaine` warning only).
+
+#### Bugs Discovered & Fixed (December 31, 2026)
+1. **Weekend surcharge missing in Seat Selection UI** (`BookingController.php`, `seats.blade.php`): `selectSeats()` now passes `$isWeekend = $showtime->show_date->isWeekend()` and `seats.blade.php` adds `+$1.00` to `data-seat-price` (and shows price in tooltip) so weekend browser totals match server-side pricing.
+2. **Reservation success banner missing** (`seats.blade.php`): added `@if (session('success'))` alert to match `BookingController::store()`'s redirect message.
+3. **Showtime cancellation race condition** (`BookingController.php`): `store()` now re-reads and locks `$lockedShowtime` (`lockForUpdate()`) inside `DB::transaction()` before locking seats (`showtimes` → `seats` order, matching `Admin\ShowtimeController::update()`), re-checking `status === 'scheduled'` and `isFuture()`.
+4. **Raw 24-hour time format** (`seats.blade.php`): formatted `start_time` with `Carbon::parse(...)->format('h:i A')` (`02:00 PM` instead of `14:00:00`).
+5. **Misaligned seat row when a seat is missing** (`seats.blade.php`): aligned columns `1..$maxSeatNumber` with an empty `h-10 w-10 shrink-0` spacer so Row `A` (`A2–A5`) aligns over `B2–B5`/`C2–C5` instead of shifting left. *(Verified in Chrome.)*
+6. **Hover color clash on deselected seats** (`seats.blade.php`, `resources/js/app.js`): available seats now use `bg-gray-700 hover:bg-gray-600` and selected seats use `bg-blue-500 hover:bg-blue-400`. *(Verified in Chrome while hovered.)*
+7. **Generic page title** (`seats.blade.php`): added `@section('title', 'Select Seats | CineBook')`. *(Verified in Chrome.)*
+
+#### Implemented But Not Fully Tested
+- [ ] **`BookingController::store()` (temporary reservation creation):** Code inspection and `php -l` confirm server-side validation (`selected_seats` array/min:1/distinct/exists, hall ownership, `active` status), `DB::transaction()` with `lockForUpdate()` (`showtimes` → `seats`), duplicate check blocking only `confirmed` and unexpired `pending` (`expires_at > now()`), `+$1.00` weekend surcharge calculation, `booking_seats.ticket_price` snapshot, `booking_status = pending`, `payment_status = pending`, `payment_method = demo`, and `expires_at = now()->addMinutes(10)`. **Not yet tested via live POST submission or automated feature tests.** *(Note: SQLite ignores `lockForUpdate()`, so true concurrency locking can only be tested on MySQL InnoDB.)*
+- [ ] **Weekend price display in `seats.blade.php`:** Verified by code inspection only (no Saturday/Sunday showtime currently exists in MySQL).
+- [ ] **Booked & inactive seat rendering on `/showtimes/{showtime}/seats`:** Verified by code inspection only (Showtime `#17` currently has 14 active, unbooked seats).
+- [ ] **Cancelled-showtime exclusion & empty-state message on `/showtimes`:** Verified by code inspection only (`0` cancelled showtimes and `1` future showtime exist in MySQL).
+- [ ] **Horizontal scroll for halls with `> 5` seats per row:** Not exercised (`Hall 01` has 5 columns).
+
+#### Not Yet Implemented
+- [ ] **Fix `Admin/SeatController.php` line 170:** Still checks `whereIn('booking_status', ['pending', 'confirmed'])` without checking `expires_at > now()`, so expired `pending` reservations could falsely block seat deactivation.
+- [ ] **Automated feature tests** for Customer Showtime Browsing (`/showtimes`), `selectSeats()`, `store()`, weekend pricing, expiration, and double-booking prevention.
+- [ ] **Demo Payment page & controller:**
+  - Redirect `BookingController::store()` to the demo payment page (currently redirects back to `bookings.seats`).
+  - 10-minute browser countdown.
+  - **Pay Now (Demo)** → `booking_status = confirmed`, `payment_status = paid` (only if unexpired on server).
+  - **Simulate Payment Failure** → `booking_status = cancelled`, `payment_status = failed` (release seats, preserve history).
+  - **Backend-authoritative expiration processing** → `booking_status = expired`, `payment_status = pending` (release seats, preserve history, exact expiration dialog message, **Back to Seat Selection** button, 5-second auto-redirect).
+- [ ] **Digital booking receipt & customer booking history.**
+- [ ] **Admin booking management & cancellation.**
+- [ ] **Admin account management (Super Admin).**
+- [ ] **Final frontend/UI redesign** (deferred until all backend features are complete).
+
+#### Files Created or Modified (December 31, 2026 — Uncommitted)
+- Modified: `app/Models/Booking.php`, `config/app.php`, `resources/js/app.js`, `resources/views/customer/dashboard.blade.php`, `routes/web.php`
+- Created: `app/Http/Controllers/BookingController.php`, `app/Http/Controllers/Customer/ShowtimeController.php`, `database/migrations/2026_12_31_063931_add_expires_at_to_bookings_table.php`, `resources/views/customer/bookings/seats.blade.php`, `resources/views/customer/showtimes/index.blade.php`, `resources/views/layouts/app.blade.php`
 
 ## Current Stage
 
-**Showtime Management Complete & Verified** (December 30, 2026):
-- **Completed:** Authentication, Role Middleware & Dashboards, Movie Management CRUD, Cinema Management CRUD, Hall Management CRUD (including hall-level seat types), Role-Aware Navigation & Super Admin Dashboard, Seat Management, and **Showtime Management** (`ShowtimeController`, Tailwind CSS 4 Blade views, 15-minute cleaning interval, bidirectional midnight conflict detection, booking-history protection, N+1 fix, Super Admin link, all 6 UI improvements, **17 Showtime tests / 152 assertions**, **53 total tests / 360 assertions / 0 failures / 0 skipped**, and live MySQL browser QA).
-- **Next Major Stage:** **Seat Selection & Booking** *(demo payment flow)*.
-- **Optional Follow-Ups:** Minor blank-line/wording polish, empty-state/visual browser checks for Movies & Cinemas, dedicated automated feature tests for Movies & Cinemas, optional contrast review of `bg-emerald-600` (`3.67:1` vs white on `Mark as Active`), optional preview-JS cap message when `seats_per_row > 100`, and the optional Showtime follow-ups noted above.
+**Seat Selection & Booking Foundation In Progress** (December 31, 2026):
+- **Completed & Verified:** Authentication, Role Middleware & Dashboards, Movie Management CRUD, Cinema Management CRUD, Hall Management CRUD (including hall-level seat types), Role-Aware Navigation & Super Admin Dashboard, Seat Management, Showtime Management, **Timezone (`Asia/Phnom_Penh`)**, **Customer Showtime Browsing (`/showtimes`)**, **`bookings.expires_at` migration/model**, and **Customer Seat Selection UI/JS** (with 7 bugs fixed and re-tested).
+- **Implemented, Pending Full Testing:** `BookingController::store()` temporary reservation creation (`pending`/`pending`, 10-minute `expires_at`, server-side pricing, `DB::transaction()` + `lockForUpdate()`).
+- **Next Tasks:** Fix `Admin/SeatController.php` expired-pending check → Add automated tests for Showtime Browsing & Booking (`store()`) → Build **Demo Payment & Reservation Expiration Flow** → Digital Receipts & Booking History → Admin Booking Management → Super Admin Account Management → Final UI redesign.
 
 ## Pending Tasks
 
@@ -545,9 +612,9 @@
 - [x] Update role-aware navigation & Super Admin Dashboard (completed December 28, 2026 — role-aware "Back to Dashboard" links in Movie, Cinema, and Hall Management index views; Super Admin Dashboard updated to match Admin Dashboard style and link to Movies, Cinemas, and Halls; verified in Blade files and confirmed by the developer).
 - [x] Develop seat management (completed and verified December 29, 2026 — all 6 `SeatController` methods, `lockForUpdate()` concurrency guards, upcoming-booking deactivation guard, visual seat map / inspector / list view / live preview, Super Admin & Admin dashboard links, Bugs #1–#11 fixed, **36 total tests / 208 assertions / 0 failures**, and live Chrome verification).
 - [x] Develop showtime management (completed and verified December 30, 2026 — `ShowtimeController` CRUD, fixed 15-minute cleaning interval, same-hall conflict prevention, bidirectional midnight detection via `whereDate()`, strict `Y-m-d` validation, simultaneous different-hall support, cancelled non-blocking, booked reschedule protection & cancel-instead-of-delete preserving history, `withExists('bookings')` N+1 fix, Super Admin dashboard link, all 6 UI improvements, **17 Showtime tests / 152 assertions**, **53 total tests / 360 assertions / 0 failures / 0 skipped**, and live MySQL browser QA).
-- [ ] Develop seat selection *(next major stage: **Seat Selection & Booking**)*.
-- [ ] Develop ticket booking.
-- [ ] Develop booking history.
+- [ ] Develop seat selection *(in progress December 31, 2026 — Customer Showtime Browsing and Seat Selection UI/JS completed & browser-tested; weekend/booked/inactive seat rendering not yet tested live)*.
+- [ ] Develop ticket booking *(in progress December 31, 2026 — `expires_at` migration/model and `BookingController::store()` implemented, **not yet tested** via live POST or automated tests; demo payment page, countdown, and expiration processing not yet implemented)*.
+- [ ] Develop booking history *(and digital receipts)*.
 - [x] Develop admin dashboard (base dashboard view completed December 24, 2026; management CRUD features pending).
 
 ### Finalization

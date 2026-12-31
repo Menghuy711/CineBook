@@ -301,7 +301,7 @@ Proposed fields:
 - `booking_status`
 - `payment_status`
 - `payment_method`
-- `expires_at` *(approved December 30, 2026; not yet added to the migration — stores the server-calculated expiration time for temporary `pending` seat reservations, 10 minutes after creation)*
+- `expires_at` *(added as nullable `TIMESTAMP` in `2026_12_31_063931_add_expires_at_to_bookings_table.php` — `Ran` batch 6 — and cast to `datetime` on `Booking`; stores the server-calculated expiration time for temporary `pending` seat reservations, 10 minutes after creation)*
 - `created_at`
 - `updated_at`
 
@@ -399,7 +399,7 @@ Approved prices:
 
 ## 9. Booking Process
 
-The agreed customer booking process (updated December 30, 2026 — **approved design, not yet implemented**):
+The agreed customer booking process (steps 1–5 implemented as foundation on December 31, 2026; steps 6–11 demo payment, countdown, expiration handling, and receipt **not yet implemented**):
 
 1. Customer selects a movie.
 2. Customer selects a cinema and showtime.

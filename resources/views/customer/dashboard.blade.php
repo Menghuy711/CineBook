@@ -9,10 +9,17 @@
 </head>
 
 <body class="min-h-screen bg-gray-100 text-gray-900">
-    <div class="mx-auto max-w-2xl px-4 py-12">
-        <div class="rounded-lg bg-white p-8 shadow-sm">
-            <h1 class="mb-3 text-2xl font-bold">CineBook Customer Dashboard</h1>
 
+    <div class="mx-auto max-w-2xl px-4 py-12">
+
+        <div class="rounded-lg bg-white p-8 shadow-sm">
+
+            {{-- Dashboard Heading --}}
+            <h1 class="mb-3 text-2xl font-bold">
+                CineBook Customer Dashboard
+            </h1>
+
+            {{-- Welcome Message --}}
             <p class="mb-2 text-lg">
                 Welcome, <strong>{{ auth()->user()?->name ?? 'Guest' }}</strong>!
             </p>
@@ -21,17 +28,29 @@
                 You are logged in as a customer.
             </p>
 
+            {{-- Browse Showtimes Button --}}
+            <div class="mb-6">
+                <a href="{{ route('customer.showtimes.index') }}"
+                    class="inline-block rounded-lg bg-amber-500 px-6 py-3 font-semibold text-gray-950 transition hover:bg-amber-400">
+                    Browse Showtimes
+                </a>
+            </div>
+
+            {{-- Logout Button --}}
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
+
                 <button
                     type="submit"
-                    class="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
-                >
+                    class="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700">
                     Logout
                 </button>
             </form>
+
         </div>
+
     </div>
+
 </body>
 
 </html>

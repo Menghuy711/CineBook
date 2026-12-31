@@ -37,7 +37,7 @@ All three roles share one `users` table and one login page. After login, Laravel
 - Browse and search movies by title.
 - View movie details, cinema branches, and showtimes.
 - Select multiple available seats.
-- Temporarily reserve selected seats for 10 minutes while completing checkout *(approved design — not yet implemented; uses a countdown, server-side expiration check, and automatic seat release/redirect if payment is not completed in time)*.
+- Temporarily reserve selected seats for 10 minutes while completing checkout *(partially implemented December 31, 2026 — `expires_at` migration and temporary reservation `store()` foundation added locally; demo payment, countdown, expiration processing, and live/automated `store()` testing are not yet complete)*.
 - Book movie tickets and complete simulated (demo) payment.
 - View booking history and digital booking receipts.
 
@@ -56,7 +56,7 @@ All three roles share one `users` table and one login page. After login, Laravel
 
 ## 6. Current Development Progress
 
-**Current Stage:** Showtime Management Complete & Verified (December 30, 2026) — Next major stage: **Seat Selection & Booking**.
+**Current Stage:** Seat Selection & Booking Foundation In Progress (December 31, 2026) — Showtime Management complete; Customer Showtime Browsing (`/showtimes`), `Asia/Phnom_Penh` timezone, `expires_at` migration/model, and Seat Selection / temporary reservation foundation added locally (uncommitted). Demo payment, expiration handling, booking receipts/history, and Admin Account Management remain pending.
 
 ### Completed
 - Project planning, requirements, and system rules (`PROJECT_CONTEXT.md`, `DEVELOPMENT_RULES.md`, `SYSTEM_REQUIREMENTS.md`).
@@ -79,8 +79,13 @@ All three roles share one `users` table and one login page. After login, Laravel
 - **Seat Management completed and verified** (December 29, 2026): `seats.status` migration, all 6 `SeatController` methods with `lockForUpdate()` concurrency guards and upcoming-booking deactivation protection, role-protected resource routes (`['auth', 'role:admin,super_admin']`), Tailwind CSS 4 Blade views (column-aligned visual cinema seat map, Selected Seat Inspector, List View with status filters & URL/state preservation, Live Layout Preview, disabled empty-hall button, muted disabled Edit fields), Admin & Super Admin dashboard links, QA Bugs #1–#11 fixed (including WCAG AA `amber-700` contrast `5.05:1` and mobile `390×844` layout), live Chrome verification, and automated test suite (**36 passed, 208 assertions, 0 failures**).
 - **Showtime Management completed and verified** (December 30, 2026): Full `ShowtimeController` CRUD (`index`, `create`, `store`, `edit`, `update`, `destroy`), role-protected resource routes (`['auth', 'role:admin,super_admin']`), linked cards on both Admin (`🕒`) and Super Admin (`🕒`) dashboards, Tailwind CSS 4 Blade views under `resources/views/admin/showtimes/`, fixed 15-minute cleaning interval (`Movie end time + 15 minutes`), same-hall conflict prevention with `DB::transaction()` and `lockForUpdate()`, simultaneous different-hall support, cancelled showtimes ignored, cross-database `whereDate()` bidirectional midnight conflict detection, strict `date_format:Y-m-d` validation, booked-showtime reschedule protection & cancel-instead-of-delete preserving history, `withExists('bookings')` N+1 fix, all 6 UI improvements (mobile/tablet scroll hint, custom select arrow spacing, singular/plural wording, booked/cancelled edit warnings, dismissible `role="alert"` validation alert, distinct `🕒` icon), automated tests (`tests/Feature/ShowtimeManagementTest.php`: **17 passed, 152 assertions**; full suite: **53 passed, 360 assertions, 0 failures, 0 skipped**), `view:cache`, `npm run build`, and live MySQL Chrome QA.
 
+### In Progress (December 31, 2026 — Uncommitted)
+- **Timezone & Customer Showtime Browsing:** `config/app.php` set to `Asia/Phnom_Penh` (UTC+7; verified in Tinker), `Customer\ShowtimeController`, `GET /showtimes`, `customer/showtimes/index.blade.php`, `layouts/app.blade.php`, and Customer Dashboard **Browse Showtimes** link (browser-tested).
+- **Seat Selection & Temporary Reservation Foundation:** Nullable `bookings.expires_at` migration (`Ran`), `Booking` model `fillable`/`datetime` cast, `BookingController` (`selectSeats()`, `store()`), `customer/bookings/seats.blade.php`, and `resources/js/app.js` (UI/JS read-only browser-tested with 7 fixes applied; `store()` POST creation and automated booking tests not yet executed).
+
 ### Not Yet Completed
-- Feature development: **Seat Selection & Booking** (next major stage — includes the approved 10-minute temporary seat reservation/expiration design and demo payment flow), booking history/receipts, and remaining Admin/Super Admin management CRUD features (including Admin Account Management).
+- Feature development: `Admin/SeatController.php` expired-pending booking check, automated tests & verification for Showtime Browsing & Booking (`store()`), **Demo Payment & 10-minute expiration flow**, digital receipts, booking history, Admin booking management/cancellation, and Admin Account Management (Super Admin).
+- Final frontend/UI redesign (deferred until all backend features are complete).
 - Minor non-blocking follow-ups: Movie & Cinema empty-state UI live checks, remaining Hall index/delete browser checks, minor styling/accessibility/pluralization polish, and dedicated automated feature tests for Movie & Cinema Management.
 - Expanded automated test coverage for remaining authentication/role scenarios and final end-to-end testing.
 
