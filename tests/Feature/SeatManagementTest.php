@@ -70,7 +70,8 @@ class SeatManagementTest extends TestCase
         string $bookingStatus = 'pending',
         string $showtimeStatus = 'scheduled',
         ?string $showDate = null,
-        string $startTime = '23:59:00'
+        string $startTime = '23:59:00',
+        ?\DateTimeInterface $expiresAt = null
     ): Booking {
         $customer = $this->createUserWithRole('customer');
 
@@ -98,6 +99,7 @@ class SeatManagementTest extends TestCase
             'booking_status' => $bookingStatus,
             'payment_status' => 'pending',
             'payment_method' => 'demo',
+            'expires_at' => $expiresAt,
         ]);
 
         BookingSeat::create([
@@ -307,7 +309,11 @@ class SeatManagementTest extends TestCase
             'status' => 'active',
         ]);
 
-        $this->createBookingForSeat($seat, 'pending');
+        $this->createBookingForSeat(
+            $seat,
+            'pending',
+            expiresAt: now()->addMinutes(10)
+        );
 
         $response = $this->actingAs($admin)
             ->put(route('seats.update', $seat), [
@@ -319,6 +325,115 @@ class SeatManagementTest extends TestCase
         $this->assertDatabaseHas('seats', [
             'id' => $seat->id,
             'status' => 'active',
+        ]);
+    }
+
+    public function test_admin_can_deactivate_seat_with_expired_pending_booking(): void
+    {
+        $admin = $this->createUserWithRole('admin');
+
+        $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
+        $hall = $this->createHall($cinema, $seatType);
+
+        $seat = Seat::create([
+            'hall_id' => $hall->id,
+            'seat_type_id' => $seatType->id,
+            'seat_row' => 'A',
+            'seat_number' => 1,
+            'status' => 'active',
+        ]);
+
+        $this->createBookingForSeat(
+            $seat,
+            'pending',
+            expiresAt: now()->subMinute()
+        );
+
+        $response = $this->actingAs($admin)
+            ->put(route('seats.update', $seat), [
+                'status' => 'inactive',
+            ]);
+
+        $response->assertRedirect(route('seats.index', [
+            'hall_id' => $hall->id,
+        ]));
+
+        $response->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('seats', [
+            'id' => $seat->id,
+            'status' => 'inactive',
+        ]);
+    }
+
+    public function test_admin_cannot_deactivate_seat_with_unexpired_pending_booking(): void
+    {
+        $admin = $this->createUserWithRole('admin');
+
+        $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
+        $hall = $this->createHall($cinema, $seatType);
+
+        $seat = Seat::create([
+            'hall_id' => $hall->id,
+            'seat_type_id' => $seatType->id,
+            'seat_row' => 'A',
+            'seat_number' => 1,
+            'status' => 'active',
+        ]);
+
+        $this->createBookingForSeat(
+            $seat,
+            'pending',
+            expiresAt: now()->addMinutes(5)
+        );
+
+        $response = $this->actingAs($admin)
+            ->put(route('seats.update', $seat), [
+                'status' => 'inactive',
+            ]);
+
+        $response->assertSessionHasErrors('status');
+
+        $this->assertDatabaseHas('seats', [
+            'id' => $seat->id,
+            'status' => 'active',
+        ]);
+    }
+
+    public function test_admin_can_deactivate_seat_with_upcoming_expired_booking(): void
+    {
+        $admin = $this->createUserWithRole('admin');
+
+        $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
+        $hall = $this->createHall($cinema, $seatType);
+
+        $seat = Seat::create([
+            'hall_id' => $hall->id,
+            'seat_type_id' => $seatType->id,
+            'seat_row' => 'A',
+            'seat_number' => 1,
+            'status' => 'active',
+        ]);
+
+        $this->createBookingForSeat($seat, 'expired');
+
+        $response = $this->actingAs($admin)
+            ->put(route('seats.update', $seat), [
+                'status' => 'inactive',
+            ]);
+
+        $response->assertRedirect(route('seats.index', [
+            'hall_id' => $hall->id,
+        ]));
+
+        $response->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('seats', [
+            'id' => $seat->id,
+            'status' => 'inactive',
         ]);
     }
 

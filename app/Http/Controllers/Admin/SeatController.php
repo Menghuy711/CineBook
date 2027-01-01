@@ -167,7 +167,16 @@ class SeatController extends Controller
                 $hasUpcomingBookings = $lockedSeat->bookingSeats()
                     ->whereHas('booking', function ($bookingQuery) {
                         $bookingQuery
-                            ->whereIn('booking_status', ['pending', 'confirmed'])
+                            ->where(function ($statusQuery) {
+                                $statusQuery
+                                    ->where('booking_status', 'confirmed')
+                                    ->orWhere(function ($pendingQuery) {
+                                        $pendingQuery
+                                            ->where('booking_status', 'pending')
+                                            ->whereNotNull('expires_at')
+                                            ->where('expires_at', '>', now());
+                                    });
+                            })
                             ->whereHas('showtime', function ($showtimeQuery) {
                                 $showtimeQuery
                                     ->where('status', 'scheduled')
