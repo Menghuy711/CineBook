@@ -41,8 +41,8 @@ The main purpose of CineBook is to make movie ticket booking easier and more con
 - View movie showtimes.
 - Select available seats.
 - Book movie tickets.
-- View booking history.
-- View booking confirmation and ticket details.
+- View booking history and **My Tickets**.
+- View Digital Tickets (with unique QR code) and simulated ticket collection status.
 
 ### Admin Features
 - Admin login.
@@ -85,7 +85,7 @@ Showtime Management is **implemented & verified** (December 30, 2026).
 
 ## 7. Booking Reservation & Expiration Rules (Approved Decision — December 30, 2026)
 
-*Status: Approved design decision (**partially implemented** January 1, 2027). The nullable `expires_at` column is migrated, `BookingController` (`selectSeats()`, `store()`, `showPayment()`, `expire()`), the Demo Payment Page (with movie poster + `🎬` fallback, static ABA KHQR image, countdown, and disclaimer), and reservation expiration handling are implemented and tested locally (**90** automated tests previously reported; desktop & mobile browser visual checks passed). **Pay Now (Demo)**, **Simulate Payment Failure**, and digital receipts remain to be implemented.*
+*Status: Approved design decision (**partially implemented** January 1, 2027). The nullable `expires_at` column is migrated, `BookingController` (`selectSeats()`, `store()`, `showPayment()`, `expire()`), the Demo Payment Page (with movie poster + `🎬` fallback, static ABA KHQR image, countdown, and disclaimer), and reservation expiration handling are implemented and tested locally (**90** automated tests previously reported; desktop & mobile browser visual checks passed). **Demo Payment Success & Failure**, **Digital Ticket & QR Code Generation**, **My Tickets**, and **QR Scan Simulation** remain to be implemented.*
 
 ### Approved Booking and Payment Status Mapping
 `booking_status` tracks the reservation/booking lifecycle, while `payment_status` tracks the demo payment result (`failed` is a **payment status**, not a booking status).
@@ -125,8 +125,17 @@ Showtime Management is **implemented & verified** (December 30, 2026).
 - **Payment page displays:** booking reference, movie title and poster, cinema and hall information, showtime date and time, selected seats, total booking amount, static ABA KHQR image, 10-minute reservation countdown, demo payment instructions, and the required payment disclaimer.
 - **Required payment disclaimer:**
   > "This is a demonstration payment system. The ABA KHQR is displayed for reference only. CineBook does not verify actual bank transfers. No real payment is processed."
-- **Two demo actions:** **Pay Now (Demo)** (only if unexpired on the server → `confirmed` / `paid`, stops countdown, displays website digital receipt) and **Simulate Payment Failure** (`cancelled` / `failed`, releases seats, preserves history).
-- **Scope exclusions:** no payment screenshot upload, no manual Admin payment approval, no additional Admin payment-management features, and no PDF receipt generation (digital receipt on the website only).
+- **Two demo actions:** **Pay Now (Demo)** (only if unexpired on the server → `confirmed` / `paid`, stops countdown, redirects to the Digital Ticket page) and **Simulate Payment Failure** (`cancelled` / `failed`, releases seats, preserves history).
+- **Scope exclusions:** no real payment gateway, no payment screenshot upload, no manual Admin payment approval, no additional Admin payment-management features, and no PDF ticket/receipt generation (Digital Ticket displayed on the website only).
+
+### Digital Ticket & QR Scan Simulation Rules (Approved Decision — January 1, 2027 — Not Yet Implemented)
+- **Digital Ticket page:** Successful demo payment redirects the customer to a Digital Ticket page displaying movie information, cinema, hall, showtime, selected seats, booking reference, payment status (clearly noting Demo Payment / no real payment processed), and a **unique QR code**.
+- **My Tickets page:** Customers can view their issued Digital Tickets and collection status.
+- **QR Scan Simulation:** Two simple buttons appear below the Digital Ticket:
+  - **Successful Scan:** Verifies the ticket and marks it as **collected**.
+  - **Failed Scan:** Displays an error message while leaving the ticket **valid and uncollected**.
+- **Duplicate collection protection:** Prevent a ticket from being collected more than once.
+- **Scope limitations:** No physical e-ticket machine integration, no physical QR scanner integration, no printer integration, and no real payment gateway. QR scanning is simulated through website buttons only.
 
 ### Technical Rules
 - Laravel backend expiration checks are authoritative.
@@ -147,7 +156,7 @@ Showtime Management is **implemented & verified** (December 30, 2026).
 7. Develop showtime management *(completed & verified December 30, 2026)*.
 8. Develop seat selection *(foundation & automated tests completed January 1, 2027 — Customer Showtime Browsing and Seat Selection UI/JS browser-tested; final UI redesign deferred until backend is complete)*.
 9. Develop ticket booking *(in progress January 1, 2027 — `expires_at`, `BookingController::store()`, Demo Payment Page, countdown, and expiration handling implemented & tested; **Pay Now (Demo)** and **Simulate Payment Failure** not yet implemented)*.
-10. Develop booking history and confirmation.
+10. Develop Digital Ticket (with QR code), My Tickets, QR Scan Simulation, and booking history *(approved January 1, 2027 — not yet implemented)*.
 11. Test the complete system.
 
 ## 9. Development Rules

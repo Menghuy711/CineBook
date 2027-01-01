@@ -4,7 +4,7 @@
 
 **Project:** CineBook — Movie Ticket Booking System
 
-**Overall Status:** **Demo Payment Page & Expiration Flow Completed — Ready for Pay Now (Demo)** (January 1, 2027) — Showtime Management, `Admin/SeatController.php` expired-pending booking check (`86cde61`), Customer Showtime Browsing (`/showtimes`), Cambodia Timezone (`Asia/Phnom_Penh`), `bookings.expires_at` migration/model, Seat Selection UI/JS, `BookingController::store()` (now redirecting to `bookings.payment`), **Demo Payment Page** (movie poster + fallback, static ABA KHQR image, countdown, disclaimer), and **reservation expiration handling** (`showPayment()`, `expire()`, error/retry JS) are complete. Previously reported automated suite: **90 passed, 476 assertions, 0 failures** (`BookingTest`: **34 passed, 105 assertions**); latest browser visual test passed on desktop and mobile (`390×844`). **Pay Now (Demo)**, **Simulate Payment Failure**, digital receipts/history, Admin booking management, and Admin Account Management remain pending.
+**Overall Status:** **Demo Payment Page & Expiration Flow Completed — Ready for Demo Payment Actions** (January 1, 2027) — Showtime Management, `Admin/SeatController.php` expired-pending booking check (`86cde61`), Customer Showtime Browsing (`/showtimes`), Cambodia Timezone (`Asia/Phnom_Penh`), `bookings.expires_at` migration/model, Seat Selection UI/JS, `BookingController::store()` (now redirecting to `bookings.payment`), **Demo Payment Page** (movie poster + fallback, static ABA KHQR image, countdown, disclaimer), and **reservation expiration handling** (`showPayment()`, `expire()`, error/retry JS) are complete. Previously reported automated suite: **90 passed, 476 assertions, 0 failures** (`BookingTest`: **34 passed, 105 assertions**); latest browser visual test passed on desktop and mobile (`390×844`). **Demo Payment Success & Failure**, **Digital Ticket & QR Code Generation**, **My Tickets**, **QR Scan Simulation**, **Ticket Collection Validation & Testing**, Admin booking management, and Admin Account Management remain pending.
 
 **Development Approach:** Build and verify all **backend** logic first using simple functional UI for testing; full frontend/UI design will be done after all backend features are complete.
 
@@ -549,7 +549,7 @@
 - [x] **Demo Payment page & reservation expiration flow:** Completed locally on January 1, 2027 (see *Demo Payment Page & Expiration Flow Completed* below). `BookingController::store()` now redirects to `bookings.payment`, and the countdown, expiration endpoint, and expiration UI/redirect are implemented.
 - [ ] **Pay Now (Demo)** → `booking_status = confirmed`, `payment_status = paid` (only if unexpired on server, inside a transaction with row locking).
 - [ ] **Simulate Payment Failure** → `booking_status = cancelled`, `payment_status = failed` (release seats, preserve history).
-- [ ] **Digital booking receipt & customer booking history.**
+- [ ] **Digital Ticket (with QR code), My Tickets, QR Scan Simulation, and customer booking history.** *(Approved January 1, 2027 — not yet implemented.)*
 - [ ] **Admin booking management & cancellation.**
 - [ ] **Admin account management (Super Admin).**
 - [ ] **Final frontend/UI redesign** (deferred until all backend features are complete).
@@ -576,9 +576,21 @@
 - [x] **Confirmed payment approach: Option 2 — Demo Payment**
   - Uses a static ABA KHQR image for visual demonstration only (`storage/app/public/payment/aba-khqr.JPG`, displayed via `asset('storage/payment/aba-khqr.JPG')`; replaceable manually with the same filename and path).
   - Payment page displays: booking reference, movie title and poster, cinema and hall info, showtime date and time, selected seats, total amount, static ABA KHQR image, 10-minute reservation countdown, demo instructions, and the required disclaimer (*"This is a demonstration payment system. The ABA KHQR is displayed for reference only. CineBook does not verify actual bank transfers. No real payment is processed."*).
-  - Two planned demo actions: **Pay Now (Demo)** (`confirmed` / `paid`, only if unexpired on server, stops countdown, shows website digital receipt) and **Simulate Payment Failure** (`cancelled` / `failed`, releases seats, preserves history).
+  - Two planned demo actions: **Pay Now (Demo)** (`confirmed` / `paid`, only if unexpired on server, stops countdown, redirects to the Digital Ticket page) and **Simulate Payment Failure** (`cancelled` / `failed`, releases seats, preserves history).
   - Expiration remains backend-authoritative (`expired` / `pending`, releases seats, preserves history, exact expiration message, 5-second auto-redirect, immediate return button).
-  - Out of scope: no ABA Bank API integration, no real payment verification or money transactions, no payment screenshot upload, no manual Admin payment approval, no extra Admin payment-management features, and no PDF receipt generation.
+  - Out of scope: no ABA Bank API integration, no real payment verification or money transactions, no payment screenshot upload, no manual Admin payment approval, no extra Admin payment-management features, and no PDF ticket/receipt generation.
+
+### Digital Ticket & QR Scan Simulation Decision Confirmed (January 1, 2027)
+
+- **Status:** **DECISION ONLY — NOT YET IMPLEMENTED.** All features below remain planned and unchecked.
+- [ ] **Demo Payment Success & Failure actions** (`Pay Now (Demo)` → `confirmed` / `paid` and redirect to Digital Ticket; `Simulate Payment Failure` → `cancelled` / `failed`).
+- [ ] **Digital Ticket page & unique QR code generation:** Displays movie info, cinema, hall, showtime, selected seats, booking reference, payment status (demo payment notice), and a unique QR code.
+- [ ] **My Tickets page:** Lists customer's issued Digital Tickets and collection status.
+- [ ] **QR Scan Simulation:** Two buttons below the Digital Ticket:
+  - **Successful Scan** — verifies the ticket and marks it as **collected**.
+  - **Failed Scan** — displays an error message while leaving the ticket **valid and uncollected**.
+- [ ] **Ticket Collection Validation & Testing:** Prevent a ticket from being collected more than once.
+- **Scope limitations:** No physical e-ticket machine integration, no physical QR scanner integration, no printer integration, and no real payment gateway. QR scanning is simulated through website buttons only.
 
 ### Demo Payment Page & Expiration Flow Completed (January 1, 2027)
 
@@ -625,7 +637,7 @@
 
 **Demo Payment Page & Expiration Flow Completed — Ready for Pay Now (Demo)** (January 1, 2027):
 - **Completed & Verified:** Authentication, Role Middleware & Dashboards, Movie Management CRUD, Cinema Management CRUD, Hall Management CRUD (including hall-level seat types), Role-Aware Navigation & Super Admin Dashboard, Seat Management (including `Admin/SeatController.php` expired-pending booking fix in `86cde61`), Showtime Management, **Timezone (`Asia/Phnom_Penh`)**, **Customer Showtime Browsing (`/showtimes`)**, **`bookings.expires_at` migration/model**, **Customer Seat Selection UI/JS**, **Demo Payment Page & Reservation Expiration Flow** (previously reported automated suite: **`90` passed, `476` assertions**; `BookingTest`: **`34` passed, `105` assertions**; latest browser visual test passed on desktop & mobile `390×844`).
-- **Next Tasks:** **Implement Pay Now (Demo)** → **Implement Simulate Payment Failure** → Digital Receipts & Booking History → Admin Booking Management → Super Admin Account Management → Final UI redesign.
+- **Next Tasks:** **1. Demo Payment Success and Failure** → **2. Digital Ticket and QR Code Generation** → **3. My Tickets page** → **4. QR Scan Simulation** → **5. Ticket Collection Validation and Testing** → Admin Booking Management → Super Admin Account Management → Final UI redesign.
 
 ## Pending Tasks
 
@@ -673,7 +685,7 @@
 - [x] Develop showtime management (completed and verified December 30, 2026 — `ShowtimeController` CRUD, fixed 15-minute cleaning interval, same-hall conflict prevention, bidirectional midnight detection via `whereDate()`, strict `Y-m-d` validation, simultaneous different-hall support, cancelled non-blocking, booked reschedule protection & cancel-instead-of-delete preserving history, `withExists('bookings')` N+1 fix, Super Admin dashboard link, all 6 UI improvements, **17 Showtime tests / 152 assertions**, **53 total tests / 360 assertions / 0 failures / 0 skipped**, and live MySQL browser QA).
 - [ ] Develop seat selection *(foundation & automated tests completed January 1, 2027 — `BookingTest` 23 passed / 69 assertions; weekend/booked/inactive seat rendering not yet verified live in Chrome)*.
 - [ ] Develop ticket booking *(in progress January 1, 2027 — `expires_at` migration/model, `BookingController::store()`, Demo Payment Page, reservation expiration flow, and previously reported `BookingTest` [`34` passed / `105` assertions] are complete; **Pay Now (Demo)** and **Simulate Payment Failure** are not yet implemented)*.
-- [ ] Develop booking history *(and digital receipts)*.
+- [ ] Develop Digital Ticket (with QR code), My Tickets, QR Scan Simulation, and booking history *(approved January 1, 2027 — not yet implemented)*.
 - [x] Develop admin dashboard (base dashboard view completed December 24, 2026; management CRUD features pending).
 
 ### Finalization

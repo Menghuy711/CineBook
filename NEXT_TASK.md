@@ -78,7 +78,7 @@
 
 ## Next Main Goal
 
-**Implement Pay Now (Demo)** — followed by **Implement Simulate Payment Failure** → **Booking History & Digital Receipts** (and Admin booking management/cancellation) → **Admin Account Management** (Super Admin) → **Final Frontend/UI Redesign & Testing**.
+**Demo Payment Success and Failure** — followed by **Digital Ticket and QR Code Generation** → **My Tickets page** → **QR Scan Simulation** → **Ticket Collection Validation and Testing** → Admin booking management/cancellation → Admin Account Management (Super Admin) → Final Frontend/UI Redesign & Testing.
 
 ### Completed: Seat Management (December 29, 2026)
 
@@ -126,16 +126,20 @@
 - **Limitations:** Fallback `🎬` poster not yet tested live; actual expiration flow not yet tested live (browser test did not wait for expiration); Pay Now (Demo) and Simulate Payment Failure are not yet implemented.
 
 ### Remaining Work (In Order — Backend First, Simple Test UI)
-1. **Implement Pay Now (Demo) (Next Task — Not Yet Implemented):**
-   - When a customer clicks **Pay Now (Demo)**:
+1. **Demo Payment Success and Failure (Next Task — Not Yet Implemented):**
+   - **Successful payment simulation (`Pay Now (Demo)`):**
      - Validate that the booking belongs to the authenticated customer.
      - Verify that the booking is still `pending`.
      - Verify that the reservation has not expired (`expires_at` is in the future on the server).
      - Perform the update safely using a database transaction and row locking (`DB::transaction()` + `lockForUpdate()`).
-     - Update `booking_status` to `confirmed`.
-     - Update `payment_status` to `paid`.
+     - Update `booking_status` to `confirmed` and `payment_status` to `paid`.
      - Prevent expired or already processed bookings from being paid again.
      - Preserve `bookings` and `booking_seats` records.
+     - Redirect the customer to the **Digital Ticket** page (once implemented in step 2).
+   - **Failed payment simulation (`Simulate Payment Failure`):**
+     - Cancel the booking (`booking_status = cancelled`) and mark payment as failed (`payment_status = failed`).
+     - Release the selected seats so other customers can book them.
+     - Preserve `bookings` and `booking_seats` history.
    - Follow the **approved booking and payment status mapping** (`failed` is a **payment status**, not a booking status):
 
      | Situation | `booking_status` | `payment_status` | Seat availability |
@@ -146,16 +150,23 @@
      | Demo payment fails | `cancelled` | `failed` | Released |
 
    - **Laravel backend is authoritative** for expiration — never trust the browser countdown or client clock.
-2. **Implement Simulate Payment Failure (Subsequent Task — Not Yet Implemented):**
-   - Expected behavior:
-     - `booking_status` becomes `cancelled`.
-     - `payment_status` becomes `failed`.
-     - Release the selected seats so other customers can book them.
-     - Preserve `bookings` and `booking_seats` history.
-3. **Implement Digital Booking Receipt & Customer Booking History (+ Admin Booking Management & Cancellation).**
-4. **Implement Admin Account Management (Super Admin).**
-5. **Frontend/UI Redesign & Final End-to-End Testing** (deferred until all backend features are complete).
-6. **Optional follow-ups (separate from core stages):** minor blank-line/wording cleanup, empty-state/visual browser checks for Movies & Cinemas, dedicated automated feature tests for Movies & Cinemas, and optional Showtime logic enhancements (movie-duration conflict re-check, `> 24h` window, past-date/operating-hours rules).
+2. **Digital Ticket and QR Code Generation (Not Yet Implemented):**
+   - Redirect successful demo payments to a **Digital Ticket** page on the website.
+   - Display movie information, cinema, hall, showtime, selected seats, booking reference, payment status (demo payment notice), and a **unique QR code**.
+   - Scope limitation: website only (no PDF ticket/receipt generation, no printer integration).
+3. **My Tickets page (Not Yet Implemented):**
+   - Allow customers to view their issued Digital Tickets, booking details, and ticket collection status.
+4. **QR Scan Simulation (Not Yet Implemented):**
+   - Display two simple buttons below the Digital Ticket:
+     - **Successful Scan:** verifies the ticket and marks it as **collected**.
+     - **Failed Scan:** displays an error message while leaving the ticket **valid and uncollected**.
+   - Scope limitations: simulated via website buttons only — no physical e-ticket machine, physical QR scanner, or printer integration.
+5. **Ticket Collection Validation and Testing (Not Yet Implemented):**
+   - Prevent a ticket from being collected more than once.
+   - Validate ticket ownership/status and cover the full Demo Payment → Digital Ticket → QR Scan Simulation flow with automated and browser tests.
+6. **Admin Booking Management & Cancellation / Admin Account Management (Super Admin).**
+7. **Frontend/UI Redesign & Final End-to-End Testing** (deferred until all backend features are complete).
+8. **Optional follow-ups (separate from core stages):** minor blank-line/wording cleanup, empty-state/visual browser checks for Movies & Cinemas, dedicated automated feature tests for Movies & Cinemas, and optional Showtime logic enhancements (movie-duration conflict re-check, `> 24h` window, past-date/operating-hours rules).
 
 ## Instructions for AI Assistants
 

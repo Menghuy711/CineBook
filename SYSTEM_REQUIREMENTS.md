@@ -27,8 +27,8 @@ The system has three user roles:
 - Select available seats.
 - Book movie tickets.
 - Complete demo payment.
-- View booking history.
-- View digital booking receipts.
+- View booking history and My Tickets.
+- View Digital Tickets (with unique QR code) and simulate QR scan collection.
 
 ### Admin
 - Log in to the Admin dashboard.
@@ -73,8 +73,8 @@ The system has three user roles:
 - Select multiple seats.
 - Book tickets.
 - Complete simulated payment.
-- View booking history.
-- View digital booking receipts.
+- View booking history and My Tickets.
+- View Digital Tickets (with unique QR code) and simulate QR scan collection.
 
 ## 4. Essential Admin Features
 
@@ -411,7 +411,7 @@ The agreed customer booking process (steps 1–5 implemented as foundation on De
    - Pay Now (Demo)
    - Simulate Payment Failure
 8. Laravel checks expiration on the server before processing the payment result (never trusting the browser clock or countdown).
-9. If paid successfully before expiration, `booking_status` becomes `confirmed`, `payment_status` becomes `paid`, the countdown stops, the seats remain held, and the system displays the digital booking receipt.
+9. If paid successfully before expiration, `booking_status` becomes `confirmed`, `payment_status` becomes `paid`, the countdown stops, the seats remain held, and the customer is redirected to the **Digital Ticket** page (with a unique QR code and QR Scan Simulation controls; see Section 12).
 10. If demo payment fails before expiration, `booking_status` becomes `cancelled`, `payment_status` becomes `failed`, the selected seats are released, and booking history is preserved.
 11. If the reservation expires before payment is completed, `booking_status` becomes `expired` (while `payment_status` remains `pending`), the selected seats are released, booking history is preserved, and the expiration dialog redirects the customer back to seat selection for the same showtime (see Section 10).
 
@@ -456,7 +456,8 @@ The payment page must clearly communicate:
 - No payment screenshot upload.
 - No manual Admin payment approval.
 - No additional Admin payment-management features.
-- No PDF receipt generation (digital receipt is displayed on the website only).
+- No PDF ticket/receipt generation (Digital Ticket is displayed on the website only).
+- No physical e-ticket machine, physical QR scanner, or printer integration.
 
 ### Temporary Seat Reservation & Expiration Rules (Approved December 30, 2026 — Not Yet Implemented)
 
@@ -489,7 +490,7 @@ Two buttons:
 - Payment status becomes `paid`.
 - Booking status becomes `confirmed`.
 - Countdown stops and selected seats remain reserved/unavailable.
-- Digital receipt is generated.
+- Customer is redirected to the **Digital Ticket** page displaying a unique QR code (see Section 12).
 
 ### Simulate Payment Failure
 - Simulates unsuccessful payment.
@@ -508,28 +509,47 @@ Two buttons:
 - When Admin cancels a confirmed booking, its seats become available again.
 - The system must prevent cancelled seats from remaining unavailable.
 
-## 12. Digital Booking Receipt
+## 12. Digital Ticket & QR Scan Simulation
 
-After successful demo payment, the system displays a digital receipt on the website.
+*(Approved January 1, 2027 — Not Yet Implemented. This workflow supersedes the earlier standalone "Digital Booking Receipt" page description.)*
 
-Receipt information:
+After successful demo payment, the system redirects the customer to a **Digital Ticket** page on the website.
+
+### Digital Ticket Information
 - Booking reference.
-- Movie title.
+- Movie information (title, and poster/details as appropriate).
 - Cinema branch.
 - Hall.
 - Screening format.
-- Show date.
-- Show time.
+- Showtime (show date and start time).
 - Selected seats.
 - Total price.
 - Payment method: Demo Payment.
 - Payment status: Paid (Simulated).
+- **Unique QR code** for the ticket.
+- Ticket collection status (uncollected / collected).
 
-The receipt must clearly state that no real payment was made.
+The Digital Ticket must clearly state that no real payment was made.
 
-Customers can view their receipts later through booking history.
+Customers can view their tickets later through the **My Tickets** page (and booking history).
 
-We will display the receipt on the website. PDF receipt generation is not included in the current scope.
+### QR Scan Simulation
+Below the Digital Ticket, display two simple simulation buttons:
+- **Successful Scan:** Verifies the ticket and marks it as **collected**.
+- **Failed Scan:** Displays an error message while leaving the ticket **valid and uncollected**.
+
+### Ticket Collection Validation Rules
+- Prevent a ticket from being collected more than once.
+- Only valid, confirmed/paid, uncollected tickets may be marked as collected.
+- Keep all ticket, booking, and booking-seat records for history.
+
+### Scope Limitations
+- Displayed on the website only — no PDF ticket/receipt generation.
+- No physical e-ticket machine integration.
+- No physical QR scanner integration.
+- No printer integration.
+- No real payment gateway.
+- QR scanning is simulated through website buttons only.
 
 ## 13. Security and Technical Rules
 
@@ -557,7 +577,10 @@ To keep development achievable within 1–2 months, we will not implement:
 - Real payment verification or real money transactions.
 - Payment screenshot upload.
 - Manual Admin payment approval or additional Admin payment-management features.
-- PDF receipt generation (digital booking receipt is displayed on the website only).
+- PDF ticket/receipt generation (Digital Ticket is displayed on the website only).
+- Physical e-ticket machine integration.
+- Physical QR scanner integration (QR scanning is simulated via website buttons).
+- Printer integration.
 - Real-time seat updates.
 - Email or SMS notifications.
 - Other unnecessary complicated features.
