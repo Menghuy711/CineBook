@@ -119,6 +119,15 @@ Showtime Management is **implemented & verified** (December 30, 2026).
   5. Automatically redirect to the seat-selection page for the same showtime after **5 seconds**.
   6. Allow customers to click **Back to Seat Selection** to return immediately without waiting.
 
+### Confirmed Demo Payment Approach (Approved Decision — January 1, 2027)
+- **Option 2 — Demo Payment:** CineBook uses a **static ABA KHQR image** for visual demonstration only. There is **no ABA Bank API integration**, **no real payment gateway**, **no real payment verification**, and **no real money transactions**.
+- **Static QR image path:** `storage/app/public/payment/aba-khqr.JPG` (displayed using `asset('storage/payment/aba-khqr.JPG')`; can be replaced manually while keeping the same filename and location).
+- **Payment page displays:** booking reference, movie title and poster, cinema and hall information, showtime date and time, selected seats, total booking amount, static ABA KHQR image, 10-minute reservation countdown, demo payment instructions, and the required payment disclaimer.
+- **Required payment disclaimer:**
+  > "This is a demonstration payment system. The ABA KHQR is displayed for reference only. CineBook does not verify actual bank transfers. No real payment is processed."
+- **Two demo actions:** **Pay Now (Demo)** (only if unexpired on the server → `confirmed` / `paid`, stops countdown, displays website digital receipt) and **Simulate Payment Failure** (`cancelled` / `failed`, releases seats, preserves history).
+- **Scope exclusions:** no payment screenshot upload, no manual Admin payment approval, no additional Admin payment-management features, and no PDF receipt generation (digital receipt on the website only).
+
 ### Technical Rules
 - Laravel backend expiration checks are authoritative.
 - Seat availability queries must exclude expired bookings.

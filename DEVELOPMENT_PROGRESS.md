@@ -563,15 +563,27 @@
 
 ### BookingTest Completion & Verification (January 1, 2027)
 
-- **Status:** **COMPLETED & VERIFIED** (local working tree; not yet committed or pushed).
+- **Status:** **COMPLETED & VERIFIED** (committed & pushed in `f159a61`).
 - [x] **Prior milestone pushed (`86cde61`):** Fixed the expired-pending booking check in `app/Http/Controllers/Admin/SeatController.php` and updated `tests/Feature/SeatManagementTest.php` (**26 tests passed, 114 assertions**; suite before `BookingTest`: **56 tests passed, 371 assertions**).
-- [x] **Automated `BookingTest` (`tests/Feature/BookingTest.php`, currently untracked):**
+- [x] **Automated `BookingTest` (`tests/Feature/BookingTest.php`, committed in `f159a61`):**
   - `php artisan test --filter=BookingTest`: **23 tests, 23 passed, 69 assertions, 0 failed** (209 ms recorded run; 271 ms re-check).
   - `php artisan test` (complete suite): **79 tests, 79 passed, 440 assertions, 0 failed** (561 ms recorded run; 611 ms re-check).
 - [x] **Two test-only fixes applied in `tests/Feature/BookingTest.php`:**
   1. **Weekday pricing determinism** — `test_successful_booking_creates_pending_booking_and_seat_price_snapshot()` now passes `Carbon::now()->next(Carbon::MONDAY)->toDateString()` to `createShowtime()` so the test does not accidentally run on a weekend date (e.g., Sunday, 2027-01-03 when run on Friday, 2027-01-01) and trigger the `+$1.00` weekend surcharge.
   2. **Whole-second timestamp precision** — `test_new_booking_expires_after_ten_minutes()` now applies `->startOfSecond()` to both bounds in `$booking->expires_at->between(...)` to match Laravel's `datetime` cast / database whole-second `TIMESTAMP` precision (microseconds are truncated when saved).
-- [x] **Scope confirmation:** No application controllers, models, or migrations were changed during these two `BookingTest` fixes. *(Separate pre-existing working-tree edit: `app/Http/Controllers/BookingController.php` has an uncommitted `auth()->id()` → `Auth::id()` IDE-warning cleanup with `use Illuminate\Support\Facades\Auth;`; left untouched pending review.)*
+- [x] **Scope confirmation:** No application controllers, models, or migrations were changed during these two `BookingTest` fixes. *(Separate `app/Http/Controllers/BookingController.php` `auth()->id()` → `Auth::id()` IDE-warning cleanup with `use Illuminate\Support\Facades\Auth;` was committed alongside the tests in `f159a61`.)*
+
+### Demo Payment Decision Confirmed (January 1, 2027)
+
+- **Status:** **DECISION ONLY — NOT YET IMPLEMENTED.** The Demo Payment page and payment processing (success, failure, and expiration handling) have **not** been built yet.
+- [x] **Confirmed payment approach: Option 2 — Demo Payment**
+  - Uses a static ABA KHQR image for visual demonstration only (`storage/app/public/payment/aba-khqr.JPG`, displayed via `asset('storage/payment/aba-khqr.JPG')`; replaceable manually with the same filename and path).
+  - Payment page will display: booking reference, movie title and poster, cinema and hall info, showtime date and time, selected seats, total amount, static ABA KHQR image, 10-minute reservation countdown, demo instructions, and the required disclaimer (*"This is a demonstration payment system. The ABA KHQR is displayed for reference only. CineBook does not verify actual bank transfers. No real payment is processed."*).
+  - Two demo actions: **Pay Now (Demo)** (`confirmed` / `paid`, only if unexpired on server, stops countdown, shows website digital receipt) and **Simulate Payment Failure** (`cancelled` / `failed`, releases seats, preserves history).
+  - Expiration remains backend-authoritative (`expired` / `pending`, releases seats, preserves history, exact expiration message, 5-second auto-redirect, immediate return button).
+  - Out of scope: no ABA Bank API integration, no real payment verification or money transactions, no payment screenshot upload, no manual Admin payment approval, no extra Admin payment-management features, and no PDF receipt generation.
+- [ ] Demo Payment page **not yet implemented**.
+- [ ] Payment success, payment failure, and expiration processing **not yet implemented**.
 
 ## Current Stage
 

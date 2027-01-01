@@ -417,9 +417,46 @@ The agreed customer booking process (steps 1–5 implemented as foundation on De
 
 ## 10. Demo Payment System
 
-- No real payment gateway will be implemented.
-- No real money will be charged.
-- The payment page is only for demonstrating the booking process.
+**Confirmed Payment Decision (January 1, 2027): Option 2 — Demo Payment**
+
+- CineBook uses a **static ABA KHQR image** for visual demonstration only.
+- No ABA Bank API integration or real payment gateway will be implemented.
+- No real money transactions will be processed, and CineBook does not verify actual bank transfers.
+- The payment page is only for demonstrating the movie ticket booking workflow.
+
+### Static ABA KHQR Image
+
+- **Storage path:** `storage/app/public/payment/aba-khqr.JPG`
+- **Public URL helper:** `asset('storage/payment/aba-khqr.JPG')`
+- The image can be replaced manually while keeping the exact same filename and location.
+
+### Payment Page Contents
+
+The customer payment page will display:
+- Booking reference.
+- Movie title and poster.
+- Cinema and hall information.
+- Showtime date and time.
+- Selected seats.
+- Total booking amount.
+- Static ABA KHQR image (`asset('storage/payment/aba-khqr.JPG')`).
+- 10-minute reservation countdown.
+- Demo payment instructions and the required payment disclaimer below.
+
+### Required Payment Disclaimer
+
+The payment page must clearly communicate:
+
+> "This is a demonstration payment system. The ABA KHQR is displayed for reference only. CineBook does not verify actual bank transfers. No real payment is processed."
+
+### Payment Scope Exclusions
+
+- No ABA Bank API integration.
+- No real payment verification or real money transactions.
+- No payment screenshot upload.
+- No manual Admin payment approval.
+- No additional Admin payment-management features.
+- No PDF receipt generation (digital receipt is displayed on the website only).
 
 ### Temporary Seat Reservation & Expiration Rules (Approved December 30, 2026 — Not Yet Implemented)
 
@@ -516,7 +553,11 @@ To keep development achievable within 1–2 months, we will not implement:
 
 - AI chatbot.
 - AI movie recommendations.
-- Real online payment gateway.
+- Real online payment gateway or ABA Bank API integration.
+- Real payment verification or real money transactions.
+- Payment screenshot upload.
+- Manual Admin payment approval or additional Admin payment-management features.
+- PDF receipt generation (digital booking receipt is displayed on the website only).
 - Real-time seat updates.
 - Email or SMS notifications.
 - Other unnecessary complicated features.
