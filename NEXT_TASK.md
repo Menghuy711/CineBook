@@ -2,7 +2,7 @@
 
 ## Current Stage
 
-**Seat Selection & Booking Foundation Tested — Ready for Demo Payment** (January 1, 2027) — Authentication, Role Middleware & Dashboards, Movie Management CRUD, Cinema Management CRUD, Hall Management CRUD (including hall-level seat types), Role-Aware Navigation & Super Admin Dashboard, Seat Management (including the `Admin/SeatController.php` expired-pending booking check in `86cde61`), Showtime Management, Timezone (`Asia/Phnom_Penh`), `bookings.expires_at` migration/model, Customer Showtime Browsing (`/showtimes`), Seat Selection page & JS, `BookingController::store()`, and automated `BookingTest` (**23 passed / 69 assertions**) are complete (**79 total tests / 440 assertions / 0 failures**).
+**Demo Payment Page & Expiration Flow Completed — Ready for Pay Now (Demo)** (January 1, 2027) — Authentication, Role Middleware & Dashboards, Movie Management CRUD, Cinema Management CRUD, Hall Management CRUD (including hall-level seat types), Role-Aware Navigation & Super Admin Dashboard, Seat Management (including the `Admin/SeatController.php` expired-pending booking check in `86cde61`), Showtime Management, Timezone (`Asia/Phnom_Penh`), `bookings.expires_at` migration/model, Customer Showtime Browsing (`/showtimes`), Seat Selection page & JS, `BookingController::store()` (redirecting to `bookings.payment`), **Demo Payment Page** (movie poster + `🎬` fallback, static ABA KHQR image, countdown, disclaimer), and **reservation expiration handling** (`showPayment()`, `expire()`, JS error/retry handling) are complete. Previously reported automated tests: **`90` passed / `476` assertions** (`BookingTest`: **`34` passed / `105` assertions**); latest browser visual test passed on desktop and mobile (`390×844`).
 
 **Development Approach:** Build and verify all **backend** logic first with simple functional UI for testing. Frontend/UI redesign is deferred until all backend features are complete.
 
@@ -78,7 +78,7 @@
 
 ## Next Main Goal
 
-**Create the Demo Payment Page** (**Option 2 — Demo Payment** with static ABA KHQR image, confirmed January 1, 2027) — followed by **payment success, payment failure, and expiration processing** → **Booking History & Digital Receipts** (and Admin booking management/cancellation) → **Admin Account Management** (Super Admin) → **Final Frontend/UI Redesign & Testing**.
+**Implement Pay Now (Demo)** — followed by **Implement Simulate Payment Failure** → **Booking History & Digital Receipts** (and Admin booking management/cancellation) → **Admin Account Management** (Super Admin) → **Final Frontend/UI Redesign & Testing**.
 
 ### Completed: Seat Management (December 29, 2026)
 
@@ -118,14 +118,24 @@
     2. `test_new_booking_expires_after_ten_minutes()`: `->startOfSecond()` on both comparison bounds to match Laravel/DB whole-second timestamp precision.
   - *(Note: `app/Http/Controllers/BookingController.php` `auth()->id()` → `Auth::id()` IDE-warning cleanup was committed alongside the tests in `f159a61`.)*
 
+### Completed: Demo Payment Page & Reservation Expiration Flow (January 1, 2027)
+- **Payment Page (`resources/views/customer/bookings/payment.blade.php`):** Displays booking reference, movie poster and title (with `🎬` fallback), cinema, hall, show date, start time, selected seats/seat types, individual ticket prices, total amount, static ABA KHQR image (`asset('storage/payment/aba-khqr.JPG')`, `w-44`), demo instructions, required disclaimer, and `MM:SS` countdown.
+- **Expiration Handling (`BookingController::showPayment()` & `expire()`, JS):** `store()` now redirects to `bookings.payment`; `showPayment()` and `expire()` use `DB::transaction()`, `lockForUpdate()`, and ownership checks; expired or null-`expires_at` `pending` bookings become `expired` (keeping `payment_status = pending` and preserving `booking_seats`); countdown JS checks `response.ok`, parses JSON safely, limits retries (max 3 attempts), handles `401`/`403`/`409`/`419`/`5xx`/network errors, shows the expiration message only after server confirmation, and redirects to seat selection after 5 seconds (with immediate **Back to Seat Selection** link).
+- **Previously reported automated tests** *(not re-run during this docs update)*: `BookingTest` **34 passed, 105 assertions**; full suite **90 passed, 476 assertions**; `view:cache` successful.
+- **Latest browser visual testing:** Desktop and mobile (`390×844`) passed — movie poster & ABA KHQR returned HTTP `200`, booking details displayed correctly, countdown decreased, zero overflow/overlap, zero console errors/warnings, zero failed network requests, zero payment-page runtime errors in Laravel logs.
+- **Limitations:** Fallback `🎬` poster not yet tested live; actual expiration flow not yet tested live (browser test did not wait for expiration); Pay Now (Demo) and Simulate Payment Failure are not yet implemented.
+
 ### Remaining Work (In Order — Backend First, Simple Test UI)
-1. **Create the Demo Payment Page (Next Task — Not Yet Implemented):**
-   - Confirmed approach: **Option 2 — Demo Payment** (static ABA KHQR image for visual demonstration only; **no** ABA Bank API, real payment verification, screenshot upload, manual Admin approval, or extra Admin payment features).
-   - Display: booking reference, movie title and poster, cinema and hall info, showtime date and time, selected seats, total booking amount, static ABA KHQR image (`storage/app/public/payment/aba-khqr.JPG`, rendered via `asset('storage/payment/aba-khqr.JPG')`), 10-minute reservation countdown, demo instructions, and the required disclaimer:
-     > "This is a demonstration payment system. The ABA KHQR is displayed for reference only. CineBook does not verify actual bank transfers. No real payment is processed."
-   - Redirect `BookingController::store()` to the demo payment page (currently redirects back to `bookings.seats`).
-   - Show the two demo action buttons: **Pay Now (Demo)** and **Simulate Payment Failure**.
-2. **Implement Payment Success, Payment Failure, and 10-Minute Reservation Expiration Processing (Subsequent Tasks — Not Yet Implemented):**
+1. **Implement Pay Now (Demo) (Next Task — Not Yet Implemented):**
+   - When a customer clicks **Pay Now (Demo)**:
+     - Validate that the booking belongs to the authenticated customer.
+     - Verify that the booking is still `pending`.
+     - Verify that the reservation has not expired (`expires_at` is in the future on the server).
+     - Perform the update safely using a database transaction and row locking (`DB::transaction()` + `lockForUpdate()`).
+     - Update `booking_status` to `confirmed`.
+     - Update `payment_status` to `paid`.
+     - Prevent expired or already processed bookings from being paid again.
+     - Preserve `bookings` and `booking_seats` records.
    - Follow the **approved booking and payment status mapping** (`failed` is a **payment status**, not a booking status):
 
      | Situation | `booking_status` | `payment_status` | Seat availability |
@@ -136,9 +146,12 @@
      | Demo payment fails | `cancelled` | `failed` | Released |
 
    - **Laravel backend is authoritative** for expiration — never trust the browser countdown or client clock.
-   - **Pay Now (Demo)** before expiration → `booking_status = confirmed`, `payment_status = paid`, keep seats, stop countdown, display website digital receipt (no PDF receipt).
-   - **Simulate Payment Failure** → `booking_status = cancelled`, `payment_status = failed`, release seats, preserve `bookings` and `booking_seats` history.
-   - **Reservation expired before payment** → update `booking_status` to `expired` (`payment_status` remains `pending`), release seats, preserve `bookings` and `booking_seats` history (do not delete records), display the exact expiration dialog message (*"Your 10-minute reservation has expired because payment was not completed in time. Your selected seats have been released and are now available for other customers."*), show a **Back to Seat Selection** button, auto-redirect to the same showtime's seat-selection page after **5 seconds**, and allow immediate return via the button.
+2. **Implement Simulate Payment Failure (Subsequent Task — Not Yet Implemented):**
+   - Expected behavior:
+     - `booking_status` becomes `cancelled`.
+     - `payment_status` becomes `failed`.
+     - Release the selected seats so other customers can book them.
+     - Preserve `bookings` and `booking_seats` history.
 3. **Implement Digital Booking Receipt & Customer Booking History (+ Admin Booking Management & Cancellation).**
 4. **Implement Admin Account Management (Super Admin).**
 5. **Frontend/UI Redesign & Final End-to-End Testing** (deferred until all backend features are complete).

@@ -552,11 +552,17 @@ class BookingTest extends TestCase
             now()->subMinute()
         );
 
-        $this->actingAs($customer)
+        $response = $this->actingAs($customer)
             ->post(route('bookings.store', $showtime), [
                 'selected_seats' => [$seat->id],
-            ])
-            ->assertRedirect(route('bookings.seats', $showtime))
+            ]);
+
+        $booking = Booking::where('user_id', $customer->id)
+            ->where('showtime_id', $showtime->id)
+            ->latest('id')
+            ->firstOrFail();
+
+        $response->assertRedirect(route('bookings.payment', $booking))
             ->assertSessionHas('success');
 
         $this->assertDatabaseCount('bookings', 2);
@@ -582,11 +588,17 @@ class BookingTest extends TestCase
             'cancelled'
         );
 
-        $this->actingAs($customer)
+        $response = $this->actingAs($customer)
             ->post(route('bookings.store', $showtime), [
                 'selected_seats' => [$seat->id],
-            ])
-            ->assertRedirect(route('bookings.seats', $showtime))
+            ]);
+
+        $booking = Booking::where('user_id', $customer->id)
+            ->where('showtime_id', $showtime->id)
+            ->latest('id')
+            ->firstOrFail();
+
+        $response->assertRedirect(route('bookings.payment', $booking))
             ->assertSessionHas('success');
 
         $this->assertDatabaseCount('bookings', 2);
@@ -615,13 +627,17 @@ class BookingTest extends TestCase
 
         $seat = $this->createSeat($hall, $seatType);
 
-        $this->actingAs($customer)
+        $response = $this->actingAs($customer)
             ->post(route('bookings.store', $showtime), [
                 'selected_seats' => [$seat->id],
-            ])
-            ->assertRedirect(route('bookings.seats', $showtime));
+            ]);
 
-        $booking = Booking::firstOrFail();
+        $booking = Booking::where('user_id', $customer->id)
+            ->where('showtime_id', $showtime->id)
+            ->latest('id')
+            ->firstOrFail();
+
+        $response->assertRedirect(route('bookings.payment', $booking));
 
         $this->assertEquals(3.00, (float) $booking->total_amount);
 
@@ -652,16 +668,20 @@ class BookingTest extends TestCase
         $seat1 = $this->createSeat($hall, $seatType, 'A', 1);
         $seat2 = $this->createSeat($hall, $seatType, 'A', 2);
 
-        $this->actingAs($customer)
+        $response = $this->actingAs($customer)
             ->post(route('bookings.store', $showtime), [
                 'selected_seats' => [
                     $seat1->id,
                     $seat2->id,
                 ],
-            ])
-            ->assertRedirect(route('bookings.seats', $showtime));
+            ]);
 
-        $booking = Booking::firstOrFail();
+        $booking = Booking::where('user_id', $customer->id)
+            ->where('showtime_id', $showtime->id)
+            ->latest('id')
+            ->firstOrFail();
+
+        $response->assertRedirect(route('bookings.payment', $booking));
 
         // Each seat costs $3.00 + $1.00 weekend surcharge.
         // Two seats = $8.00.
@@ -701,20 +721,24 @@ class BookingTest extends TestCase
         $seat1 = $this->createSeat($hall, $seatType, 'A', 1);
         $seat2 = $this->createSeat($hall, $seatType, 'A', 2);
 
-        $this->actingAs($customer)
+        $response = $this->actingAs($customer)
             ->post(route('bookings.store', $showtime), [
                 'selected_seats' => [
                     $seat1->id,
                     $seat2->id,
                 ],
-            ])
-            ->assertRedirect(route('bookings.seats', $showtime))
+            ]);
+
+        $booking = Booking::where('user_id', $customer->id)
+            ->where('showtime_id', $showtime->id)
+            ->latest('id')
+            ->firstOrFail();
+
+        $response->assertRedirect(route('bookings.payment', $booking))
             ->assertSessionHas(
                 'success',
                 'Your seats have been temporarily reserved for 10 minutes.'
             );
-
-        $booking = Booking::firstOrFail();
 
         // Check booking ownership and showtime.
         $this->assertSame($customer->id, $booking->user_id);
@@ -765,15 +789,19 @@ class BookingTest extends TestCase
 
         $beforeBooking = now();
 
-        $this->actingAs($customer)
+        $response = $this->actingAs($customer)
             ->post(route('bookings.store', $showtime), [
                 'selected_seats' => [$seat->id],
-            ])
-            ->assertRedirect(route('bookings.seats', $showtime));
+            ]);
 
         $afterBooking = now();
 
-        $booking = Booking::firstOrFail();
+        $booking = Booking::where('user_id', $customer->id)
+            ->where('showtime_id', $showtime->id)
+            ->latest('id')
+            ->firstOrFail();
+
+        $response->assertRedirect(route('bookings.payment', $booking));
 
         $this->assertNotNull($booking->expires_at);
 
@@ -784,5 +812,354 @@ class BookingTest extends TestCase
                 $afterBooking->copy()->addMinutes(10)->startOfSecond()
             )
         );
+    }
+
+    public function test_customer_can_expire_an_expired_pending_booking(): void
+    {
+        $customer = $this->createUserWithRole('customer');
+
+        // Create the required showtime data
+        $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
+        $hall = $this->createHall($cinema, $seatType);
+        $movie = $this->createMovie();
+
+        $showtime = $this->createShowtime($movie, $hall);
+
+        $seat = $this->createSeat($hall, $seatType);
+
+        $booking = $this->reserveSeat(
+            $showtime,
+            $customer,
+            $seat,
+            'pending',
+            Carbon::now()->subMinute()
+        );
+
+        $this->actingAs($customer);
+
+        $response = $this->postJson(
+            route('bookings.expire', $booking)
+        );
+
+        $response->assertOk()
+            ->assertJson([
+                'status' => 'expired',
+            ]);
+
+        $booking->refresh();
+
+        $this->assertEquals('expired', $booking->booking_status);
+        $this->assertEquals('pending', $booking->payment_status);
+        // The booking history and selected seat must remain in the database.
+        $this->assertDatabaseHas('bookings', [
+            'id' => $booking->id,
+            'booking_status' => 'expired',
+        ]);
+
+        $this->assertDatabaseHas('booking_seats', [
+            'booking_id' => $booking->id,
+            'seat_id' => $seat->id,
+        ]);
+    }
+
+    public function test_customer_cannot_expire_a_pending_booking_before_expiration_time(): void
+    {
+        $customer = $this->createUserWithRole('customer');
+
+        // Create the required showtime data.
+        $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
+        $hall = $this->createHall($cinema, $seatType);
+        $movie = $this->createMovie();
+
+        $showtime = $this->createShowtime($movie, $hall);
+
+        // Create a pending booking that expires in 10 minutes.
+        $booking = $this->createBooking(
+            $showtime,
+            $customer,
+            'pending',
+            Carbon::now()->addMinutes(10)
+        );
+
+        $this->actingAs($customer);
+
+        $response = $this->postJson(
+            route('bookings.expire', $booking)
+        );
+
+        // Laravel should reject the early expiration request.
+        $response->assertStatus(409)
+            ->assertJson([
+                'status' => 'pending',
+            ]);
+
+        $booking->refresh();
+
+        // The booking must remain pending.
+        $this->assertEquals('pending', $booking->booking_status);
+        $this->assertEquals('pending', $booking->payment_status);
+    }
+    public function test_customer_cannot_expire_another_customers_booking(): void
+    {
+        $customerA = $this->createUserWithRole('customer');
+        $customerB = $this->createUserWithRole('customer');
+
+        $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
+        $hall = $this->createHall($cinema, $seatType);
+        $movie = $this->createMovie();
+
+        $showtime = $this->createShowtime($movie, $hall);
+
+        // Customer A owns this expired booking.
+        $booking = $this->createBooking(
+            $showtime,
+            $customerA,
+            'pending',
+            Carbon::now()->subMinute()
+        );
+
+        // Customer B attempts to expire Customer A's booking.
+        $response = $this->actingAs($customerB)
+            ->postJson(route('bookings.expire', $booking));
+
+        $response->assertForbidden();
+
+        // The booking must remain unchanged.
+        $booking->refresh();
+
+        $this->assertEquals('pending', $booking->booking_status);
+        $this->assertEquals('pending', $booking->payment_status);
+    }
+
+    public function test_guest_cannot_expire_a_booking(): void
+    {
+        $customer = $this->createUserWithRole('customer');
+
+        $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
+        $hall = $this->createHall($cinema, $seatType);
+        $movie = $this->createMovie();
+        $showtime = $this->createShowtime($movie, $hall);
+
+        $booking = $this->createBooking(
+            $showtime,
+            $customer,
+            'pending',
+            Carbon::now()->subMinute()
+        );
+
+        $response = $this->postJson(
+            route('bookings.expire', $booking)
+        );
+
+        $response->assertUnauthorized();
+    }
+
+    public function test_admin_cannot_expire_a_customers_booking(): void
+    {
+        $customer = $this->createUserWithRole('customer');
+        $admin = $this->createUserWithRole('admin');
+
+        $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
+        $hall = $this->createHall($cinema, $seatType);
+        $movie = $this->createMovie();
+        $showtime = $this->createShowtime($movie, $hall);
+
+        $booking = $this->createBooking(
+            $showtime,
+            $customer,
+            'pending',
+            Carbon::now()->subMinute()
+        );
+
+        $response = $this->actingAs($admin)
+            ->postJson(route('bookings.expire', $booking));
+
+        $response->assertForbidden();
+
+        $booking->refresh();
+
+        $this->assertEquals('pending', $booking->booking_status);
+        $this->assertEquals('pending', $booking->payment_status);
+    }
+
+    public function test_confirmed_booking_cannot_be_expired(): void
+    {
+        $customer = $this->createUserWithRole('customer');
+
+        $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
+        $hall = $this->createHall($cinema, $seatType);
+        $movie = $this->createMovie();
+        $showtime = $this->createShowtime($movie, $hall);
+
+        $booking = $this->createBooking(
+            $showtime,
+            $customer,
+            'confirmed',
+            Carbon::now()->subMinute()
+        );
+        $booking->update(['payment_status' => 'paid']);
+
+        $response = $this->actingAs($customer)
+            ->postJson(route('bookings.expire', $booking));
+
+        $response->assertStatus(409)
+            ->assertJson([
+                'status' => 'confirmed',
+            ]);
+
+        $booking->refresh();
+
+        $this->assertEquals('confirmed', $booking->booking_status);
+        $this->assertEquals('paid', $booking->payment_status);
+    }
+
+    // ==========================================
+    // 8. PAYMENT PAGE TESTS
+    // ==========================================
+
+    public function test_customer_can_access_active_pending_booking_payment_page(): void
+    {
+        $customer = $this->createUserWithRole('customer');
+
+        $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
+        $hall = $this->createHall($cinema, $seatType);
+        $movie = $this->createMovie();
+        $showtime = $this->createShowtime($movie, $hall);
+
+        $booking = $this->createBooking(
+            $showtime,
+            $customer,
+            'pending',
+            Carbon::now()->addMinutes(10)
+        );
+
+        $response = $this->actingAs($customer)
+            ->get(route('bookings.payment', $booking));
+
+        $response->assertOk()
+            ->assertViewIs('customer.bookings.payment');
+    }
+
+    public function test_customer_cannot_access_another_customers_payment_page(): void
+    {
+        $customerA = $this->createUserWithRole('customer');
+        $customerB = $this->createUserWithRole('customer');
+
+        $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
+        $hall = $this->createHall($cinema, $seatType);
+        $movie = $this->createMovie();
+        $showtime = $this->createShowtime($movie, $hall);
+
+        $booking = $this->createBooking(
+            $showtime,
+            $customerA,
+            'pending',
+            Carbon::now()->addMinutes(10)
+        );
+
+        $response = $this->actingAs($customerB)
+            ->get(route('bookings.payment', $booking));
+
+        $response->assertForbidden();
+    }
+
+    public function test_expired_pending_booking_payment_page_marks_expired_and_redirects(): void
+    {
+        $customer = $this->createUserWithRole('customer');
+
+        $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
+        $hall = $this->createHall($cinema, $seatType);
+        $movie = $this->createMovie();
+        $showtime = $this->createShowtime($movie, $hall);
+        $seat = $this->createSeat($hall, $seatType);
+
+        $booking = $this->reserveSeat(
+            $showtime,
+            $customer,
+            $seat,
+            'pending',
+            Carbon::now()->subMinute()
+        );
+
+        $response = $this->actingAs($customer)
+            ->get(route('bookings.payment', $booking));
+
+        $response->assertRedirect(route('bookings.seats', $booking->showtime_id));
+
+        $booking->refresh();
+
+        $this->assertEquals('expired', $booking->booking_status);
+        $this->assertEquals('pending', $booking->payment_status);
+
+        $this->assertDatabaseHas('booking_seats', [
+            'booking_id' => $booking->id,
+            'seat_id' => $seat->id,
+        ]);
+    }
+
+    public function test_pending_booking_with_null_expires_at_is_marked_expired_and_redirected(): void
+    {
+        $customer = $this->createUserWithRole('customer');
+
+        $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
+        $hall = $this->createHall($cinema, $seatType);
+        $movie = $this->createMovie();
+        $showtime = $this->createShowtime($movie, $hall);
+
+        $booking = $this->createBooking(
+            $showtime,
+            $customer,
+            'pending',
+            null
+        );
+
+        $response = $this->actingAs($customer)
+            ->get(route('bookings.payment', $booking));
+
+        $response->assertRedirect(route('bookings.seats', $booking->showtime_id));
+
+        $booking->refresh();
+
+        $this->assertEquals('expired', $booking->booking_status);
+        $this->assertEquals('pending', $booking->payment_status);
+    }
+
+    public function test_confirmed_booking_cannot_access_payment_page(): void
+    {
+        $customer = $this->createUserWithRole('customer');
+
+        $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
+        $hall = $this->createHall($cinema, $seatType);
+        $movie = $this->createMovie();
+        $showtime = $this->createShowtime($movie, $hall);
+
+        $booking = $this->createBooking(
+            $showtime,
+            $customer,
+            'confirmed',
+            Carbon::now()->addMinutes(10)
+        );
+        $booking->update(['payment_status' => 'paid']);
+
+        $response = $this->actingAs($customer)
+            ->get(route('bookings.payment', $booking));
+
+        $response->assertNotFound();
+
+        $booking->refresh();
+
+        $this->assertEquals('confirmed', $booking->booking_status);
+        $this->assertEquals('paid', $booking->payment_status);
     }
 }

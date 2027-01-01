@@ -85,7 +85,7 @@ Showtime Management is **implemented & verified** (December 30, 2026).
 
 ## 7. Booking Reservation & Expiration Rules (Approved Decision — December 30, 2026)
 
-*Status: Approved design decision (**partially implemented** December 31, 2026). The nullable `expires_at` column is migrated and `BookingController` (`selectSeats()` / `store()`) is implemented locally (uncommitted), while demo payment, countdown, expiration handling, and full `store()` testing remain incomplete.*
+*Status: Approved design decision (**partially implemented** January 1, 2027). The nullable `expires_at` column is migrated, `BookingController` (`selectSeats()`, `store()`, `showPayment()`, `expire()`), the Demo Payment Page (with movie poster + `🎬` fallback, static ABA KHQR image, countdown, and disclaimer), and reservation expiration handling are implemented and tested locally (**90** automated tests previously reported; desktop & mobile browser visual checks passed). **Pay Now (Demo)**, **Simulate Payment Failure**, and digital receipts remain to be implemented.*
 
 ### Approved Booking and Payment Status Mapping
 `booking_status` tracks the reservation/booking lifecycle, while `payment_status` tracks the demo payment result (`failed` is a **payment status**, not a booking status).
@@ -145,8 +145,8 @@ Showtime Management is **implemented & verified** (December 30, 2026).
 5. Develop movie management.
 6. Develop cinema, hall, and seat management *(cinemas, halls with hall-level seat types, and seat management are completed & verified; seat management verified December 29, 2026)*.
 7. Develop showtime management *(completed & verified December 30, 2026)*.
-8. Develop seat selection *(in progress December 31, 2026 — Customer Showtime Browsing and simple Seat Selection UI/JS browser-tested; final UI redesign deferred until backend is complete)*.
-9. Develop ticket booking *(in progress December 31, 2026 — `expires_at` and temporary reservation `store()` foundation implemented, pending testing; demo payment & expiration handling not yet implemented)*.
+8. Develop seat selection *(foundation & automated tests completed January 1, 2027 — Customer Showtime Browsing and Seat Selection UI/JS browser-tested; final UI redesign deferred until backend is complete)*.
+9. Develop ticket booking *(in progress January 1, 2027 — `expires_at`, `BookingController::store()`, Demo Payment Page, countdown, and expiration handling implemented & tested; **Pay Now (Demo)** and **Simulate Payment Failure** not yet implemented)*.
 10. Develop booking history and confirmation.
 11. Test the complete system.
 

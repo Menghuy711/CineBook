@@ -50,6 +50,13 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     // Create Temporary Booking
     Route::post('/showtimes/{showtime}/bookings', [BookingController::class, 'store'])
         ->name('bookings.store');
+
+    // Demo Payment Page
+    Route::get('/bookings/{booking}/payment', [BookingController::class, 'showPayment'])
+        ->name('bookings.payment');
+
+    Route::post('/bookings/{booking}/expire', [BookingController::class, 'expire'])
+        ->name('bookings.expire');
 });
 
 // ====== Admin =====

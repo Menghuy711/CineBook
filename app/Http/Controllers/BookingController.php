@@ -2,19 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Booking;
 use App\Models\BookingSeat;
+use App\Models\Seat;
 use App\Models\Showtime;
 use Carbon\Carbon;
-use Illuminate\View\View;
-
-use App\Models\Booking;
-use App\Models\Seat;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+
 
 class BookingController extends Controller
 {
@@ -190,7 +191,118 @@ class BookingController extends Controller
         });
 
         return redirect()
-            ->route('bookings.seats', $showtime)
+            ->route('bookings.payment', $booking)
             ->with('success', 'Your seats have been temporarily reserved for 10 minutes.');
+    }
+
+    public function showPayment(Booking $booking): View|RedirectResponse
+    {
+        // Make sure the logged-in customer owns this booking.
+        abort_unless(
+            (int) $booking->user_id === (int) Auth::id(),
+            403
+        );
+
+        $lockedBooking = DB::transaction(function () use ($booking) {
+            $lockedBooking = Booking::whereKey($booking->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Re-check ownership on the locked row.
+            abort_unless(
+                (int) $lockedBooking->user_id === (int) Auth::id(),
+                403
+            );
+
+            // Already expired bookings redirect back to seat selection.
+            if ($lockedBooking->booking_status === 'expired') {
+                return $lockedBooking;
+            }
+
+            // Only allow bookings that are still waiting for payment.
+            abort_unless(
+                $lockedBooking->booking_status === 'pending' &&
+                    $lockedBooking->payment_status === 'pending',
+                404
+            );
+
+            // Mark pending bookings with missing or past expiration as expired.
+            if (! $lockedBooking->expires_at || ! $lockedBooking->expires_at->isFuture()) {
+                $lockedBooking->update([
+                    'booking_status' => 'expired',
+                ]);
+            }
+
+            return $lockedBooking;
+        });
+
+        if ($lockedBooking->booking_status === 'expired') {
+            return redirect()->route('bookings.seats', $lockedBooking->showtime_id);
+        }
+
+        // Load the information needed by the payment page.
+        $lockedBooking->load([
+            'showtime.movie',
+            'showtime.hall.cinema',
+            'bookingSeats.seat.seatType',
+        ]);
+
+        return view('customer.bookings.payment', [
+            'booking' => $lockedBooking,
+        ]);
+    }
+
+
+    public function expire(Booking $booking): JsonResponse
+    {
+        // Make sure the logged-in customer owns this booking.
+        abort_unless(
+            (int) $booking->user_id === (int) Auth::id(),
+            403
+        );
+
+        // Check and update the booking safely inside a transaction.
+        return DB::transaction(function () use ($booking) {
+
+            // Lock the booking row to prevent simultaneous updates.
+            $lockedBooking = Booking::whereKey($booking->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Re-check ownership using the latest database values.
+            abort_unless(
+                (int) $lockedBooking->user_id === (int) Auth::id(),
+                403
+            );
+
+            // Only expire pending bookings.
+            if ($lockedBooking->booking_status !== 'pending') {
+                return response()->json([
+                    'status' => $lockedBooking->booking_status,
+                    'message' => 'This booking cannot be expired.',
+                ], 409);
+            }
+
+            // Check whether the 10-minute reservation has actually expired.
+            if (
+                ! $lockedBooking->expires_at ||
+                $lockedBooking->expires_at->isFuture()
+            ) {
+                return response()->json([
+                    'status' => 'pending',
+                    'message' => 'Your reservation has not expired yet.',
+                ], 409);
+            }
+
+            // Mark the booking as expired.
+            $lockedBooking->update([
+                'booking_status' => 'expired',
+            ]);
+
+            return response()->json([
+                'status' => 'expired',
+                'message' => 'Your reservation has expired.',
+            ]);
+        });
     }
 }
