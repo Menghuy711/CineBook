@@ -190,7 +190,7 @@
                         <li>Review your booking details.</li>
                         <li>Check the total amount.</li>
                         <li>View the ABA KHQR image for demonstration.</li>
-                        <li>Wait for the payment functionality to be implemented.</li>
+                        <li>Choose a demo payment result below.</li>
                     </ol>
                 </div>
 
@@ -202,6 +202,39 @@
                         No real payment is processed.
                     </p>
                 </div>
+
+                {{-- Demo Payment Actions --}}
+                <div class="mt-6 space-y-4">
+
+                    {{-- Successful Demo Payment --}}
+                    <form action="{{ route('bookings.pay', $booking->id) }}" method="POST">
+                        @csrf
+
+                        <button
+                            type="submit"
+                            class="w-full rounded-lg bg-green-600 px-5 py-3 font-semibold text-white transition hover:bg-green-500 focus:outline-none focus:ring-2 focus:ring-green-400">
+                            Pay Now (Demo Success)
+                        </button>
+                    </form>
+
+                    {{-- Failed Demo Payment --}}
+                    <form action="{{ route('bookings.fail', $booking->id) }}" method="POST">
+                        @csrf
+
+                        <button
+                            type="submit"
+                            class="w-full rounded-lg border border-red-500 bg-red-500/10 px-5 py-3 font-semibold text-red-400 transition hover:bg-red-500 hover:text-white focus:outline-none focus:ring-2 focus:ring-red-400">
+                            Simulate Payment Failure
+                        </button>
+                    </form>
+
+                    <p class="text-center text-xs text-gray-500">
+                        These buttons simulate payment results. No real money will be transferred.
+                    </p>
+
+                </div>
+
+
             </div>
 
         </div>

@@ -305,4 +305,131 @@ class BookingController extends Controller
             ]);
         });
     }
+
+
+    public function pay(Booking $booking): RedirectResponse
+    {
+        // Make sure the logged-in customer owns this booking.
+        abort_unless(
+            (int) $booking->user_id === (int) Auth::id(),
+            403
+        );
+
+        // Safely process the demo payment inside a transaction.
+        $result = DB::transaction(function () use ($booking) {
+
+            // Lock the booking row to prevent simultaneous updates.
+            $lockedBooking = Booking::whereKey($booking->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Re-check ownership using the latest database values.
+            abort_unless(
+                (int) $lockedBooking->user_id === (int) Auth::id(),
+                403
+            );
+
+            // Only allow bookings that are waiting for payment.
+            abort_unless(
+                $lockedBooking->booking_status === 'pending' &&
+                    $lockedBooking->payment_status === 'pending',
+                404
+            );
+
+            // Check whether the reservation has expired.
+            if (
+                ! $lockedBooking->expires_at ||
+                ! $lockedBooking->expires_at->isFuture()
+            ) {
+                $lockedBooking->update([
+                    'booking_status' => 'expired',
+                ]);
+
+                return 'expired';
+            }
+
+            // Confirm the booking after successful demo payment.
+            $lockedBooking->update([
+                'booking_status' => 'confirmed',
+                'payment_status' => 'paid',
+            ]);
+
+            return 'paid';
+        });
+
+        // Return expired bookings to seat selection.
+        if ($result === 'expired') {
+            return redirect()
+                ->route('bookings.seats', $booking->showtime_id)
+                ->with('error', 'Your reservation has expired. Please select your seats again.');
+        }
+
+        // Temporary destination until the Digital Ticket page is implemented.
+        return redirect()
+            ->route('customer.dashboard')
+            ->with('success', 'Demo payment successful! Your booking is confirmed.');
+    }
+
+    public function fail(Booking $booking): RedirectResponse
+    {
+        // Make sure the logged-in customer owns this booking.
+        abort_unless(
+            (int) $booking->user_id === (int) Auth::id(),
+            403
+        );
+
+        // Safely process the failed demo payment inside a transaction.
+        $result = DB::transaction(function () use ($booking) {
+
+            // Lock the booking row to prevent simultaneous updates.
+            $lockedBooking = Booking::whereKey($booking->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Re-check ownership using the latest database values.
+            abort_unless(
+                (int) $lockedBooking->user_id === (int) Auth::id(),
+                403
+            );
+
+            // Only allow bookings that are waiting for payment.
+            abort_unless(
+                $lockedBooking->booking_status === 'pending' &&
+                    $lockedBooking->payment_status === 'pending',
+                404
+            );
+
+            // Check whether the reservation has expired.
+            if (
+                ! $lockedBooking->expires_at ||
+                ! $lockedBooking->expires_at->isFuture()
+            ) {
+                $lockedBooking->update([
+                    'booking_status' => 'expired',
+                ]);
+
+                return 'expired';
+            }
+
+            // Cancel the booking after failed demo payment.
+            $lockedBooking->update([
+                'booking_status' => 'cancelled',
+                'payment_status' => 'failed',
+            ]);
+
+            return 'failed';
+        });
+
+        // Return expired bookings to seat selection.
+        if ($result === 'expired') {
+            return redirect()
+                ->route('bookings.seats', $booking->showtime_id)
+                ->with('error', 'Your reservation has expired. Please select your seats again.');
+        }
+
+        // Return the customer to seat selection after failed payment.
+        return redirect()
+            ->route('bookings.seats', $booking->showtime_id)
+            ->with('error', 'Demo payment failed. Your reservation has been cancelled. Please try booking again.');
+    }
 }

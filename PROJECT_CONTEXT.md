@@ -85,7 +85,7 @@ Showtime Management is **implemented & verified** (December 30, 2026).
 
 ## 7. Booking Reservation & Expiration Rules (Approved Decision — December 30, 2026)
 
-*Status: Approved design decision (**partially implemented** January 1, 2027). The nullable `expires_at` column is migrated, `BookingController` (`selectSeats()`, `store()`, `showPayment()`, `expire()`), the Demo Payment Page (with movie poster + `🎬` fallback, static ABA KHQR image, countdown, and disclaimer), and reservation expiration handling are implemented and tested locally (**90** automated tests previously reported; desktop & mobile browser visual checks passed). **Demo Payment Success & Failure**, **Digital Ticket & QR Code Generation**, **My Tickets**, and **QR Scan Simulation** remain to be implemented.*
+*Status: Approved design decision (**partially implemented** January 1, 2027). The nullable `expires_at` column is migrated; `BookingController` (`selectSeats()`, `store()`, `showPayment()`, `expire()`), the Demo Payment Page (with movie poster + `🎬` fallback, static ABA KHQR image, countdown, and disclaimer), and reservation expiration handling are complete (**90** automated tests passing, `476` assertions; desktop & mobile browser visual checks passed on the payment page). **Demo Payment Success & Failure** (`pay()`/`fail()`, routes, buttons) and **QR ticket prep** (`qr_token`/`collected_at` migration & model, `defectivecode/qrcode` `5.0.0`) are added locally (uncommitted), **but `pay()`/`fail()` are not yet tested/finished**, and **Digital Ticket & QR Code Generation**, **My Tickets**, and **QR Scan Simulation** are not yet implemented.*
 
 ### Approved Booking and Payment Status Mapping
 `booking_status` tracks the reservation/booking lifecycle, while `payment_status` tracks the demo payment result (`failed` is a **payment status**, not a booking status).
@@ -128,7 +128,8 @@ Showtime Management is **implemented & verified** (December 30, 2026).
 - **Two demo actions:** **Pay Now (Demo)** (only if unexpired on the server → `confirmed` / `paid`, stops countdown, redirects to the Digital Ticket page) and **Simulate Payment Failure** (`cancelled` / `failed`, releases seats, preserves history).
 - **Scope exclusions:** no real payment gateway, no payment screenshot upload, no manual Admin payment approval, no additional Admin payment-management features, and no PDF ticket/receipt generation (Digital Ticket displayed on the website only).
 
-### Digital Ticket & QR Scan Simulation Rules (Approved Decision — January 1, 2027 — Not Yet Implemented)
+### Digital Ticket & QR Scan Simulation Rules (Approved Decision — January 1, 2027 — Prep Only, Feature Not Yet Implemented)
+- **Prep added locally (uncommitted):** Nullable unique `bookings.qr_token` and nullable `bookings.collected_at` migration (`2027_01_01_160630_add_ticket_fields_to_bookings_table.php` — MySQL run status unverified), `Booking` model `fillable`/`datetime` cast, and `defectivecode/qrcode` `^5.0` (`5.0.0`) installed. No Digital Ticket view, QR generation code, My Tickets page, or QR Scan Simulation buttons exist yet.
 - **Digital Ticket page:** Successful demo payment redirects the customer to a Digital Ticket page displaying movie information, cinema, hall, showtime, selected seats, booking reference, payment status (clearly noting Demo Payment / no real payment processed), and a **unique QR code**.
 - **My Tickets page:** Customers can view their issued Digital Tickets and collection status.
 - **QR Scan Simulation:** Two simple buttons appear below the Digital Ticket:
@@ -155,8 +156,8 @@ Showtime Management is **implemented & verified** (December 30, 2026).
 6. Develop cinema, hall, and seat management *(cinemas, halls with hall-level seat types, and seat management are completed & verified; seat management verified December 29, 2026)*.
 7. Develop showtime management *(completed & verified December 30, 2026)*.
 8. Develop seat selection *(foundation & automated tests completed January 1, 2027 — Customer Showtime Browsing and Seat Selection UI/JS browser-tested; final UI redesign deferred until backend is complete)*.
-9. Develop ticket booking *(in progress January 1, 2027 — `expires_at`, `BookingController::store()`, Demo Payment Page, countdown, and expiration handling implemented & tested; **Pay Now (Demo)** and **Simulate Payment Failure** not yet implemented)*.
-10. Develop Digital Ticket (with QR code), My Tickets, QR Scan Simulation, and booking history *(approved January 1, 2027 — not yet implemented)*.
+9. Develop ticket booking *(in progress January 1, 2027 — `expires_at`, `BookingController::store()`, Demo Payment Page, countdown, and expiration handling complete; **Demo Payment Success & Failure** partially implemented locally [uncommitted, untested]; flash-message banners, double-submit/expiration button disabling, and tests remain pending)*.
+10. Develop Digital Ticket (with QR code), My Tickets, QR Scan Simulation, and booking history *(approved January 1, 2027 — prep only [`qr_token`/`collected_at` migration/model and `defectivecode/qrcode` `5.0.0`]; features not yet implemented)*.
 11. Test the complete system.
 
 ## 9. Development Rules

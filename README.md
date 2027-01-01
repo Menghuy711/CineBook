@@ -6,7 +6,7 @@
 
 CineBook is a web-based movie ticket booking system developed as a full-stack final course project.
 
-It allows customers to browse movies, view cinema branches and showtimes, select available seats, book movie tickets with a simulated (demo) payment flow, and view digital booking receipts. Cinema administrators manage movies, cinemas, halls, seats, showtimes, and bookings through an admin dashboard, while the Super Admin manages Admin accounts.
+It allows customers to browse movies, view cinema branches and showtimes, select available seats, book movie tickets with a simulated (demo) payment flow, view Digital Tickets (with unique QR code) in **My Tickets**, and simulate QR scan collection. Cinema administrators manage movies, cinemas, halls, seats, showtimes, and bookings through an admin dashboard, while the Super Admin manages Admin accounts.
 
 ## 2. Project Purpose
 
@@ -26,7 +26,7 @@ To keep the project focused and achievable, CineBook does not include AI chatbot
 
 All three roles share one `users` table and one login page. After login, Laravel checks the user's `role` and redirects them to the appropriate dashboard:
 
-- **Customer (`customer`):** Registers an account, browses movies, selects seats, books tickets via demo payment, and views their own booking history and digital receipts.
+- **Customer (`customer`):** Registers an account, browses movies, selects seats, books tickets via demo payment, and views their own booking history and Digital Tickets (with unique QR code and simulated scan collection).
 - **Admin (`admin`):** Created by the Super Admin. Manages movies, cinema branches, halls, seats, seat categories/prices, showtimes, and bookings.
 - **Super Admin (`super_admin`):** Created manually by the developer. Has all Admin management features through the Super Admin Dashboard (and does not access `/admin/dashboard` directly — Option A) and can create, view, edit, and deactivate Admin accounts.
 
@@ -37,9 +37,9 @@ All three roles share one `users` table and one login page. After login, Laravel
 - Browse and search movies by title.
 - View movie details, cinema branches, and showtimes.
 - Select multiple available seats.
-- Temporarily reserve selected seats for 10 minutes while completing checkout *(partially implemented December 31, 2026 — `expires_at` migration and temporary reservation `store()` foundation added locally; demo payment, countdown, expiration processing, and live/automated `store()` testing are not yet complete)*.
-- Book movie tickets and complete simulated (demo) payment.
-- View booking history and digital booking receipts.
+- Temporarily reserve selected seats for 10 minutes while completing checkout *(implemented & tested — `expires_at`, `store()`, `showPayment()`, `expire()`, and countdown JS complete)*.
+- Book movie tickets and complete simulated (demo) payment *(Demo Payment Page complete; **Demo Payment Success & Failure** partially implemented locally, untested)*.
+- View Digital Tickets (with unique QR code), **My Tickets**, and simulated QR scan collection *(approved January 1, 2027 — prep only locally; features not yet implemented)*.
 
 ### Admin
 - Log in to the Admin dashboard.
@@ -56,7 +56,7 @@ All three roles share one `users` table and one login page. After login, Laravel
 
 ## 6. Current Development Progress
 
-**Current Stage:** Seat Selection & Booking Foundation In Progress (December 31, 2026) — Showtime Management complete; Customer Showtime Browsing (`/showtimes`), `Asia/Phnom_Penh` timezone, `expires_at` migration/model, and Seat Selection / temporary reservation foundation added locally (uncommitted). Demo payment, expiration handling, booking receipts/history, and Admin Account Management remain pending.
+**Current Stage:** Demo Payment Page Complete; Demo Payment Actions Partially Implemented & QR Prep Added (January 1, 2027) — Showtime Management, `Admin/SeatController.php` expired-pending booking check (`86cde61`), Customer Showtime Browsing (`/showtimes`), `Asia/Phnom_Penh` timezone, `expires_at`, Seat Selection UI/JS, Demo Payment Page, and reservation expiration handling (`9084940`) are complete (**90 tests passed, 476 assertions**). Locally (uncommitted), **Demo Payment Success & Failure** (`bookings.pay`/`bookings.fail`, buttons) are partially implemented (untested), and **QR ticket prep** (`qr_token`/`collected_at` migration & model, `defectivecode/qrcode` `5.0.0`, 22 Composer updates) is added. Digital Ticket generation, My Tickets, QR Scan Simulation, Admin booking management, and Admin Account Management remain pending.
 
 ### Completed
 - Project planning, requirements, and system rules (`PROJECT_CONTEXT.md`, `DEVELOPMENT_RULES.md`, `SYSTEM_REQUIREMENTS.md`).
@@ -79,21 +79,24 @@ All three roles share one `users` table and one login page. After login, Laravel
 - **Seat Management completed and verified** (December 29, 2026): `seats.status` migration, all 6 `SeatController` methods with `lockForUpdate()` concurrency guards and upcoming-booking deactivation protection, role-protected resource routes (`['auth', 'role:admin,super_admin']`), Tailwind CSS 4 Blade views (column-aligned visual cinema seat map, Selected Seat Inspector, List View with status filters & URL/state preservation, Live Layout Preview, disabled empty-hall button, muted disabled Edit fields), Admin & Super Admin dashboard links, QA Bugs #1–#11 fixed (including WCAG AA `amber-700` contrast `5.05:1` and mobile `390×844` layout), live Chrome verification, and automated test suite (**36 passed, 208 assertions, 0 failures**).
 - **Showtime Management completed and verified** (December 30, 2026): Full `ShowtimeController` CRUD (`index`, `create`, `store`, `edit`, `update`, `destroy`), role-protected resource routes (`['auth', 'role:admin,super_admin']`), linked cards on both Admin (`🕒`) and Super Admin (`🕒`) dashboards, Tailwind CSS 4 Blade views under `resources/views/admin/showtimes/`, fixed 15-minute cleaning interval (`Movie end time + 15 minutes`), same-hall conflict prevention with `DB::transaction()` and `lockForUpdate()`, simultaneous different-hall support, cancelled showtimes ignored, cross-database `whereDate()` bidirectional midnight conflict detection, strict `date_format:Y-m-d` validation, booked-showtime reschedule protection & cancel-instead-of-delete preserving history, `withExists('bookings')` N+1 fix, all 6 UI improvements (mobile/tablet scroll hint, custom select arrow spacing, singular/plural wording, booked/cancelled edit warnings, dismissible `role="alert"` validation alert, distinct `🕒` icon), automated tests (`tests/Feature/ShowtimeManagementTest.php`: **17 passed, 152 assertions**; full suite: **53 passed, 360 assertions, 0 failures, 0 skipped**), `view:cache`, `npm run build`, and live MySQL Chrome QA.
 
-### In Progress (December 31, 2026 — Uncommitted)
-- **Timezone & Customer Showtime Browsing:** `config/app.php` set to `Asia/Phnom_Penh` (UTC+7; verified in Tinker), `Customer\ShowtimeController`, `GET /showtimes`, `customer/showtimes/index.blade.php`, `layouts/app.blade.php`, and Customer Dashboard **Browse Showtimes** link (browser-tested).
-- **Seat Selection & Temporary Reservation Foundation:** Nullable `bookings.expires_at` migration (`Ran`), `Booking` model `fillable`/`datetime` cast, `BookingController` (`selectSeats()`, `store()`), `customer/bookings/seats.blade.php`, and `resources/js/app.js` (UI/JS read-only browser-tested with 7 fixes applied; `store()` POST creation and automated booking tests not yet executed).
+### Completed (December 31, 2026 – January 1, 2027)
+- Timezone (`Asia/Phnom_Penh`), Customer Showtime Browsing (`/showtimes`), `bookings.expires_at` migration/model, Seat Selection UI/JS, `Admin/SeatController.php` expired-pending check (`86cde61`), `BookingTest` (`f159a61`), Demo Payment Page (`payment.blade.php` with movie poster + `🎬` fallback, static ABA KHQR image, countdown, disclaimer), and reservation expiration handling (`showPayment()`, `expire()`, error/retry JS; `9084940`; **90 passed, 476 assertions**; desktop & mobile browser visual test passed on payment page).
+
+### In Progress / Prep Only (January 1, 2027 — Uncommitted)
+- **Demo Payment Success & Failure (partially implemented, untested):** `POST /bookings/{booking}/pay` (`bookings.pay`), `POST /bookings/{booking}/fail` (`bookings.fail`), `BookingController::pay()`/`fail()`, and action buttons on `payment.blade.php` (flash banners, button disabling, and automated/live tests pending).
+- **QR Ticket & Dependency Prep (prep only — feature not implemented):** `2027_01_01_160630_add_ticket_fields_to_bookings_table.php` (`qr_token`, `collected_at` — MySQL run status unverified), `Booking` model updates, `defectivecode/qrcode` `5.0.0`, and 22 Composer package updates.
 
 ### Not Yet Completed
-- Feature development: `Admin/SeatController.php` expired-pending booking check, automated tests & verification for Showtime Browsing & Booking (`store()`), **Demo Payment & 10-minute expiration flow**, digital receipts, booking history, Admin booking management/cancellation, and Admin Account Management (Super Admin).
+- Finish & test **Demo Payment Success & Failure**, then implement **Digital Ticket & QR Code Generation**, **My Tickets**, **QR Scan Simulation**, **Ticket Collection Validation & Testing**, Admin booking management/cancellation, and Admin Account Management (Super Admin).
 - Final frontend/UI redesign (deferred until all backend features are complete).
 - Minor non-blocking follow-ups: Movie & Cinema empty-state UI live checks, remaining Hall index/delete browser checks, minor styling/accessibility/pluralization polish, and dedicated automated feature tests for Movie & Cinema Management.
 - Expanded automated test coverage for remaining authentication/role scenarios and final end-to-end testing.
 
 ## 7. Upcoming Development Tasks
 
-1. **Seat Selection & Booking** (next major stage, demo payment flow).
-2. Booking history, digital receipts, and Admin booking management/cancellation.
-3. Admin account management (Super Admin).
+1. **Demo Payment Success and Failure** (finish & test local implementation).
+2. **Digital Ticket and QR Code Generation**, **My Tickets**, **QR Scan Simulation**, and **Ticket Collection Validation & Testing**.
+3. Admin booking management/cancellation and Admin account management (Super Admin).
 4. Expanded automated tests and final end-to-end testing.
 
 ## Developer

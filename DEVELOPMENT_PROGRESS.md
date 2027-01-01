@@ -4,7 +4,7 @@
 
 **Project:** CineBook — Movie Ticket Booking System
 
-**Overall Status:** **Demo Payment Page & Expiration Flow Completed — Ready for Demo Payment Actions** (January 1, 2027) — Showtime Management, `Admin/SeatController.php` expired-pending booking check (`86cde61`), Customer Showtime Browsing (`/showtimes`), Cambodia Timezone (`Asia/Phnom_Penh`), `bookings.expires_at` migration/model, Seat Selection UI/JS, `BookingController::store()` (now redirecting to `bookings.payment`), **Demo Payment Page** (movie poster + fallback, static ABA KHQR image, countdown, disclaimer), and **reservation expiration handling** (`showPayment()`, `expire()`, error/retry JS) are complete. Previously reported automated suite: **90 passed, 476 assertions, 0 failures** (`BookingTest`: **34 passed, 105 assertions**); latest browser visual test passed on desktop and mobile (`390×844`). **Demo Payment Success & Failure**, **Digital Ticket & QR Code Generation**, **My Tickets**, **QR Scan Simulation**, **Ticket Collection Validation & Testing**, Admin booking management, and Admin Account Management remain pending.
+**Overall Status:** **Demo Payment Page Complete; Demo Payment Actions Partially Implemented (Uncommitted) & QR Prep Added** (January 1, 2027) — Showtime Management, `Admin/SeatController.php` expired-pending check (`86cde61`), Customer Showtime Browsing (`/showtimes`), `Asia/Phnom_Penh` timezone, `bookings.expires_at`, Seat Selection UI/JS, `BookingController::store()`, **Demo Payment Page**, and **reservation expiration handling** (`9084940`) are complete and committed. Verified automated suite: **90 passed, 476 assertions, 0 failures** (`BookingTest`: **34 passed, 105 assertions**). Locally (uncommitted), **Demo Payment Success & Failure** (`pay()`/`fail()`, routes, buttons) are **partially implemented but untested**, and **QR ticket prep** (`qr_token`/`collected_at` migration & model, `defectivecode/qrcode` `5.0.0`, 22 Composer package updates) has been added. Digital Ticket generation, My Tickets, QR Scan Simulation, Admin booking management, and Admin Account Management remain pending.
 
 **Development Approach:** Build and verify all **backend** logic first using simple functional UI for testing; full frontend/UI design will be done after all backend features are complete.
 
@@ -594,7 +594,7 @@
 
 ### Demo Payment Page & Expiration Flow Completed (January 1, 2027)
 
-- **Status:** **IMPLEMENTED & TESTED** (local working tree; not yet committed or pushed).
+- **Status:** **IMPLEMENTED & TESTED** (committed & pushed in `9084940`).
 
 #### Payment Page Implementation
 - [x] Customer payment page implemented using Blade and Tailwind CSS 4 (`resources/views/customer/bookings/payment.blade.php`).
@@ -631,13 +631,40 @@
 - The fallback `🎬` poster has **not** yet been tested live.
 - The actual expiration flow has **not** yet been tested live.
 - The browser visual test intentionally did **not** wait for expiration.
-- **No Pay Now (Demo) or Simulate Payment Failure functionality has been implemented yet.**
+- **Pay Now (Demo)** and **Simulate Payment Failure** were subsequently started locally (see *Uncommitted Work In Progress* below) and are **not yet tested or completed**.
+
+### Uncommitted Work In Progress & Dependency Updates (January 1, 2027)
+
+- **Status:** **PARTIALLY IMPLEMENTED / PREP ONLY — NOT YET TESTED OR COMMITTED.**
+
+#### 1. Demo Payment Success & Failure (Partially Implemented — Untested)
+- **Routes (`routes/web.php`):** Added `POST /bookings/{booking}/pay` (`bookings.pay`) and `POST /bookings/{booking}/fail` (`bookings.fail`) inside `['auth', 'role:customer']`.
+- **Controller (`app/Http/Controllers/BookingController.php`):** Added `pay()` (`confirmed`/`paid`, currently redirecting temporarily to `customer.dashboard`) and `fail()` (`cancelled`/`failed`, redirecting to `bookings.seats`). Both use `DB::transaction()`, `lockForUpdate()`, ownership checks before and after locking, `pending`/`pending` check (`404` otherwise), and server-side `expires_at` check (`expired`/`pending` if missing or past).
+- **View (`resources/views/customer/bookings/payment.blade.php`):** Added **Pay Now (Demo Success)** and **Simulate Payment Failure** forms with `@csrf`; updated instruction step 4 to `"Choose a demo payment result below."`.
+- **Remaining to finish & verify:**
+  - [ ] Display `session('success')` on `customer/dashboard.blade.php` (currently not rendered, so `pay()`'s flash message is invisible).
+  - [ ] Display `session('error')` on `customer/bookings/seats.blade.php` (currently not rendered, so `fail()` / expired redirects' flash message is invisible).
+  - [ ] Disable/hide both payment buttons in `payment.blade.php` JS when expiration occurs and on submit (prevent double-click / simultaneous pay + fail requests).
+  - [ ] Add automated feature tests in `tests/Feature/BookingTest.php` for `bookings.pay` and `bookings.fail` (**0** tests exist yet).
+  - [ ] Perform live browser testing for both buttons.
+
+#### 2. Digital Ticket / QR Database & Package Prep (Prep Only — Feature Not Implemented)
+- **Migration (`database/migrations/2027_01_01_160630_add_ticket_fields_to_bookings_table.php`, untracked):** Adds nullable unique `qr_token` (`string`) and nullable `collected_at` (`timestamp`) to `bookings`. *(MySQL `php artisan migrate:status` could **not** be verified inside the sandbox — `127.0.0.1:3306` returned `Operation not permitted`.)*
+- **Model (`app/Models/Booking.php`):** Added `'qr_token'` and `'collected_at'` to `#[Fillable]` and `'collected_at' => 'datetime'` to `casts()`.
+- **QR Package (`composer.json`, `composer.lock`):** Installed **`defectivecode/qrcode` `^5.0` (`5.0.0`)**.
+- **Composer dependency / security updates (`composer.lock`):** Updated **22** existing packages: `egulias/email-validator` (`4.0.5 → 4.0.7`), `guzzlehttp/guzzle` (`8.7.0 → 8.9.1`), `guzzlehttp/promises` (`3.2.0 → 3.3.0`), `guzzlehttp/psr7` (`3.6.1 → 3.8.0`), `league/commonmark` (`2.10.12 → 2.13.2`), `nesbot/carbon` (`3.15.2 → 3.17.0`), `nette/utils` (`v4.1.6 → v4.1.7`), and 15 `symfony/*` packages (`v8.2.0`/`v8.2.1 → v8.2.3`).
+- **Not yet implemented:** Digital Ticket view/route, QR code generation logic, **My Tickets** page, and **QR Scan Simulation** buttons/routes.
+
+#### 3. Current Automated Test Suite Verification (January 1, 2027)
+- `php artisan test`: **90 passed, 476 assertions, 0 failed** (`621 ms`, SQLite `:memory:`). *(Covers existing suites up to `showPayment()`/`expire()`; does **not** yet cover `bookings.pay`, `bookings.fail`, or QR ticket functionality.)*
 
 ## Current Stage
 
-**Demo Payment Page & Expiration Flow Completed — Ready for Pay Now (Demo)** (January 1, 2027):
-- **Completed & Verified:** Authentication, Role Middleware & Dashboards, Movie Management CRUD, Cinema Management CRUD, Hall Management CRUD (including hall-level seat types), Role-Aware Navigation & Super Admin Dashboard, Seat Management (including `Admin/SeatController.php` expired-pending booking fix in `86cde61`), Showtime Management, **Timezone (`Asia/Phnom_Penh`)**, **Customer Showtime Browsing (`/showtimes`)**, **`bookings.expires_at` migration/model**, **Customer Seat Selection UI/JS**, **Demo Payment Page & Reservation Expiration Flow** (previously reported automated suite: **`90` passed, `476` assertions**; `BookingTest`: **`34` passed, `105` assertions**; latest browser visual test passed on desktop & mobile `390×844`).
-- **Next Tasks:** **1. Demo Payment Success and Failure** → **2. Digital Ticket and QR Code Generation** → **3. My Tickets page** → **4. QR Scan Simulation** → **5. Ticket Collection Validation and Testing** → Admin Booking Management → Super Admin Account Management → Final UI redesign.
+**Demo Payment Page Complete; Demo Payment Actions Partially Implemented & QR Prep Added** (January 1, 2027):
+- **Completed & Verified (Committed):** Authentication, Role Middleware & Dashboards, Movie Management CRUD, Cinema Management CRUD, Hall Management CRUD (including hall-level seat types), Role-Aware Navigation & Super Admin Dashboard, Seat Management (`Admin/SeatController.php` fix in `86cde61`), Showtime Management, **Timezone (`Asia/Phnom_Penh`)**, **Customer Showtime Browsing (`/showtimes`)**, **`bookings.expires_at`**, **Customer Seat Selection UI/JS**, **Demo Payment Page & Reservation Expiration Flow** (`9084940`; **`90` passed, `476` assertions**; desktop & mobile browser visual test passed on payment page).
+- **In Progress (Uncommitted, Untested):** **Demo Payment Success & Failure** (`bookings.pay`, `bookings.fail`, buttons in `payment.blade.php`).
+- **Prep Only (Uncommitted, Feature Not Implemented):** `qr_token`/`collected_at` migration & `Booking` model fields, `defectivecode/qrcode` `5.0.0`, and 22 Composer package updates.
+- **Next Tasks:** **1. Finish & test Demo Payment Success and Failure** → **2. Digital Ticket and QR Code Generation** → **3. My Tickets page** → **4. QR Scan Simulation** → **5. Ticket Collection Validation and Testing** → Admin Booking Management → Super Admin Account Management → Final UI redesign.
 
 ## Pending Tasks
 
@@ -684,8 +711,8 @@
 - [x] Develop seat management (completed and verified December 29, 2026 — all 6 `SeatController` methods, `lockForUpdate()` concurrency guards, upcoming-booking deactivation guard, visual seat map / inspector / list view / live preview, Super Admin & Admin dashboard links, Bugs #1–#11 fixed, **36 total tests / 208 assertions / 0 failures**, and live Chrome verification).
 - [x] Develop showtime management (completed and verified December 30, 2026 — `ShowtimeController` CRUD, fixed 15-minute cleaning interval, same-hall conflict prevention, bidirectional midnight detection via `whereDate()`, strict `Y-m-d` validation, simultaneous different-hall support, cancelled non-blocking, booked reschedule protection & cancel-instead-of-delete preserving history, `withExists('bookings')` N+1 fix, Super Admin dashboard link, all 6 UI improvements, **17 Showtime tests / 152 assertions**, **53 total tests / 360 assertions / 0 failures / 0 skipped**, and live MySQL browser QA).
 - [ ] Develop seat selection *(foundation & automated tests completed January 1, 2027 — `BookingTest` 23 passed / 69 assertions; weekend/booked/inactive seat rendering not yet verified live in Chrome)*.
-- [ ] Develop ticket booking *(in progress January 1, 2027 — `expires_at` migration/model, `BookingController::store()`, Demo Payment Page, reservation expiration flow, and previously reported `BookingTest` [`34` passed / `105` assertions] are complete; **Pay Now (Demo)** and **Simulate Payment Failure** are not yet implemented)*.
-- [ ] Develop Digital Ticket (with QR code), My Tickets, QR Scan Simulation, and booking history *(approved January 1, 2027 — not yet implemented)*.
+- [ ] Develop ticket booking *(in progress January 1, 2027 — `expires_at`, `BookingController::store()`, Demo Payment Page, and expiration flow complete & committed; **Demo Payment Success & Failure** partially implemented locally [uncommitted, untested — flash banners, button disabling, and automated/browser tests pending])*.
+- [ ] Develop Digital Ticket (with QR code), My Tickets, QR Scan Simulation, and booking history *(approved January 1, 2027 — prep only locally: `qr_token`/`collected_at` migration & model, `defectivecode/qrcode` `5.0.0`; features not yet implemented)*.
 - [x] Develop admin dashboard (base dashboard view completed December 24, 2026; management CRUD features pending).
 
 ### Finalization

@@ -57,6 +57,14 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
 
     Route::post('/bookings/{booking}/expire', [BookingController::class, 'expire'])
         ->name('bookings.expire');
+
+    // Successful Demo Payment
+    Route::post('/bookings/{booking}/pay', [BookingController::class, 'pay'])
+        ->name('bookings.pay');
+
+    // Failed Demo Payment
+    Route::post('/bookings/{booking}/fail', [BookingController::class, 'fail'])
+        ->name('bookings.fail');
 });
 
 // ====== Admin =====
