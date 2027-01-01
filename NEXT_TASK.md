@@ -2,7 +2,7 @@
 
 ## Current Stage
 
-**Seat Selection & Booking Foundation In Progress** (December 31, 2026) — Authentication, Role Middleware & Dashboards, Movie Management CRUD, Cinema Management CRUD, Hall Management CRUD (including hall-level seat types), Role-Aware Navigation & Super Admin Dashboard, Seat Management, and Showtime Management are all completed and verified (**53 total tests / 360 assertions / 0 failures**). On December 31, 2026, the **Timezone fix (`Asia/Phnom_Penh`)**, **`bookings.expires_at` migration/model**, **Customer Showtime Browsing (`/showtimes`)**, **Seat Selection page & JS**, and **`BookingController::store()` foundation** were added locally (uncommitted), with 7 bugs fixed and re-tested.
+**Seat Selection & Booking Foundation Tested — Ready for Demo Payment** (January 1, 2027) — Authentication, Role Middleware & Dashboards, Movie Management CRUD, Cinema Management CRUD, Hall Management CRUD (including hall-level seat types), Role-Aware Navigation & Super Admin Dashboard, Seat Management (including the `Admin/SeatController.php` expired-pending booking check in `86cde61`), Showtime Management, Timezone (`Asia/Phnom_Penh`), `bookings.expires_at` migration/model, Customer Showtime Browsing (`/showtimes`), Seat Selection page & JS, `BookingController::store()`, and automated `BookingTest` (**23 passed / 69 assertions**) are complete (**79 total tests / 440 assertions / 0 failures**).
 
 **Development Approach:** Build and verify all **backend** logic first with simple functional UI for testing. Frontend/UI redesign is deferred until all backend features are complete.
 
@@ -78,7 +78,7 @@
 
 ## Next Main Goal
 
-**Finish Seat Selection & Booking Backend** (expired-pending check in `Admin/SeatController.php`, automated tests & verification of `BookingController::store()`, and the **Demo Payment & 10-Minute Reservation Expiration Flow**) — followed by **Booking History & Digital Receipts** (and Admin booking management/cancellation) → **Admin Account Management** (Super Admin) → **Final Frontend/UI Redesign & Testing**.
+**Implement Demo Payment & 10-Minute Reservation Expiration Flow** — followed by **Booking History & Digital Receipts** (and Admin booking management/cancellation) → **Admin Account Management** (Super Admin) → **Final Frontend/UI Redesign & Testing**.
 
 ### Completed: Seat Management (December 29, 2026)
 
@@ -108,13 +108,18 @@
 - **Seat Selection & Temporary Reservation Foundation:** `BookingController::selectSeats()` and `store()`, `GET /showtimes/{showtime}/seats`, `POST /showtimes/{showtime}/bookings` (`role:customer`), `resources/views/customer/bookings/seats.blade.php`, and `resources/js/app.js` (with 7 bugs fixed: weekend surcharge display, `session('success')` banner, `lockForUpdate()` on showtime inside transaction, `h:i A` time format, missing-seat column alignment, distinct gray/blue hover colors, and page title). Browser-tested read-only (no form submitted).
 - **Checks passing:** `php -l`, `route:list`, `view:cache`, `php artisan test` (**53 passed, 360 assertions**), `npm run build`.
 
+### Completed Today (January 1, 2027)
+- **Fixed `Admin/SeatController.php` expired-pending booking check (`86cde61`, pushed):** `pending` bookings now block seat deactivation only when `expires_at` is not null and `expires_at > now()`. Updated `SeatManagementTest.php` (**26 passed, 114 assertions**; pre-`BookingTest` suite: **56 passed, 371 assertions**).
+- **Completed automated `BookingTest` (`tests/Feature/BookingTest.php`, untracked locally):**
+  - `php artisan test --filter=BookingTest`: **23 passed, 69 assertions, 0 failed** (209 ms recorded run; 271 ms re-check).
+  - `php artisan test` (complete suite): **79 passed, 440 assertions, 0 failed** (561 ms recorded run; 611 ms re-check).
+  - Applied two test-only fixes (no controllers, models, or migrations changed during these fixes):
+    1. `test_successful_booking_creates_pending_booking_and_seat_price_snapshot()`: explicit `Carbon::now()->next(Carbon::MONDAY)->toDateString()` so it does not accidentally hit weekend pricing.
+    2. `test_new_booking_expires_after_ten_minutes()`: `->startOfSecond()` on both comparison bounds to match Laravel/DB whole-second timestamp precision.
+  - *(Note: `app/Http/Controllers/BookingController.php` also has a separate uncommitted `auth()->id()` → `Auth::id()` IDE-warning cleanup pending review.)*
+
 ### Remaining Work (In Order — Backend First, Simple Test UI)
-1. **Fix `Admin/SeatController.php` expired-pending booking check (line 170):**
-   - Currently checks `whereIn('booking_status', ['pending', 'confirmed'])` without checking `expires_at > now()`, so expired `pending` reservations would falsely block seat deactivation.
-2. **Test `BookingController::store()` & Customer Showtime Browsing (automated SQLite `:memory:` tests):**
-   - Currently **0** automated feature tests cover `/showtimes`, `selectSeats()`, or `store()`.
-   - Test: guest/admin/super_admin access control, cancelled/past showtime exclusion, empty state, inactive/wrong-hall/already-reserved seat rejection, expired `pending` and `cancelled` reservations not blocking seats, server-side weekday & weekend (`+$1.00`) pricing, `booking_seats.ticket_price` snapshots, `booking_status = pending` / `payment_status = pending`, and `expires_at` ≈ `+10 minutes`. *(Note: SQLite ignores `lockForUpdate()`; true concurrent locking is enforced by MySQL InnoDB.)*
-3. **Implement Demo Payment & 10-Minute Reservation Expiration Flow (Not Yet Implemented):**
+1. **Implement Demo Payment & 10-Minute Reservation Expiration Flow (Not Yet Implemented):**
    - Follow the **approved booking and payment status mapping** (`failed` is a **payment status**, not a booking status):
 
      | Situation | `booking_status` | `payment_status` | Seat availability |
@@ -129,10 +134,10 @@
    - **Pay Now (Demo)** before expiration → `booking_status = confirmed`, `payment_status = paid`, keep seats, stop countdown.
    - **Simulate Payment Failure** → `booking_status = cancelled`, `payment_status = failed`, release seats, preserve history.
    - **Reservation expired before payment** → update `booking_status` to `expired` (`payment_status` remains `pending`), release seats, preserve `bookings` and `booking_seats` history (do not delete records), display the exact expiration dialog message (*"Your 10-minute reservation has expired because payment was not completed in time. Your selected seats have been released and are now available for other customers."*), show a **Back to Seat Selection** button, auto-redirect to the same showtime's seat-selection page after **5 seconds**, and allow immediate return via the button.
-4. **Implement Digital Booking Receipt & Customer Booking History (+ Admin Booking Management & Cancellation).**
-5. **Implement Admin Account Management (Super Admin).**
-6. **Frontend/UI Redesign & Final End-to-End Testing** (deferred until all backend features are complete).
-7. **Optional follow-ups (separate from core stages):** minor blank-line/wording cleanup, empty-state/visual browser checks for Movies & Cinemas, dedicated automated feature tests for Movies & Cinemas, and optional Showtime logic enhancements (movie-duration conflict re-check, `> 24h` window, past-date/operating-hours rules).
+2. **Implement Digital Booking Receipt & Customer Booking History (+ Admin Booking Management & Cancellation).**
+3. **Implement Admin Account Management (Super Admin).**
+4. **Frontend/UI Redesign & Final End-to-End Testing** (deferred until all backend features are complete).
+5. **Optional follow-ups (separate from core stages):** minor blank-line/wording cleanup, empty-state/visual browser checks for Movies & Cinemas, dedicated automated feature tests for Movies & Cinemas, and optional Showtime logic enhancements (movie-duration conflict re-check, `> 24h` window, past-date/operating-hours rules).
 
 ## Instructions for AI Assistants
 

@@ -11,6 +11,7 @@ use App\Models\Booking;
 use App\Models\Seat;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -173,7 +174,7 @@ class BookingController extends Controller
             // Create a temporary booking that expires after 10 minutes.
             $booking = Booking::create([
                 'booking_reference' => 'CB-' . strtoupper(Str::random(10)),
-                'user_id' => auth()->id(),
+                'user_id' => Auth::id(),
                 'showtime_id' => $lockedShowtime->id,
                 'total_amount' => $totalAmount,
                 'booking_status' => 'pending',
