@@ -28,6 +28,16 @@
                 You are logged in as a customer.
             </p>
 
+            {{-- Booking Success Message --}}
+            @if (session('success'))
+            <div
+                class="mb-6 rounded-lg border border-green-500/30 bg-green-500/10 p-4 text-green-700"
+                role="status"
+                aria-live="polite">
+                {{ session('success') }}
+            </div>
+            @endif
+
             {{-- Browse Showtimes Button --}}
             <div class="mb-6">
                 <a href="{{ route('customer.showtimes.index') }}"

@@ -207,10 +207,11 @@
                 <div class="mt-6 space-y-4">
 
                     {{-- Successful Demo Payment --}}
-                    <form action="{{ route('bookings.pay', $booking->id) }}" method="POST">
+                    <form id="pay-form" action="{{ route('bookings.pay', $booking->id) }}" method="POST">
                         @csrf
 
                         <button
+                            id="pay-button"
                             type="submit"
                             class="w-full rounded-lg bg-green-600 px-5 py-3 font-semibold text-white transition hover:bg-green-500 focus:outline-none focus:ring-2 focus:ring-green-400">
                             Pay Now (Demo Success)
@@ -218,10 +219,11 @@
                     </form>
 
                     {{-- Failed Demo Payment --}}
-                    <form action="{{ route('bookings.fail', $booking->id) }}" method="POST">
+                    <form id="fail-form" action="{{ route('bookings.fail', $booking->id) }}" method="POST">
                         @csrf
 
                         <button
+                            id="fail-button"
                             type="submit"
                             class="w-full rounded-lg border border-red-500 bg-red-500/10 px-5 py-3 font-semibold text-red-400 transition hover:bg-red-500 hover:text-white focus:outline-none focus:ring-2 focus:ring-red-400">
                             Simulate Payment Failure
@@ -250,6 +252,11 @@
         const expirationMessage = document.getElementById('expiration-message');
         const redirectCountdown = document.getElementById('redirect-countdown');
 
+        const payForm = document.getElementById('pay-form');
+        const failForm = document.getElementById('fail-form');
+        const payButton = document.getElementById('pay-button');
+        const failButton = document.getElementById('fail-button');
+
         if (!countdown || !countdownContainer || !expirationMessage || !redirectCountdown) {
             return;
         }
@@ -266,6 +273,19 @@
         let expirationRequestInProgress = false;
         let expirationConfirmed = false;
         let expirationAttempts = 0;
+
+        // Disable both payment actions.
+        function disablePaymentButtons() {
+            if (payButton) {
+                payButton.disabled = true;
+                payButton.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+
+            if (failButton) {
+                failButton.disabled = true;
+                failButton.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+        }
 
         // Show a clear error message inside the existing countdown container.
         function showErrorMessage(message) {
@@ -301,6 +321,8 @@
             if (redirectTimer !== null) {
                 return;
             }
+
+            disablePaymentButtons();
 
             clearInterval(timer);
             clearTimeout(retryTimeoutId);
@@ -462,6 +484,17 @@
         if (!Number.isFinite(expiresAt) || expiresAt <= 0) {
             showErrorMessage('Invalid reservation expiration time. Please refresh this page.');
             return;
+        }
+
+        // Prevent multiple or conflicting payment submissions.
+        if (payForm && failForm) {
+            payForm.addEventListener('submit', function() {
+                disablePaymentButtons();
+            });
+
+            failForm.addEventListener('submit', function() {
+                disablePaymentButtons();
+            });
         }
 
         updateCountdown();

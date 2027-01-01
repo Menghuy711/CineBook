@@ -85,7 +85,7 @@ Showtime Management is **implemented & verified** (December 30, 2026).
 
 ## 7. Booking Reservation & Expiration Rules (Approved Decision — December 30, 2026)
 
-*Status: Approved design decision (**partially implemented** January 1, 2027). The nullable `expires_at` column is migrated; `BookingController` (`selectSeats()`, `store()`, `showPayment()`, `expire()`), the Demo Payment Page (with movie poster + `🎬` fallback, static ABA KHQR image, countdown, and disclaimer), and reservation expiration handling are complete (**90** automated tests passing, `476` assertions; desktop & mobile browser visual checks passed on the payment page). **Demo Payment Success & Failure** (`pay()`/`fail()`, routes, buttons) and **QR ticket prep** (`qr_token`/`collected_at` migration & model, `defectivecode/qrcode` `5.0.0`) are added locally (uncommitted), **but `pay()`/`fail()` are not yet tested/finished**, and **Digital Ticket & QR Code Generation**, **My Tickets**, and **QR Scan Simulation** are not yet implemented.*
+*Status: **Demo Payment Success and Failure — COMPLETED (January 1, 2027)**. The nullable `expires_at` column is migrated; `BookingController` (`selectSeats()`, `store()`, `showPayment()`, `expire()`, `pay()`, `fail()`), the Demo Payment Page (with movie poster + `🎬` fallback, static ABA KHQR image, countdown, disclaimer, and action buttons), flash notifications, button disabling, and automated/Chrome verification are complete (**`101` tests passed, `540` assertions, `0` failures**; `BookingTest`: **`45` passed, `169` assertions**; `npm run build` passed). **QR ticket prep** (`qr_token`/`collected_at` migration & model, `defectivecode/qrcode` `5.0.0`) is committed in `554450c`, while **Digital Ticket & QR Code Generation**, **My Tickets**, and **QR Scan Simulation** remain **NOT STARTED**.*
 
 ### Approved Booking and Payment Status Mapping
 `booking_status` tracks the reservation/booking lifecycle, while `payment_status` tracks the demo payment result (`failed` is a **payment status**, not a booking status).
@@ -156,8 +156,8 @@ Showtime Management is **implemented & verified** (December 30, 2026).
 6. Develop cinema, hall, and seat management *(cinemas, halls with hall-level seat types, and seat management are completed & verified; seat management verified December 29, 2026)*.
 7. Develop showtime management *(completed & verified December 30, 2026)*.
 8. Develop seat selection *(foundation & automated tests completed January 1, 2027 — Customer Showtime Browsing and Seat Selection UI/JS browser-tested; final UI redesign deferred until backend is complete)*.
-9. Develop ticket booking *(in progress January 1, 2027 — `expires_at`, `BookingController::store()`, Demo Payment Page, countdown, and expiration handling complete; **Demo Payment Success & Failure** partially implemented locally [uncommitted, untested]; flash-message banners, double-submit/expiration button disabling, and tests remain pending)*.
-10. Develop Digital Ticket (with QR code), My Tickets, QR Scan Simulation, and booking history *(approved January 1, 2027 — prep only [`qr_token`/`collected_at` migration/model and `defectivecode/qrcode` `5.0.0`]; features not yet implemented)*.
+9. Develop ticket booking *(**completed & verified January 1, 2027** — `expires_at`, `BookingController::store()`, Demo Payment Page, countdown, expiration handling, and **Demo Payment Success & Failure** complete; **`101` tests passed, `540` assertions**, live Chrome & `npm run build` passed; no real payment integration)*.
+10. Develop Digital Ticket (with QR code), My Tickets, QR Scan Simulation, and booking history *(next stage — **NOT STARTED**; prep only committed in `554450c`: `qr_token`/`collected_at` migration/model and `defectivecode/qrcode` `5.0.0`)*.
 11. Test the complete system.
 
 ## 9. Development Rules

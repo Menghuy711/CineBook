@@ -12,6 +12,16 @@
     </div>
     @endif
 
+    {{-- Payment Error Message --}}
+    @if (session('error'))
+    <div
+        class="mx-auto mb-6 max-w-6xl rounded-lg border border-red-500 bg-red-900/30 px-4 py-3 text-red-300"
+        role="alert"
+        aria-live="assertive">
+        {{ session('error') }}
+    </div>
+    @endif
+
     {{-- Validation Errors --}}
     @if ($errors->any())
     <div class="mx-auto mb-6 max-w-6xl rounded-lg border border-red-500 bg-red-900/30 p-4">
@@ -115,40 +125,40 @@
                         <div class="flex gap-2">
 
                             @for ($seatNumber = 1; $seatNumber <= $maxSeatNumber; $seatNumber++)
-                            @php
-                            $seat = $seatsByNumber->get($seatNumber);
-                            @endphp
+                                @php
+                                $seat=$seatsByNumber->get($seatNumber);
+                                @endphp
 
-                            @if (! $seat)
-                            <span class="h-10 w-10 shrink-0" aria-hidden="true"></span>
-                            @else
-                            @php
-                            $isBooked = $bookedSeatIds->contains($seat->id);
-                            $isInactive = $seat->status !== 'active';
-                            $displayPrice = (float) $seat->seatType->base_price + ($isWeekend ? 1.00 : 0.00);
-                            $formattedPrice = number_format($displayPrice, 2, '.', '');
+                                @if (! $seat)
+                                <span class="h-10 w-10 shrink-0" aria-hidden="true"></span>
+                                @else
+                                @php
+                                $isBooked = $bookedSeatIds->contains($seat->id);
+                                $isInactive = $seat->status !== 'active';
+                                $displayPrice = (float) $seat->seatType->base_price + ($isWeekend ? 1.00 : 0.00);
+                                $formattedPrice = number_format($displayPrice, 2, '.', '');
 
-                            $seatColor = $isBooked
-                            ? 'bg-red-500 cursor-not-allowed'
-                            : ($isInactive
-                            ? 'bg-gray-800 cursor-not-allowed'
-                            : 'bg-gray-700 border border-gray-500 hover:bg-gray-600 cursor-pointer');
-                            @endphp
+                                $seatColor = $isBooked
+                                ? 'bg-red-500 cursor-not-allowed'
+                                : ($isInactive
+                                ? 'bg-gray-800 cursor-not-allowed'
+                                : 'bg-gray-700 border border-gray-500 hover:bg-gray-600 cursor-pointer');
+                                @endphp
 
-                            <button
-                                type="button"
-                                @disabled($isBooked || $isInactive)
-                                data-seat-id="{{ $seat->id }}"
-                                data-seat-name="{{ $seat->seat_row }}{{ $seat->seat_number }}"
-                                data-seat-price="{{ $formattedPrice }}"
-                                data-seat-type="{{ $seat->seatType->name }}"
-                                class="seat-button h-10 w-10 shrink-0 rounded-t-lg text-xs font-semibold transition {{ $seatColor }}"
-                                title="Seat {{ $seat->seat_row }}{{ $seat->seat_number }} - {{ $seat->seatType->name }} (${{ $formattedPrice }})">
-                                {{ $seat->seat_number }}
-                            </button>
-                            @endif
+                                <button
+                                    type="button"
+                                    @disabled($isBooked || $isInactive)
+                                    data-seat-id="{{ $seat->id }}"
+                                    data-seat-name="{{ $seat->seat_row }}{{ $seat->seat_number }}"
+                                    data-seat-price="{{ $formattedPrice }}"
+                                    data-seat-type="{{ $seat->seatType->name }}"
+                                    class="seat-button h-10 w-10 shrink-0 rounded-t-lg text-xs font-semibold transition {{ $seatColor }}"
+                                    title="Seat {{ $seat->seat_row }}{{ $seat->seat_number }} - {{ $seat->seatType->name }} (${{ $formattedPrice }})">
+                                    {{ $seat->seat_number }}
+                                </button>
+                                @endif
 
-                            @endfor
+                                @endfor
 
                         </div>
                     </div>
