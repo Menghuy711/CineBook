@@ -2,7 +2,7 @@
 
 ## Current Stage
 
-**My Tickets Page — COMPLETED** (January 2, 2027) — Authentication, Role Middleware & Dashboards, Movie Management CRUD, Cinema Management CRUD, Hall Management CRUD (including hall-level seat types), Role-Aware Navigation & Super Admin Dashboard, Seat Management, Showtime Management, Timezone (`Asia/Phnom_Penh`), `bookings.expires_at`, Customer Showtime Browsing (`/showtimes`), Seat Selection page & JS, `BookingController::store()`, Demo Payment Page & reservation expiration handling (`9084940`), Demo Payment Success & Failure, Digital Ticket & QR Code Generation, and **My Tickets Page** (`bookings.my-tickets`, **`101` passed, `540` assertions, `0` failures**) are all **complete and verified**. **Next Stage: QR Scan Simulation** *(QR scan validation and ticket collection are **not** completed yet).*
+**Digital Ticket Scan Dialogs and My Tickets Upcoming/History — COMPLETED** (January 2, 2027) — Authentication, Role Middleware & Dashboards, Movie Management CRUD, Cinema Management CRUD, Hall Management CRUD (including hall-level seat types), Role-Aware Navigation & Super Admin Dashboard, Seat Management, Showtime Management, Timezone (`Asia/Phnom_Penh`), `bookings.expires_at`, Customer Showtime Browsing (`/showtimes`), Seat Selection page & JS, `BookingController::store()`, Demo Payment Page & reservation expiration handling (`9084940`), Demo Payment Success & Failure, Digital Ticket & QR Code Generation, and **Digital Ticket Scan Dialogs and My Tickets Upcoming/History** (`collected_at` source of truth, centered modal dialogs, transaction/lock/atomic duplicate-collection protection) are all **complete and verified** in both automated tests (**`112` passed, `625` assertions, `0` failures**; `BookingTest.php`: **`56` passed, `254` assertions**) and live Chrome browser QA (`1440×900` & `390×844`, `0` console errors/warnings, `0` failed requests). **Next Stage: Admin Booking Management.**
 
 **Development Approach:** Build and verify all **backend** logic first with simple functional UI for testing. Frontend/UI redesign is deferred until all backend features are complete.
 
@@ -78,7 +78,7 @@
 
 ## Next Main Goal
 
-**QR Scan Simulation** — followed by **Ticket Collection Validation and Testing** → **Admin Booking Management** → **Super Admin Account Management** → **Final UI Redesign**.
+**Admin Booking Management** — followed by **Super Admin Account Management** → **Final UI Redesign**.
 
 ### Completed: Seat Management (December 29, 2026)
 
@@ -152,19 +152,19 @@
 - **Verification:** `php -l BookingController.php`, `route:list` middleware checks, `php artisan view:cache`, **`php artisan test`: 101 passed, 540 assertions, 0 failures** (`789 ms`), and manual Customer A / Customer B verification passed.
 - **Optional non-blocking polish:** Display `session('success')` and format `start_time` as `h:i A` on `ticket.blade.php`; add `@section('title')` & **Back to Dashboard** link on `index.blade.php`; add **My Tickets** link on `ticket.blade.php`; add automated feature tests for `/my-tickets` and `/bookings/{booking}/ticket`.
 
+### Completed: Digital Ticket Scan Dialogs and My Tickets Upcoming/History (January 2, 2027)
+- **Scan Result Dialogs (`resources/views/customer/bookings/ticket.blade.php`):** Centered native HTML `<dialog>` modals styled with Tailwind CSS 4 (dark overlay, responsive mobile/desktop, zero JS libraries). **Failed Scan** shows *"QR Scan Failed"* / *"Your ticket is still valid. It has not been collected. Please try again."* with **X** and **Try Again** buttons and never updates `collected_at`. **Successful Scan** commits `collected_at` first inside a transaction, then shows *"Ticket Collected Successfully!"* / *"Your ticket has been collected successfully."* with **X** (keeps ticket collected) and **Done** (redirects to `route('bookings.my-tickets')`), and hides the scan buttons. Payment confirmation keeps `session('success')` so it never triggers the collection modal.
+- **Collection Security (`app/Http/Controllers/BookingController.php`):** Both `scanSuccess()` and `scanFail()` enforce `auth` + `role:customer`, ownership (`403`), `confirmed`/`paid`/non-empty `qr_token` (`404`), and `DB::transaction()` with `lockForUpdate()`. `scanSuccess()` also uses an atomic conditional `update()` (`whereNull('collected_at')`) so duplicate or concurrent collection is blocked.
+- **My Tickets Categories (`BookingController::myTickets()`, `resources/views/customer/bookings/index.blade.php`):** Uses `collected_at` as the source of truth (no new DB column): **Upcoming** (`collected_at IS NULL`) and **History** (`collected_at IS NOT NULL`) with accessible tabs, count badges, keyboard navigation, responsive ticket cards, **No Upcoming Tickets** / **No Ticket History** empty states, `@section('title')`, and **Browse Showtimes** / **Back to Dashboard** links.
+- **Automated Verification:** `php artisan test tests/Feature/BookingTest.php` (**`56` passed, `254` assertions**), `php artisan test` (**`112` passed, `625` assertions, `0` failures**), `php -l BookingController.php`, `route:list` middleware checks, `php artisan view:cache`, and `npm run build` (`92 ms`).
+- **Live Browser QA (`http://127.0.0.1:8000`, Chrome):** Failed Scan dialog, Successful Scan dialog, **X** close behavior, **Try Again** behavior, **Done** redirect to `/my-tickets`, Upcoming/History filtering, **Upcoming** empty state (**"No Upcoming Tickets"**), refresh persistence, and responsive layouts (`1440×900` & `390×844`) all **PASS** with `0` console errors, `0` warnings, and `0` failed network requests. *(Limitations: cross-customer access and duplicate POST replay were covered by PHPUnit rather than repeated in the browser; real phone touch testing is still recommended; the **No Ticket History** empty state was covered by PHPUnit because four collected tickets existed.)*
+
 ### Remaining Work (In Order — Backend First, Simple Test UI)
-1. **QR Scan Simulation (Next Task — NOT STARTED):**
-   - Display two simple buttons below the Digital Ticket:
-     - **Successful Scan:** verifies the ticket and marks it as **collected**.
-     - **Failed Scan:** displays an error message while leaving the ticket **valid and uncollected**.
-   - Scope limitations: simulated via website buttons only — no physical e-ticket machine, physical QR scanner, or printer integration.
-2. **Ticket Collection Validation and Testing (Not Yet Implemented):**
-   - Prevent a ticket from being collected more than once.
-   - Validate ticket ownership/status and cover the full Demo Payment → Digital Ticket → QR Scan Simulation flow with automated and browser tests.
-3. **Admin Booking Management.**
-4. **Super Admin Account Management.**
-5. **Final UI Redesign** (deferred until all backend features are complete).
-6. **Optional follow-ups (separate from core stages):** minor blank-line/wording cleanup, empty-state/visual browser checks for Movies & Cinemas, empty-hall seat map message, friendly redirect when expired booking's showtime has already started/been cancelled, dedicated automated feature tests for Movies/Cinemas/My Tickets/Digital Ticket, ticket & My Tickets polish items above, and optional Showtime logic enhancements (movie-duration conflict re-check, `> 24h` window, past-date/operating-hours rules).
+1. **Admin Booking Management (Next Main Task — NOT STARTED):**
+   - View and manage customer bookings, including cancelling confirmed bookings when necessary (releasing seats while preserving history).
+2. **Super Admin Account Management.**
+3. **Final UI Redesign** (deferred until all backend features are complete).
+4. **Optional follow-ups (separate from core stages):** real phone touch check for My Tickets tabs, minor blank-line/wording cleanup, empty-state/visual browser checks for Movies & Cinemas, empty-hall seat map message, friendly redirect when expired booking's showtime has already started/been cancelled, dedicated automated feature tests for Movies/Cinemas, and optional Showtime logic enhancements (movie-duration conflict re-check, `> 24h` window, past-date/operating-hours rules).
 
 ### Approved Booking & Payment Status Mapping (Reference)
 

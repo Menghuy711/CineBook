@@ -70,6 +70,14 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::get('/bookings/{booking}/ticket', [BookingController::class, 'showTicket'])
         ->name('bookings.ticket');
 
+    // QR Scan Simulation - Successful Scan
+    Route::post('/bookings/{booking}/ticket/scan-success', [BookingController::class, 'scanSuccess'])
+        ->name('bookings.ticket.scan-success');
+
+    // QR Scan Simulation - Failed Scan
+    Route::post('/bookings/{booking}/ticket/scan-fail', [BookingController::class, 'scanFail'])
+        ->name('bookings.ticket.scan-fail');
+
     // My Tickets
     Route::get('/my-tickets', [BookingController::class, 'myTickets'])
         ->name('bookings.my-tickets');

@@ -39,7 +39,7 @@ All three roles share one `users` table and one login page. After login, Laravel
 - Select multiple available seats.
 - Temporarily reserve selected seats for 10 minutes while completing checkout *(implemented & tested — `expires_at`, `store()`, `showPayment()`, `expire()`, and countdown JS complete)*.
 - Book movie tickets and complete simulated (demo) payment *(completed & verified January 1, 2027)*.
-- View Digital Tickets (with unique QR code) and **My Tickets** *(completed & verified January 2, 2027; simulated QR scan collection **not yet implemented**)*.
+- View Digital Tickets (with unique QR code), browse **My Tickets** split into **Upcoming** (`collected_at IS NULL`) and **History** (`collected_at IS NOT NULL`) tabs, and use simulated QR scan collection dialogs *(completed & verified January 2, 2027)*.
 
 ### Admin
 - Log in to the Admin dashboard.
@@ -56,7 +56,7 @@ All three roles share one `users` table and one login page. After login, Laravel
 
 ## 6. Current Development Progress
 
-**Current Stage:** My Tickets Page COMPLETED (January 2, 2027) — Showtime Management, `Admin/SeatController.php` expired-pending booking check (`86cde61`), Customer Showtime Browsing (`/showtimes`), `Asia/Phnom_Penh` timezone, `expires_at`, Seat Selection UI/JS, Demo Payment Page & reservation expiration handling (`9084940`), **Demo Payment Success & Failure**, **Digital Ticket & QR Code Generation** (manually verified with MySQL & iPhone camera scan), and **My Tickets Page** (`bookings.my-tickets`) are all complete and verified (**`101` tests passed, `540` assertions, `0` failures**). **Next Stage:** **QR Scan Simulation** *(QR Scan Simulation, Ticket Collection Validation & Testing, Admin booking management, and Super Admin account management remain pending).*
+**Current Stage:** Digital Ticket Scan Dialogs and My Tickets Upcoming/History COMPLETED (January 2, 2027) — Showtime Management, `Admin/SeatController.php` expired-pending booking check (`86cde61`), Customer Showtime Browsing (`/showtimes`), `Asia/Phnom_Penh` timezone, `expires_at`, Seat Selection UI/JS, Demo Payment Page & reservation expiration handling (`9084940`), **Demo Payment Success & Failure**, **Digital Ticket & QR Code Generation** (manually verified with MySQL & iPhone camera scan), and **Digital Ticket Scan Dialogs and My Tickets Upcoming/History** (`bookings.my-tickets`, centered modal dialogs with transaction/lock/atomic duplicate-collection protection) are all complete and verified in both automated tests (**`112` tests passed, `625` assertions, `0` failures**) and live Chrome browser QA (`1440×900` & `390×844`, `0` console errors/warnings, `0` failed requests). **Next Stage:** **Admin Booking Management** *(Admin booking management, Super Admin account management, and final UI redesign remain pending).*
 
 ### Completed
 - Project planning, requirements, and system rules (`PROJECT_CONTEXT.md`, `DEVELOPMENT_RULES.md`, `SYSTEM_REQUIREMENTS.md`).
@@ -83,21 +83,19 @@ All three roles share one `users` table and one login page. After login, Laravel
 - Timezone (`Asia/Phnom_Penh`), Customer Showtime Browsing (`/showtimes`), `bookings.expires_at` migration/model, Seat Selection UI/JS, `Admin/SeatController.php` expired-pending check (`86cde61`), `BookingTest` (`f159a61`), Demo Payment Page (`payment.blade.php` with movie poster + `🎬` fallback, static ABA KHQR image, countdown, disclaimer), and reservation expiration handling (`showPayment()`, `expire()`, error/retry JS; `9084940`; desktop & mobile browser visual test passed).
 - **Demo Payment Success & Failure completed and verified** (January 1, 2027): `POST /bookings/{booking}/pay` (`bookings.pay`), `POST /bookings/{booking}/fail` (`bookings.fail`), ownership/guest/duplicate/expired protection, button disabling, flash notifications, live Chrome verification, and `npm run build` passed.
 - **Digital Ticket & QR Code Generation completed and manually verified** (January 2, 2027): `bookings.ticket`, `BookingController::showTicket()`, ownership & `confirmed`/`paid` checks, `resources/views/customer/bookings/ticket.blade.php`, redirect after successful demo payment, unique UUID `qr_token`, SVG QR rendering via `defectivecode/qrcode` `5.0.0`, MySQL check, and iPhone camera QR scan match.
-- **My Tickets Page completed and verified** (January 2, 2027): `GET /my-tickets` (`bookings.my-tickets`) inside `['auth', 'role:customer']`, `BookingController::myTickets()` (`Auth::id()`, `confirmed`, `paid`, `whereNotNull('qr_token')`, eager-loaded relationships, `latest()`), `resources/views/customer/bookings/index.blade.php`, **My Tickets** dashboard link, manual Customer A / Customer B verification, and 2 stale redirect assertions fixed in `tests/Feature/BookingTest.php` (**`101` passed, `540` assertions, `0` failures**).
+- **Digital Ticket Scan Dialogs and My Tickets Upcoming/History completed and verified** (January 2, 2027): `GET /my-tickets` (`bookings.my-tickets`) separates valid customer tickets into **Upcoming** (`collected_at IS NULL`) and **History** (`collected_at IS NOT NULL`) tabs in `resources/views/customer/bookings/index.blade.php` with empty states and responsive Tailwind CSS 4 ticket cards; `POST /bookings/{booking}/ticket/scan-success` and `scan-fail` display centered native `<dialog>` modals (with **X** / **Try Again** / **Done** actions), never mutate `collected_at` on failed scan, and prevent duplicate/concurrent collection via `DB::transaction()`, `lockForUpdate()`, and an atomic `whereNull('collected_at')` update (**`112` passed, `625` assertions, `0` failures**; live Chrome QA passed at `1440×900` & `390×844`).
 
 ### Not Yet Completed
-- **QR Scan Simulation** and **Ticket Collection Validation & Testing** (next stages).
-- Admin booking management/cancellation and Super Admin account management.
+- **Admin booking management/cancellation** and **Super Admin account management**.
 - Final frontend/UI redesign (deferred until all backend features are complete).
-- Minor non-blocking follow-ups: optional ticket & My Tickets polish (`session('success')` and `h:i A` time formatting on `ticket.blade.php`, `@section('title')` & **Back to Dashboard** on `index.blade.php`, **My Tickets** link on `ticket.blade.php`), Movie & Cinema empty-state live checks, remaining Hall index/delete browser checks, minor styling/accessibility/pluralization polish, and dedicated automated feature tests for Movies, Cinemas, My Tickets, and Digital Ticket.
+- Minor non-blocking follow-ups: real phone touch check for My Tickets tabs, Movie & Cinema empty-state live checks, remaining Hall index/delete browser checks, minor styling/accessibility/pluralization polish, and dedicated automated feature tests for Movies and Cinemas.
 - Expanded automated test coverage for remaining authentication/role scenarios and final end-to-end testing.
 
 ## 7. Upcoming Development Tasks
 
-1. **QR Scan Simulation** (two buttons below the Digital Ticket: **Successful Scan** and **Failed Scan**).
-2. **Ticket Collection Validation and Testing** (prevent duplicate collection and test the full flow).
-3. Admin booking management and Super Admin account management.
-4. Final UI redesign, expanded automated tests, and final end-to-end testing.
+1. **Admin Booking Management** (view and manage bookings, including cancelling confirmed bookings and releasing seats).
+2. **Super Admin Account Management** (create, view, edit, and deactivate Admin accounts).
+3. Final UI redesign, expanded automated tests, and final end-to-end testing.
 
 ## Developer
 

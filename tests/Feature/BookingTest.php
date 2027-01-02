@@ -1602,4 +1602,366 @@ class BookingTest extends TestCase
             'seat_id' => $seat->id,
         ]);
     }
+
+    // ==========================================
+    // 10. DIGITAL TICKET & QR SCAN SIMULATION TESTS
+    // ==========================================
+
+    /**
+     * Create a confirmed, paid booking with a QR token.
+     */
+    private function createIssuedTicket(
+        Showtime $showtime,
+        User $customer,
+        Seat $seat,
+        ?Carbon $collectedAt = null,
+        ?string $qrToken = null
+    ): Booking {
+        $booking = $this->reserveSeat(
+            $showtime,
+            $customer,
+            $seat,
+            'confirmed',
+            Carbon::now()->addMinutes(10)
+        );
+
+        $booking->update([
+            'payment_status' => 'paid',
+            'qr_token' => $qrToken ?? (string) \Illuminate\Support\Str::uuid(),
+            'collected_at' => $collectedAt,
+        ]);
+
+        return $booking->fresh();
+    }
+
+    public function test_failed_scan_shows_error_dialog_and_does_not_collect_ticket(): void
+    {
+        $customer = $this->createUserWithRole('customer');
+        $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
+        $hall = $this->createHall($cinema, $seatType);
+        $movie = $this->createMovie();
+        $showtime = $this->createShowtime($movie, $hall);
+        $seat = $this->createSeat($hall, $seatType);
+
+        $booking = $this->createIssuedTicket($showtime, $customer, $seat);
+
+        $response = $this->actingAs($customer)
+            ->followingRedirects()
+            ->post(route('bookings.ticket.scan-fail', $booking));
+
+        $response->assertOk()
+            ->assertViewIs('customer.bookings.ticket')
+            ->assertSee('QR Scan Failed')
+            ->assertSee('Your ticket is still valid. It has not been collected. Please try again.')
+            ->assertSee('Try Again')
+            ->assertSee('data-close-dialog', false)
+            ->assertSee('Not Collected')
+            ->assertSee('Successful Scan')
+            ->assertSee('Failed Scan')
+            ->assertSee('<svg', false);
+
+        $booking->refresh();
+        $this->assertNull($booking->collected_at);
+    }
+
+    public function test_failed_scan_sets_session_flag_and_redirects_to_digital_ticket(): void
+    {
+        $customer = $this->createUserWithRole('customer');
+        $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
+        $hall = $this->createHall($cinema, $seatType);
+        $movie = $this->createMovie();
+        $showtime = $this->createShowtime($movie, $hall);
+        $seat = $this->createSeat($hall, $seatType);
+
+        $booking = $this->createIssuedTicket($showtime, $customer, $seat);
+
+        $response = $this->actingAs($customer)
+            ->post(route('bookings.ticket.scan-fail', $booking));
+
+        $response->assertRedirect(route('bookings.ticket', $booking))
+            ->assertSessionHas('scan_dialog', 'failed')
+            ->assertSessionMissing('success')
+            ->assertSessionMissing('error');
+
+        $this->assertNull($booking->fresh()->collected_at);
+    }
+
+    public function test_successful_scan_saves_collected_at_and_shows_success_dialog(): void
+    {
+        $customer = $this->createUserWithRole('customer');
+        $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
+        $hall = $this->createHall($cinema, $seatType);
+        $movie = $this->createMovie();
+        $showtime = $this->createShowtime($movie, $hall);
+        $seat = $this->createSeat($hall, $seatType);
+
+        $booking = $this->createIssuedTicket($showtime, $customer, $seat);
+
+        $this->assertNull($booking->collected_at);
+
+        $response = $this->actingAs($customer)
+            ->post(route('bookings.ticket.scan-success', $booking));
+
+        $response->assertRedirect(route('bookings.ticket', $booking))
+            ->assertSessionHas('scan_dialog', 'success')
+            ->assertSessionMissing('success')
+            ->assertSessionMissing('error');
+
+        $booking->refresh();
+        $this->assertNotNull($booking->collected_at);
+
+        $ticketResponse = $this->actingAs($customer)
+            ->withSession(['scan_dialog' => 'success'])
+            ->get(route('bookings.ticket', $booking));
+
+        $ticketResponse->assertOk()
+            ->assertSee('Ticket Collected Successfully!')
+            ->assertSee('Your ticket has been collected successfully.')
+            ->assertSee('Done')
+            ->assertSee('href="' . route('bookings.my-tickets') . '"', false)
+            ->assertSee('data-close-dialog', false)
+            ->assertSee('Collected')
+            ->assertDontSee('Successful Scan')
+            ->assertDontSee('Failed Scan');
+    }
+
+    public function test_already_collected_ticket_cannot_be_collected_again(): void
+    {
+        $customer = $this->createUserWithRole('customer');
+        $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
+        $hall = $this->createHall($cinema, $seatType);
+        $movie = $this->createMovie();
+        $showtime = $this->createShowtime($movie, $hall);
+        $seat = $this->createSeat($hall, $seatType);
+
+        $originalCollectedAt = Carbon::now()->subMinutes(15)->startOfSecond();
+        $booking = $this->createIssuedTicket($showtime, $customer, $seat, $originalCollectedAt);
+
+        $response = $this->actingAs($customer)
+            ->post(route('bookings.ticket.scan-success', $booking));
+
+        $response->assertRedirect(route('bookings.ticket', $booking))
+            ->assertSessionHas('error', 'This ticket has already been collected.')
+            ->assertSessionMissing('scan_dialog');
+
+        $booking->refresh();
+        $this->assertTrue($originalCollectedAt->equalTo($booking->collected_at));
+    }
+
+    public function test_failed_scan_on_already_collected_ticket_does_not_show_uncollected_dialog(): void
+    {
+        $customer = $this->createUserWithRole('customer');
+        $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
+        $hall = $this->createHall($cinema, $seatType);
+        $movie = $this->createMovie();
+        $showtime = $this->createShowtime($movie, $hall);
+        $seat = $this->createSeat($hall, $seatType);
+
+        $originalCollectedAt = Carbon::now()->subMinutes(10)->startOfSecond();
+        $booking = $this->createIssuedTicket($showtime, $customer, $seat, $originalCollectedAt);
+
+        $response = $this->actingAs($customer)
+            ->post(route('bookings.ticket.scan-fail', $booking));
+
+        $response->assertRedirect(route('bookings.ticket', $booking))
+            ->assertSessionHas('error', 'This ticket has already been collected.')
+            ->assertSessionMissing('scan_dialog');
+
+        $this->assertTrue($originalCollectedAt->equalTo($booking->fresh()->collected_at));
+    }
+
+    public function test_payment_redirect_does_not_show_ticket_collected_dialog(): void
+    {
+        $customer = $this->createUserWithRole('customer');
+        $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
+        $hall = $this->createHall($cinema, $seatType);
+        $movie = $this->createMovie();
+        $showtime = $this->createShowtime($movie, $hall);
+        $seat = $this->createSeat($hall, $seatType);
+
+        $booking = $this->reserveSeat(
+            $showtime,
+            $customer,
+            $seat,
+            'pending',
+            Carbon::now()->addMinutes(10)
+        );
+
+        $response = $this->actingAs($customer)
+            ->followingRedirects()
+            ->post(route('bookings.pay', $booking));
+
+        $response->assertOk()
+            ->assertSee('Demo payment successful! Your booking is confirmed.')
+            ->assertDontSee('Ticket Collected Successfully!')
+            ->assertSee('Successful Scan')
+            ->assertSee('Failed Scan');
+    }
+
+    public function test_customer_cannot_scan_or_view_another_customers_ticket(): void
+    {
+        $customerA = $this->createUserWithRole('customer');
+        $customerB = $this->createUserWithRole('customer');
+        $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
+        $hall = $this->createHall($cinema, $seatType);
+        $movie = $this->createMovie();
+        $showtime = $this->createShowtime($movie, $hall);
+        $seat = $this->createSeat($hall, $seatType);
+
+        $booking = $this->createIssuedTicket($showtime, $customerA, $seat);
+
+        $this->actingAs($customerB)
+            ->get(route('bookings.ticket', $booking))
+            ->assertForbidden();
+
+        $this->actingAs($customerB)
+            ->post(route('bookings.ticket.scan-success', $booking))
+            ->assertForbidden();
+
+        $this->actingAs($customerB)
+            ->post(route('bookings.ticket.scan-fail', $booking))
+            ->assertForbidden();
+
+        $this->assertNull($booking->fresh()->collected_at);
+    }
+
+    public function test_guest_and_admin_cannot_access_protected_ticket_routes(): void
+    {
+        $customer = $this->createUserWithRole('customer');
+        $admin = $this->createUserWithRole('admin');
+        $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
+        $hall = $this->createHall($cinema, $seatType);
+        $movie = $this->createMovie();
+        $showtime = $this->createShowtime($movie, $hall);
+        $seat = $this->createSeat($hall, $seatType);
+
+        $booking = $this->createIssuedTicket($showtime, $customer, $seat);
+
+        $this->get(route('bookings.my-tickets'))->assertRedirect(route('login'));
+        $this->get(route('bookings.ticket', $booking))->assertRedirect(route('login'));
+        $this->post(route('bookings.ticket.scan-success', $booking))->assertRedirect(route('login'));
+        $this->post(route('bookings.ticket.scan-fail', $booking))->assertRedirect(route('login'));
+
+        $this->actingAs($admin)->get(route('bookings.my-tickets'))->assertForbidden();
+        $this->actingAs($admin)->get(route('bookings.ticket', $booking))->assertForbidden();
+        $this->actingAs($admin)->post(route('bookings.ticket.scan-success', $booking))->assertForbidden();
+        $this->actingAs($admin)->post(route('bookings.ticket.scan-fail', $booking))->assertForbidden();
+
+        $this->assertNull($booking->fresh()->collected_at);
+    }
+
+    public function test_invalid_or_unpaid_bookings_cannot_be_collected(): void
+    {
+        $customer = $this->createUserWithRole('customer');
+        $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
+        $hall = $this->createHall($cinema, $seatType);
+        $movie = $this->createMovie();
+        $showtime = $this->createShowtime($movie, $hall);
+
+        // 1. Pending / unpaid booking
+        $pendingBooking = $this->createBooking($showtime, $customer, 'pending', Carbon::now()->addMinutes(10));
+        $this->actingAs($customer)
+            ->post(route('bookings.ticket.scan-success', $pendingBooking))
+            ->assertNotFound();
+        $this->assertNull($pendingBooking->fresh()->collected_at);
+
+        // 2. Cancelled / failed payment booking
+        $cancelledBooking = $this->createBooking($showtime, $customer, 'cancelled', Carbon::now()->addMinutes(10));
+        $cancelledBooking->update(['payment_status' => 'failed']);
+        $this->actingAs($customer)
+            ->post(route('bookings.ticket.scan-success', $cancelledBooking))
+            ->assertNotFound();
+        $this->assertNull($cancelledBooking->fresh()->collected_at);
+
+        // 3. Confirmed & paid booking WITHOUT qr_token
+        $noTokenBooking = $this->createBooking($showtime, $customer, 'confirmed', Carbon::now()->addMinutes(10));
+        $noTokenBooking->update(['payment_status' => 'paid', 'qr_token' => null]);
+        $this->actingAs($customer)
+            ->post(route('bookings.ticket.scan-success', $noTokenBooking))
+            ->assertNotFound();
+        $this->assertNull($noTokenBooking->fresh()->collected_at);
+
+        // 4. Expired booking
+        $expiredBooking = $this->createBooking($showtime, $customer, 'expired', Carbon::now()->subMinute());
+        $this->actingAs($customer)
+            ->post(route('bookings.ticket.scan-success', $expiredBooking))
+            ->assertNotFound();
+        $this->assertNull($expiredBooking->fresh()->collected_at);
+    }
+
+    // ==========================================
+    // 11. MY TICKETS CATEGORY TESTS
+    // ==========================================
+
+    public function test_my_tickets_separates_upcoming_and_history_using_collected_at(): void
+    {
+        $customer = $this->createUserWithRole('customer');
+        $otherCustomer = $this->createUserWithRole('customer');
+        $cinema = $this->createCinema();
+        $seatType = $this->createSeatType();
+        $hall = $this->createHall($cinema, $seatType);
+
+        $upcomingMovie = $this->createMovie('Dune Part Two');
+        $historyMovie = $this->createMovie('Oppenheimer');
+        $otherMovie = $this->createMovie('Secret Movie');
+
+        $showtime = $this->createShowtime($upcomingMovie, $hall);
+        $historyShowtime = $this->createShowtime($historyMovie, $hall, today()->addDays(3)->toDateString());
+        $otherShowtime = $this->createShowtime($otherMovie, $hall, today()->addDays(4)->toDateString());
+
+        $seat1 = $this->createSeat($hall, $seatType, 'A', 1);
+        $seat2 = $this->createSeat($hall, $seatType, 'A', 2);
+        $seat3 = $this->createSeat($hall, $seatType, 'A', 3);
+
+        $upcomingBooking = $this->createIssuedTicket($showtime, $customer, $seat1, null);
+        $historyBooking = $this->createIssuedTicket($historyShowtime, $customer, $seat2, Carbon::now()->subHour());
+        $otherBooking = $this->createIssuedTicket($otherShowtime, $otherCustomer, $seat3, null);
+
+        // Unpaid booking must not appear in either category.
+        $pendingBooking = $this->createBooking($showtime, $customer, 'pending', Carbon::now()->addMinutes(10));
+
+        $response = $this->actingAs($customer)
+            ->get(route('bookings.my-tickets'));
+
+        $response->assertOk()
+            ->assertViewIs('customer.bookings.index')
+            ->assertViewHas('upcomingTickets', function ($tickets) use ($upcomingBooking, $historyBooking, $otherBooking, $pendingBooking) {
+                return $tickets->contains('id', $upcomingBooking->id)
+                    && ! $tickets->contains('id', $historyBooking->id)
+                    && ! $tickets->contains('id', $otherBooking->id)
+                    && ! $tickets->contains('id', $pendingBooking->id);
+            })
+            ->assertViewHas('historyTickets', function ($tickets) use ($upcomingBooking, $historyBooking, $otherBooking, $pendingBooking) {
+                return $tickets->contains('id', $historyBooking->id)
+                    && ! $tickets->contains('id', $upcomingBooking->id)
+                    && ! $tickets->contains('id', $otherBooking->id)
+                    && ! $tickets->contains('id', $pendingBooking->id);
+            })
+            ->assertSee('Upcoming')
+            ->assertSee('History')
+            ->assertSee('Dune Part Two')
+            ->assertSee('Oppenheimer')
+            ->assertDontSee('Secret Movie');
+    }
+
+    public function test_my_tickets_shows_empty_states_when_categories_are_empty(): void
+    {
+        $customer = $this->createUserWithRole('customer');
+
+        $response = $this->actingAs($customer)
+            ->get(route('bookings.my-tickets'));
+
+        $response->assertOk()
+            ->assertSee('No Upcoming Tickets')
+            ->assertSee('No Ticket History');
+    }
 }

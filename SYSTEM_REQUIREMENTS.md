@@ -399,7 +399,7 @@ Approved prices:
 
 ## 9. Booking Process
 
-The agreed customer booking process (steps 1–8, 10, and 11 are **completed and tested** as of January 1, 2027; step 9's **Digital Ticket & unique QR code** page is **not yet implemented** — successful demo payments currently redirect temporarily to `customer.dashboard`):
+The agreed customer booking process (all steps 1–11 are **completed and verified** as of January 2, 2027, including Digital Ticket, unique QR code, My Tickets Upcoming/History tabs, and QR Scan Simulation):
 
 1. Customer selects a movie.
 2. Customer selects a cinema and showtime.
@@ -511,7 +511,7 @@ Two buttons:
 
 ## 12. Digital Ticket & QR Scan Simulation
 
-*(Approved January 1, 2027 — Not Yet Implemented. This workflow supersedes the earlier standalone "Digital Booking Receipt" page description.)*
+*(Completed & verified January 2, 2027 — automated tests and live Chrome browser QA passed. This workflow supersedes the earlier standalone "Digital Booking Receipt" page description.)*
 
 After successful demo payment, the system redirects the customer to a **Digital Ticket** page on the website.
 
@@ -531,16 +531,19 @@ After successful demo payment, the system redirects the customer to a **Digital 
 
 The Digital Ticket must clearly state that no real payment was made.
 
-Customers can view their tickets later through the **My Tickets** page (and booking history).
+Customers can view their tickets later through the **My Tickets** page, organized into two tabs using `bookings.collected_at` as the source of truth:
+- **Upcoming (`collected_at IS NULL`):** Confirmed, paid bookings with a QR token that have not been collected yet (empty state: **"No Upcoming Tickets"**).
+- **History (`collected_at IS NOT NULL`):** Confirmed, paid bookings with a QR token that have already been collected, labeled **Collected** (empty state: **"No Ticket History"**).
 
 ### QR Scan Simulation
-Below the Digital Ticket, display two simple simulation buttons:
-- **Successful Scan:** Verifies the ticket and marks it as **collected**.
-- **Failed Scan:** Displays an error message while leaving the ticket **valid and uncollected**.
+Below the Digital Ticket (only while uncollected), display two simple simulation buttons:
+- **Successful Scan:** Validates and marks the ticket as **collected** (`collected_at = now()`), then redirects back to the Digital Ticket page and shows a centered **"Ticket Collected Successfully!"** dialog (**X** closes without undoing collection; **Done** redirects to **My Tickets**).
+- **Failed Scan:** Never modifies `collected_at`, redirects back to the Digital Ticket page, and shows a centered **"QR Scan Failed"** dialog (*"Your ticket is still valid. It has not been collected. Please try again."*) with **X** and **Try Again** buttons, leaving the ticket **Not Collected**, QR code visible, and both scan buttons available.
 
 ### Ticket Collection Validation Rules
-- Prevent a ticket from being collected more than once.
-- Only valid, confirmed/paid, uncollected tickets may be marked as collected.
+- Prevent a ticket from being collected more than once (enforced with `DB::transaction()`, `lockForUpdate()`, and an atomic conditional `whereNull('collected_at')` update).
+- Only valid, confirmed/paid, uncollected tickets owned by the authenticated customer with a non-empty QR token may be marked as collected.
+- Already-collected scan attempts return an error notice without changing `collected_at` or showing the uncollected error dialog.
 - Keep all ticket, booking, and booking-seat records for history.
 
 ### Scope Limitations

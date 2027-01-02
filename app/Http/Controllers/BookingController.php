@@ -438,8 +438,8 @@ class BookingController extends Controller
 
     public function myTickets(): View
     {
-        // Get only the logged-in customer's confirmed and paid bookings.
-        $bookings = Booking::where('user_id', Auth::id())
+        // Base query: only the logged-in customer's confirmed, paid bookings with a QR token.
+        $baseQuery = Booking::where('user_id', Auth::id())
             ->where('booking_status', 'confirmed')
             ->where('payment_status', 'paid')
             ->whereNotNull('qr_token')
@@ -447,11 +447,22 @@ class BookingController extends Controller
                 'showtime.movie',
                 'showtime.hall.cinema',
                 'bookingSeats.seat',
-            ])
+            ]);
+
+        // Upcoming tickets have not been collected yet (collected_at IS NULL).
+        $upcomingTickets = (clone $baseQuery)
+            ->whereNull('collected_at')
             ->latest()
             ->get();
 
-        return view('customer.bookings.index', compact('bookings'));
+        // History tickets have already been collected (collected_at IS NOT NULL).
+        $historyTickets = (clone $baseQuery)
+            ->whereNotNull('collected_at')
+            ->orderByDesc('collected_at')
+            ->latest('id')
+            ->get();
+
+        return view('customer.bookings.index', compact('upcomingTickets', 'historyTickets'));
     }
 
     public function showTicket(Booking $booking): View
@@ -462,15 +473,13 @@ class BookingController extends Controller
             403
         );
 
-        // Only confirmed and paid bookings can display a ticket.
+        // Only confirmed and paid bookings with a QR token can display a ticket.
         abort_unless(
             $booking->booking_status === 'confirmed' &&
-                $booking->payment_status === 'paid',
+                $booking->payment_status === 'paid' &&
+                ! empty($booking->qr_token),
             404
         );
-
-        // Make sure the booking has a QR token.
-        abort_unless($booking->qr_token, 404);
 
         // Load all information needed for the digital ticket.
         $booking->load([
@@ -485,5 +494,115 @@ class BookingController extends Controller
             ->generate($booking->qr_token);
 
         return view('customer.bookings.ticket', compact('booking', 'qrCode'));
+    }
+
+
+    public function scanSuccess(Booking $booking): RedirectResponse
+    {
+        // Make sure the logged-in customer owns this booking.
+        abort_unless(
+            (int) $booking->user_id === (int) Auth::id(),
+            403
+        );
+
+        // Safely process the ticket collection inside a transaction.
+        $alreadyCollected = DB::transaction(function () use ($booking) {
+
+            // Lock the booking row to prevent simultaneous collection.
+            $lockedBooking = Booking::whereKey($booking->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Re-check ownership using the latest database values.
+            abort_unless(
+                (int) $lockedBooking->user_id === (int) Auth::id(),
+                403
+            );
+
+            // Only confirmed and paid bookings with a QR token are valid.
+            abort_unless(
+                $lockedBooking->booking_status === 'confirmed' &&
+                    $lockedBooking->payment_status === 'paid' &&
+                    ! empty($lockedBooking->qr_token),
+                404
+            );
+
+            // Prevent collecting the same ticket more than once.
+            if ($lockedBooking->collected_at !== null) {
+                return true;
+            }
+
+            // Atomically mark the ticket as collected only if it is still valid and uncollected.
+            $updated = Booking::whereKey($lockedBooking->id)
+                ->where('user_id', Auth::id())
+                ->where('booking_status', 'confirmed')
+                ->where('payment_status', 'paid')
+                ->whereNotNull('qr_token')
+                ->whereNull('collected_at')
+                ->update([
+                    'collected_at' => now(),
+                ]);
+
+            return $updated === 0;
+        });
+
+        // Display an error if the ticket was already collected.
+        if ($alreadyCollected) {
+            return redirect()
+                ->route('bookings.ticket', $booking)
+                ->with('error', 'This ticket has already been collected.');
+        }
+
+        // Redirect back and trigger the centered success dialog.
+        return redirect()
+            ->route('bookings.ticket', $booking)
+            ->with('scan_dialog', 'success');
+    }
+
+
+    public function scanFail(Booking $booking): RedirectResponse
+    {
+        // Make sure the logged-in customer owns this booking.
+        abort_unless(
+            (int) $booking->user_id === (int) Auth::id(),
+            403
+        );
+
+        // Check the ticket safely inside a transaction.
+        $alreadyCollected = DB::transaction(function () use ($booking) {
+
+            // Lock the booking row while checking its status.
+            $lockedBooking = Booking::whereKey($booking->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Re-check ownership using the latest database values.
+            abort_unless(
+                (int) $lockedBooking->user_id === (int) Auth::id(),
+                403
+            );
+
+            // Only confirmed and paid bookings with a QR token are valid.
+            abort_unless(
+                $lockedBooking->booking_status === 'confirmed' &&
+                    $lockedBooking->payment_status === 'paid' &&
+                    ! empty($lockedBooking->qr_token),
+                404
+            );
+
+            // Check whether the ticket has already been collected.
+            return $lockedBooking->collected_at !== null;
+        });
+
+        if ($alreadyCollected) {
+            return redirect()
+                ->route('bookings.ticket', $booking)
+                ->with('error', 'This ticket has already been collected.');
+        }
+
+        // Simulate a failed scan without changing collected_at, and show the centered error dialog.
+        return redirect()
+            ->route('bookings.ticket', $booking)
+            ->with('scan_dialog', 'failed');
     }
 }

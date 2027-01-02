@@ -4,7 +4,7 @@
 
 **Project:** CineBook — Movie Ticket Booking System
 
-**Overall Status:** **My Tickets Page COMPLETED** (January 2, 2027) — Showtime Management, `Admin/SeatController.php` expired-pending check (`86cde61`), Customer Showtime Browsing (`/showtimes`), `Asia/Phnom_Penh` timezone, `bookings.expires_at`, Seat Selection UI/JS, `BookingController::store()`, **Demo Payment Page**, **reservation expiration handling** (`9084940`), **Demo Payment Success & Failure**, **Digital Ticket & QR Code Generation** (manually verified with MySQL and iPhone camera scan), and **My Tickets Page** (`bookings.my-tickets`, `BookingController::myTickets()`, `customer/bookings/index.blade.php`, dashboard link) are complete and verified. Latest automated tests: **`php artisan test`: 101 passed, 540 assertions, 0 failures** (fixed 2 stale redirect assertions in `BookingTest.php`). **Next Stage: QR Scan Simulation** *(QR Scan Simulation and Ticket Collection Validation and Testing are **not** completed yet).*
+**Overall Status:** **Digital Ticket Scan Dialogs and My Tickets Upcoming/History COMPLETED** (January 2, 2027) — Showtime Management, `Admin/SeatController.php` expired-pending check (`86cde61`), Customer Showtime Browsing (`/showtimes`), `Asia/Phnom_Penh` timezone, `bookings.expires_at`, Seat Selection UI/JS, `BookingController::store()`, **Demo Payment Page**, **reservation expiration handling** (`9084940`), **Demo Payment Success & Failure**, **Digital Ticket & QR Code Generation** (manually verified with MySQL and iPhone camera scan), and **Digital Ticket Scan Dialogs and My Tickets Upcoming/History** (`collected_at` source of truth, centered modal dialogs, transaction/lock/atomic duplicate-collection protection) are all complete and verified in both automated tests (**`php artisan test`: 112 passed, 625 assertions, 0 failures**; `BookingTest.php`: **56 passed, 254 assertions**) and live Chrome browser QA (`1440×900` and `390×844`, `0` console errors/warnings, `0` failed network requests). **Next Stage: Admin Booking Management.**
 
 **Development Approach:** Build and verify all **backend** logic first using simple functional UI for testing; full frontend/UI design will be done after all backend features are complete.
 
@@ -722,12 +722,54 @@
 - [x] Verification passed: `php -l BookingController.php`, `route:list --name=bookings.my-tickets -v`, `route:list --name=bookings.ticket -v`, `php artisan view:cache`, **`php artisan test`: 101 passed, 540 assertions, 0 failures** (`789 ms`), plus manual Customer A / Customer B verification.
 - *Optional non-blocking polish saved for later:* display `session('success')` and format `start_time` as `h:i A` on `ticket.blade.php`, add `@section('title')` & **Back to Dashboard** link on `index.blade.php`, add **My Tickets** link on `ticket.blade.php`, and add automated feature tests for `/my-tickets` and `/bookings/{booking}/ticket`.
 
+### Digital Ticket Scan Dialogs and My Tickets Upcoming/History Completed (January 2, 2027)
+
+- **Status:** **COMPLETED & VERIFIED** (automated tests + live Chrome browser QA passed).
+- **Completed Capabilities:**
+  - **Failed Scan dialog with X and Try Again actions:** Centered native HTML `<dialog>` modal styled with Tailwind CSS 4 (`resources/views/customer/bookings/ticket.blade.php`) showing **"QR Scan Failed"** / *"Your ticket is still valid. It has not been collected. Please try again."* over a dark overlay. Never modifies `collected_at`. Closing returns to the same Digital Ticket page with `Not Collected`, visible QR code, and both scan buttons still available.
+  - **Successful Scan dialog with X and Done actions:** Centered native HTML `<dialog>` modal showing **"Ticket Collected Successfully!"** / *"Your ticket has been collected successfully."* with **X** (closes without undoing collection) and **Done** (redirects to `route('bookings.my-tickets')`). Scan buttons are hidden once collected.
+  - **Successful collection updates `collected_at`:** `BookingController::scanSuccess()` saves `collected_at = now()` inside `DB::transaction()` before flashing `session('scan_dialog') = 'success'`.
+  - **Done redirects to My Tickets:** Verified live redirecting directly to `http://127.0.0.1:8000/my-tickets`.
+  - **Collected tickets move from Upcoming to History:** **Upcoming** displays only uncollected tickets (`collected_at IS NULL`); **History** displays collected tickets (`collected_at IS NOT NULL`) with collection timestamps (newest collected first).
+  - **Empty states for Upcoming and History:** **"No Upcoming Tickets"** and **"No Ticket History"** implemented in `resources/views/customer/bookings/index.blade.php`.
+  - **Collection status persists after refreshing:** Verified live reloading both a newly collected ticket (`#20`) and a previously collected ticket (`#18`).
+  - **Responsive desktop and mobile layouts:** Cleanly laid out at both `1440×900` and `390×844` with centered modals, balanced tabs, stacked mobile cards, and no visible horizontal overflow.
+  - **Ownership and ticket-status security checks:** All 4 ticket routes enforce `web`, `auth`, and `role:customer`; ownership (`403`) and `confirmed`/`paid`/non-empty `qr_token` (`404`) are verified before and inside the transaction.
+  - **Duplicate collection protection:** `DB::transaction()`, `lockForUpdate()`, and an atomic conditional `update()` (`where('user_id', Auth::id())`, `confirmed`, `paid`, `whereNotNull('qr_token')`, `whereNull('collected_at')`) prevent duplicate or concurrent collection. Already-collected scan attempts return `session('error') = 'This ticket has already been collected.'` instead of flashing a scan dialog.
+  - **Flash isolation & polish:** `pay()` keeps its `session('success')` banner (post-payment redirect never triggers the collection dialog); added `@section('title')` on both pages, formatted `start_time` as `h:i A`, added **My Tickets** link on `ticket.blade.php`, and **Browse Showtimes** / **Back to Dashboard** links on `index.blade.php`.
+- **Automated Test & Verification Results:**
+  - Full PHPUnit suite (`php artisan test`): **`112` tests passed, `625` assertions, `0` failures** (`849 ms`).
+  - `BookingTest.php` (`php artisan test tests/Feature/BookingTest.php`): **`56` tests passed, `254` assertions, `0` failures** (`514 ms`).
+  - PHP syntax check (`php -l app/Http/Controllers/BookingController.php`): passed.
+  - Laravel view cache (`php artisan view:cache`): passed.
+  - Frontend build (`npm run build`): passed (`92 ms`, `public/build/assets/app-BwGVtsJE.css`).
+  - Ticket routes and middleware verified (`bookings.ticket`, `bookings.ticket.scan-success`, `bookings.ticket.scan-fail`, and `bookings.my-tickets` all enforce `web`, `auth`, `role:customer`).
+- **Live Browser Testing Results (Google Chrome via Chrome DevTools, `http://127.0.0.1:8000`):**
+  - Failed Scan dialog: **PASS** (Booking `#20`, `CB-5Q9UNFW1F8`).
+  - Successful Scan dialog: **PASS** (Bookings `#20` and `#19`, `CB-84Z6QRJEPX`).
+  - X close behavior: **PASS** (closed Failed Scan dialog on `#20` keeping `Not Collected`; closed Successful Scan dialog on `#20` keeping `Collected` and hiding scan buttons).
+  - Try Again behavior: **PASS** (closed Failed Scan dialog on `#20`, stayed on page, QR visible, both scan buttons available).
+  - Done redirect: **PASS** (clicked **Done** on `#19` → redirected to `/my-tickets`).
+  - Upcoming/History filtering: **PASS** (tickets moved from **Upcoming** to **History**; History displays all 4 collected tickets with `Collected` badges and timestamps).
+  - Upcoming empty state: **PASS** (**"No Upcoming Tickets"** displayed after both `#20` and `#19` were collected).
+  - Refresh persistence: **PASS** (`#20` and `#18` stayed `Collected` with scan buttons hidden; `#20` stayed `Not Collected` with no reopened modal after Failed Scan reload).
+  - Responsive layouts at `1440×900` and `390×844`: **PASS** (centered modals, usable buttons, stacked cards, zero visual horizontal overflow).
+  - Zero console errors, zero console warnings, and zero failed network requests *(only `/login` showed Chrome's informational `autocomplete="current-password"` suggestion)*.
+- **Browser-Testing Limitations:**
+  - Cross-customer access and duplicate POST replay were covered by PHPUnit, not separately repeated in browser testing.
+  - Real phone touch testing is still recommended (at `390×844` `dpr=2`, tab switching worked without reload, while synthetic touch emulation did not trigger the click).
+  - The History empty state (**"No Ticket History"**) was covered by PHPUnit, not observed live because four collected tickets existed.
+  - Programmatic `scrollWidth > innerWidth` check was not executed in browser (`evaluate_script` is denied by policy); horizontal overflow was inspected visually via screenshots.
+  - Optional minor UX note: Chrome auto-focuses the first focusable element inside `<dialog>` (the **X** close button) on open; adding `autofocus` to **Try Again** / **Done** is an optional future polish item.
+- **Files Created or Modified:**
+  - Modified: `app/Http/Controllers/BookingController.php`, `routes/web.php` *(prior uncommitted QR scan routes preserved)*, `resources/views/customer/bookings/ticket.blade.php`, `resources/views/customer/bookings/index.blade.php`, `tests/Feature/BookingTest.php`, and docs (`DEVELOPMENT_PROGRESS.md`, `NEXT_TASK.md`, `PROJECT_CONTEXT.md`, `README.md`, `SYSTEM_REQUIREMENTS.md`). *(No new migrations or JS packages added.)*
+
 ## Current Stage
 
-**My Tickets Page — COMPLETED** (January 2, 2027):
-- **Completed & Verified:** Authentication, Role Middleware & Dashboards, Movie Management CRUD, Cinema Management CRUD, Hall Management CRUD (including hall-level seat types), Role-Aware Navigation & Super Admin Dashboard, Seat Management, Showtime Management, **Timezone (`Asia/Phnom_Penh`)**, **Customer Showtime Browsing (`/showtimes`)**, **`bookings.expires_at`**, **Customer Seat Selection UI/JS**, **Demo Payment Page & Reservation Expiration Flow** (`9084940`), **Demo Payment Success & Failure**, **Digital Ticket & QR Code Generation** (manually verified with MySQL and iPhone camera QR scan), and **My Tickets Page** (`php artisan test`: **`101` passed, `540` assertions, `0` failures**).
-- **Not Yet Completed:** **QR Scan Simulation**, **Ticket Collection Validation and Testing**, Admin Booking Management, Super Admin Account Management, and Final UI Redesign.
-- **Next Stage:** **QR Scan Simulation** → Ticket Collection Validation and Testing → Admin Booking Management → Super Admin Account Management → Final UI Redesign.
+**Digital Ticket Scan Dialogs and My Tickets Upcoming/History — COMPLETED** (January 2, 2027):
+- **Completed & Verified:** Authentication, Role Middleware & Dashboards, Movie Management CRUD, Cinema Management CRUD, Hall Management CRUD (including hall-level seat types), Role-Aware Navigation & Super Admin Dashboard, Seat Management, Showtime Management, **Timezone (`Asia/Phnom_Penh`)**, **Customer Showtime Browsing (`/showtimes`)**, **`bookings.expires_at`**, **Customer Seat Selection UI/JS**, **Demo Payment Page & Reservation Expiration Flow** (`9084940`), **Demo Payment Success & Failure**, **Digital Ticket & QR Code Generation** (manually verified with MySQL and iPhone camera QR scan), and **Digital Ticket Scan Dialogs and My Tickets Upcoming/History** (`php artisan test`: **`112` passed, `625` assertions, `0` failures**; live Chrome browser QA passed).
+- **Not Yet Completed:** Admin Booking Management, Super Admin Account Management, Final UI Redesign, and remaining optional browser checks/polish.
+- **Next Stage:** **Admin Booking Management** → Super Admin Account Management → Final UI Redesign.
 
 ## Pending Tasks
 
@@ -775,9 +817,9 @@
 - [x] Develop showtime management (completed and verified December 30, 2026 — `ShowtimeController` CRUD, fixed 15-minute cleaning interval, same-hall conflict prevention, bidirectional midnight detection via `whereDate()`, strict `Y-m-d` validation, simultaneous different-hall support, cancelled non-blocking, booked reschedule protection & cancel-instead-of-delete preserving history, `withExists('bookings')` N+1 fix, Super Admin dashboard link, all 6 UI improvements, **17 Showtime tests / 152 assertions**, **53 total tests / 360 assertions / 0 failures / 0 skipped**, and live MySQL browser QA).
 - [ ] Develop seat selection *(foundation & automated tests completed January 1, 2027 — `BookingTest` 23 passed / 69 assertions; weekend/booked/inactive seat rendering not yet verified live in Chrome)*.
 - [x] Develop ticket booking *(Demo Payment Success & Failure completed & verified January 1, 2027 — `BookingTest.php`: **`45` passed / `169` assertions**; full suite: **`101` passed / `540` assertions**; live Chrome & `npm run build` passed; no real payment integration)*.
-- [x] Develop Digital Ticket and QR Code Generation (completed and manually verified January 2, 2027 — `bookings.ticket`, `BookingController::showTicket()`, `ticket.blade.php`, UUID `qr_token`, SVG QR code via `defectivecode/qrcode` `5.0.0`, verified in MySQL and scanned via iPhone camera; QR scan validation and ticket collection are **not** completed yet).
-- [x] Develop My Tickets Page (completed and verified January 2, 2027 — `bookings.my-tickets`, `BookingController::myTickets()`, `customer/bookings/index.blade.php`, dashboard link, 2 stale `BookingTest.php` redirect assertions fixed, **`101` passed / `540` assertions / `0` failures**, manual Customer A / Customer B tests passed).
-- [ ] Develop QR Scan Simulation and Ticket Collection Validation and Testing *(next stage: **QR Scan Simulation**)*.
+- [x] Develop Digital Ticket and QR Code Generation (completed and manually verified January 2, 2027 — `bookings.ticket`, `BookingController::showTicket()`, `ticket.blade.php`, UUID `qr_token`, SVG QR code via `defectivecode/qrcode` `5.0.0`, verified in MySQL and scanned via iPhone camera).
+- [x] Develop My Tickets Page (completed and verified January 2, 2027 — `bookings.my-tickets`, `BookingController::myTickets()`, `customer/bookings/index.blade.php`, dashboard link, 2 stale `BookingTest.php` redirect assertions fixed, manual Customer A / Customer B tests passed).
+- [x] Develop Digital Ticket Scan Dialogs and My Tickets Upcoming/History (completed & verified January 2, 2027 — centered `<dialog>` modals for Successful Scan / Failed Scan, `lockForUpdate()` + atomic `whereNull('collected_at')` duplicate-collection protection, **Upcoming** / **History** tabs on My Tickets using `collected_at`, **`112` total tests / `625` assertions / `0` failures**, and live Chrome browser QA passed at `1440×900` & `390×844` with `0` console errors/warnings and `0` failed network requests).
 - [x] Develop admin dashboard (base dashboard view completed December 24, 2026; management CRUD features pending).
 
 ### Finalization

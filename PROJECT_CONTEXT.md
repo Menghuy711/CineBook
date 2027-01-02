@@ -85,7 +85,7 @@ Showtime Management is **implemented & verified** (December 30, 2026).
 
 ## 7. Booking Reservation & Expiration Rules (Approved Decision — December 30, 2026)
 
-*Status: **My Tickets Page — COMPLETED (January 2, 2027)**. The nullable `expires_at` column is migrated; `BookingController` (`selectSeats()`, `store()`, `showPayment()`, `expire()`, `pay()`, `fail()`, `showTicket()`, `myTickets()`), the Demo Payment Page (with movie poster + `🎬` fallback, static ABA KHQR image, countdown, disclaimer, and action buttons), **Digital Ticket & QR Code Generation** (manually verified in MySQL and iPhone camera scan), and **My Tickets Page** (`bookings.my-tickets`, verified manually with Customer A / Customer B) are complete and verified (**`101` tests passed, `540` assertions, `0` failures** after fixing 2 stale redirect assertions in `BookingTest.php`). **QR Scan Simulation** and **Ticket Collection Validation & Testing** remain **NOT STARTED**.*
+*Status: **Digital Ticket Scan Dialogs and My Tickets Upcoming/History — COMPLETED (January 2, 2027)**. The nullable `expires_at`, `qr_token`, and `collected_at` columns are migrated; `BookingController` (`selectSeats()`, `store()`, `showPayment()`, `expire()`, `pay()`, `fail()`, `showTicket()`, `myTickets()`, `scanSuccess()`, `scanFail()`), the Demo Payment Page, **Digital Ticket & QR Code Generation** (manually verified in MySQL and iPhone camera scan), and **Digital Ticket Scan Dialogs and My Tickets Upcoming/History** (`collected_at` source of truth, centered `<dialog>` modals, and atomic duplicate-collection protection) are complete and verified in both automated tests (**`112` tests passed, `625` assertions, `0` failures**) and live Chrome browser QA (`1440×900` & `390×844`, `0` console errors/warnings, `0` failed requests). **Admin Booking Management** and **Super Admin Account Management** remain **NOT STARTED**.*
 
 ### Approved Booking and Payment Status Mapping
 `booking_status` tracks the reservation/booking lifecycle, while `payment_status` tracks the demo payment result (`failed` is a **payment status**, not a booking status).
@@ -128,13 +128,15 @@ Showtime Management is **implemented & verified** (December 30, 2026).
 - **Two demo actions:** **Pay Now (Demo)** (only if unexpired on the server → `confirmed` / `paid`, stops countdown, redirects to the Digital Ticket page) and **Simulate Payment Failure** (`cancelled` / `failed`, releases seats, preserves history).
 - **Scope exclusions:** no real payment gateway, no payment screenshot upload, no manual Admin payment approval, no additional Admin payment-management features, and no PDF ticket/receipt generation (Digital Ticket displayed on the website only).
 
-### Digital Ticket, My Tickets & QR Scan Simulation Rules (Digital Ticket & My Tickets Completed — January 2, 2027; QR Scan Simulation Not Yet Implemented)
+### Digital Ticket, My Tickets & QR Scan Simulation Rules (Completed & Verified — January 2, 2027)
 - **Digital Ticket & QR Code Generation (Completed January 2, 2027):** `bookings.qr_token` (nullable unique) and `bookings.collected_at` (nullable timestamp) are migrated and configured on `Booking`; `defectivecode/qrcode` `5.0.0` renders an SVG QR code on `resources/views/customer/bookings/ticket.blade.php` (`bookings.ticket`, `BookingController::showTicket()`); successful demo payment generates a UUID token and redirects to the Digital Ticket page.
-- **My Tickets page (Completed January 2, 2027):** `GET /my-tickets` (`bookings.my-tickets`, `BookingController::myTickets()`) displays only the logged-in customer's confirmed, paid bookings with a QR token, including movie/booking details, payment and collection status, empty state, and **View Digital Ticket** links.
-- **QR Scan Simulation:** Two simple buttons appear below the Digital Ticket:
-  - **Successful Scan:** Verifies the ticket and marks it as **collected**.
-  - **Failed Scan:** Displays an error message while leaving the ticket **valid and uncollected**.
-- **Duplicate collection protection:** Prevent a ticket from being collected more than once.
+- **My Tickets page (Completed & Categorized January 2, 2027):** `GET /my-tickets` (`bookings.my-tickets`, `BookingController::myTickets()`) displays only the logged-in customer's confirmed, paid bookings with a QR token, split into two clickable tabs using `collected_at` as the single source of truth (no additional status column):
+  - **Upcoming (`collected_at IS NULL`):** Uncollected valid tickets, with **"No Upcoming Tickets"** empty state.
+  - **History (`collected_at IS NOT NULL`):** Already collected tickets labeled **Collected**, with **"No Ticket History"** empty state.
+- **QR Scan Simulation (Completed January 2, 2027):** Two buttons appear below the Digital Ticket while uncollected (`collected_at IS NULL`):
+  - **Successful Scan:** Validates ownership, status, and token inside `DB::transaction()` with `lockForUpdate()` and an atomic `whereNull('collected_at')` update, saves `collected_at`, redirects back with a centered **"Ticket Collected Successfully!"** modal (**X** closes without undoing collection; **Done** redirects to **My Tickets**), and hides the scan buttons afterward.
+  - **Failed Scan:** Validates ownership, status, and token without changing `collected_at`, redirects back with a centered **"QR Scan Failed"** modal (**"Your ticket is still valid. It has not been collected. Please try again."** with **X** and **Try Again** buttons), leaving the ticket **Not Collected**, QR code visible, and both scan buttons available.
+- **Duplicate collection protection:** Concurrent and repeat scan requests are blocked via `DB::transaction()`, `lockForUpdate()`, and the conditional `whereNull('collected_at')` update. Already-collected attempts return an error banner without changing `collected_at` or showing the uncollected dialog.
 - **Scope limitations:** No physical e-ticket machine integration, no physical QR scanner integration, no printer integration, and no real payment gateway. QR scanning is simulated through website buttons only.
 
 ### Technical Rules
@@ -156,7 +158,7 @@ Showtime Management is **implemented & verified** (December 30, 2026).
 7. Develop showtime management *(completed & verified December 30, 2026)*.
 8. Develop seat selection *(foundation & automated tests completed January 1, 2027 — Customer Showtime Browsing and Seat Selection UI/JS browser-tested; final UI redesign deferred until backend is complete)*.
 9. Develop ticket booking *(**completed & verified January 1, 2027** — `expires_at`, `BookingController::store()`, Demo Payment Page, countdown, expiration handling, and **Demo Payment Success & Failure** complete; **`101` tests passed, `540` assertions**, live Chrome & `npm run build` passed; no real payment integration)*.
-10. Develop Digital Ticket (with QR code) and My Tickets *(**completed & verified January 2, 2027** — **`101` tests passed, `540` assertions, `0` failures**)*; next: **QR Scan Simulation** and **Ticket Collection Validation & Testing**.
+10. Develop Digital Ticket (with QR code), My Tickets (Upcoming & History tabs), and QR Scan Simulation *(**completed & verified January 2, 2027** — **`112` tests passed, `625` assertions, `0` failures** + live Chrome browser QA passed)*; next: **Admin Booking Management**.
 11. Test the complete system.
 
 ## 9. Development Rules
