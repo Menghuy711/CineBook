@@ -1189,7 +1189,7 @@ class BookingTest extends TestCase
         $response = $this->actingAs($customer)
             ->post(route('bookings.pay', $booking));
 
-        $response->assertRedirect(route('customer.dashboard'))
+        $response->assertRedirect(route('bookings.ticket', $booking))
             ->assertSessionHas(
                 'success',
                 'Demo payment successful! Your booking is confirmed.'
@@ -1502,7 +1502,7 @@ class BookingTest extends TestCase
         $firstResponse = $this->actingAs($customer)
             ->post(route('bookings.pay', $booking));
 
-        $firstResponse->assertRedirect(route('customer.dashboard'))
+        $firstResponse->assertRedirect(route('bookings.ticket', $booking))
             ->assertSessionHas(
                 'success',
                 'Demo payment successful! Your booking is confirmed.'

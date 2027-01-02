@@ -69,6 +69,10 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     // Digital Ticket
     Route::get('/bookings/{booking}/ticket', [BookingController::class, 'showTicket'])
         ->name('bookings.ticket');
+
+    // My Tickets
+    Route::get('/my-tickets', [BookingController::class, 'myTickets'])
+        ->name('bookings.my-tickets');
 });
 
 // ====== Admin =====

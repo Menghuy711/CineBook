@@ -38,12 +38,21 @@
             </div>
             @endif
 
-            {{-- Browse Showtimes Button --}}
-            <div class="mb-6">
+            {{-- Customer Navigation Buttons --}}
+            <div class="mb-6 flex flex-wrap gap-3">
+
+                {{-- Browse Showtimes Button --}}
                 <a href="{{ route('customer.showtimes.index') }}"
                     class="inline-block rounded-lg bg-amber-500 px-6 py-3 font-semibold text-gray-950 transition hover:bg-amber-400">
                     Browse Showtimes
                 </a>
+
+                {{-- My Tickets Button --}}
+                <a href="{{ route('bookings.my-tickets') }}"
+                    class="inline-block rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700">
+                    My Tickets
+                </a>
+
             </div>
 
             {{-- Logout Button --}}

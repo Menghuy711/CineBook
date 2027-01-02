@@ -436,6 +436,24 @@ class BookingController extends Controller
             ->with('error', 'Demo payment failed. Your reservation has been cancelled. Please try booking again.');
     }
 
+    public function myTickets(): View
+    {
+        // Get only the logged-in customer's confirmed and paid bookings.
+        $bookings = Booking::where('user_id', Auth::id())
+            ->where('booking_status', 'confirmed')
+            ->where('payment_status', 'paid')
+            ->whereNotNull('qr_token')
+            ->with([
+                'showtime.movie',
+                'showtime.hall.cinema',
+                'bookingSeats.seat',
+            ])
+            ->latest()
+            ->get();
+
+        return view('customer.bookings.index', compact('bookings'));
+    }
+
     public function showTicket(Booking $booking): View
     {
         // Make sure the logged-in customer owns this booking.
