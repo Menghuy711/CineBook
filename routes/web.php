@@ -125,4 +125,8 @@ Route::middleware(['auth', 'role:admin,super_admin'])->group(function () {
     // Booking Details
     Route::get('/admin/bookings/{booking}', [AdminBookingController::class, 'show'])
         ->name('admin.bookings.show');
+
+    // Cancel Booking
+    Route::post('/admin/bookings/{booking}/cancel', [AdminBookingController::class, 'cancel'])
+        ->name('admin.bookings.cancel');
 });

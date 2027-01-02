@@ -4,7 +4,7 @@
 
 **Project:** CineBook — Movie Ticket Booking System
 
-**Overall Status:** **Admin Booking Management (List & Details) + Controller Reorganization COMPLETED** (January 2, 2027) — Showtime Management, `Admin/SeatController.php` expired-pending check (`86cde61`), Customer Showtime Browsing (`/showtimes`), `Asia/Phnom_Penh` timezone, `bookings.expires_at`, Seat Selection UI/JS, `Customer\BookingController::store()`, **Demo Payment Page**, **reservation expiration handling** (`9084940`), **Demo Payment Success & Failure**, **Digital Ticket & QR Code Generation**, **Digital Ticket Scan Dialogs and My Tickets Upcoming/History** (automated + live Chrome QA passed), **Controller Folder Reorganization** (`Customer/BookingController.php` + clear `routes/web.php` aliases), and **Admin Booking Management List & Details** (`admin.bookings.index`, `admin.bookings.show`, dashboard links) are complete. Latest automated tests: **`php artisan test`: 112 passed, 625 assertions, 0 failures**. **Next Stage:** **Admin Booking Cancellation & Testing** (followed by **Super Admin Account Management** → **Final UI Redesign**).
+**Overall Status:** **Admin Booking Management COMPLETED & VERIFIED** (January 2, 2027) — Showtime Management, `Admin/SeatController.php` expired-pending check (`86cde61`), Customer Showtime Browsing (`/showtimes`), `Asia/Phnom_Penh` timezone, `bookings.expires_at`, Seat Selection UI/JS, `Customer\BookingController::store()`, **Demo Payment Page**, **reservation expiration handling** (`9084940`), **Demo Payment Success & Failure**, **Digital Ticket & QR Code Generation**, **Digital Ticket Scan Dialogs and My Tickets Upcoming/History** (automated + live Chrome QA passed), **Controller Folder Reorganization**, and **Admin Booking Management** (List, Details, **Ticket Collection** column, **Cancel Booking** with transaction/`lockForUpdate()`, collected-ticket guard, seat release, QA layout fixes, and 11 feature tests) are complete and verified. Latest automated tests: **`php artisan test`: 123 passed, 691 assertions, 0 failures**. **Next Stage: Super Admin Account Management** (followed by **Final UI Redesign**).
 
 **Development Approach:** Build and verify all **backend** logic first using simple functional UI for testing; full frontend/UI design will be done after all backend features are complete.
 
@@ -772,28 +772,42 @@
 - Added consistent aliases in `routes/web.php`: `AdminShowtimeController`, `CustomerShowtimeController`, `AdminBookingController`, and `CustomerBookingController`.
 - **Verification:** `php -l` passed on `Customer/BookingController.php` and `routes/web.php`; `route:list` confirmed all booking/showtime routes map to their intended controllers; `php artisan test`: **`112` passed, `625` assertions, `0` failures**.
 
-### Admin Booking Management — List & Details Completed (January 2, 2027)
+### Admin Booking Management — Complete & Verified (January 2, 2027)
 
-- **Status:** **VIEW & DETAILS COMPLETED (Cancellation & Automated Feature Tests Pending).**
+- **Status:** **COMPLETED & VERIFIED** (automated tests + live Chrome QA passed).
 - **Controller (`app/Http/Controllers/Admin/BookingController.php`):**
   - `index()` — Eager-loads `user`, `showtime.movie`, `showtime.hall.cinema`, and `bookingSeats.seat`; orders `latest()` with `paginate(10)`.
   - `show(Booking $booking)` — Eager-loads the same relationships and renders `admin.bookings.show`.
+  - `cancel(Booking $booking)` — Runs inside `DB::transaction()` with `lockForUpdate()`, allows only `pending`/`confirmed` (strict `in_array(..., true)`), blocks `collected_at !== null`, updates **only** `booking_status => 'cancelled'`, preserves `payment_status`, `bookings`, and `booking_seats` history, and releases seats automatically because seat-availability queries only count `confirmed` and unexpired `pending` bookings.
 - **Routes (`routes/web.php`):** Added inside `['auth', 'role:admin,super_admin']`:
   - `GET /admin/bookings` (`admin.bookings.index`)
   - `GET /admin/bookings/{booking}` (`admin.bookings.show`)
+  - `POST /admin/bookings/{booking}/cancel` (`admin.bookings.cancel`)
 - **Views (Tailwind CSS 4):**
-  - `resources/views/admin/bookings/index.blade.php` — Role-aware **Back to Dashboard** link (Option A), total bookings & status cards, responsive table (reference, customer, movie/showtime, cinema/hall, seats, total amount, booking status & payment status badges, **View Details →** link), **No bookings yet** empty state, and pagination footer.
-  - `resources/views/admin/bookings/show.blade.php` — Booking reference header, booking & payment status cards, customer info, movie & showtime info, ticket info (seat count, total amount, payment method, reserved seat chips), additional info (booking ID, ticket collection status & date, reservation expiration), and **← Back to Bookings** links.
+  - `resources/views/admin/bookings/index.blade.php` — Role-aware **Back to Dashboard** link (Option A), total bookings & status cards, `max-w-[96rem]` responsive 10-column table (including **Ticket Collection**: `Collected` vs `Not Collected`), all 10 columns fitting cleanly at `1440×900` with zero clipping, mobile/tablet scroll hint (`lg:hidden`), singular/plural badge wording (`Str::plural('Booking', ...)`), single clean pagination footer line, and **No bookings yet** empty state.
+  - `resources/views/admin/bookings/show.blade.php` — Booking reference header, `session('success')` / `session('error')` banners, booking & payment status cards, customer info, movie & showtime info, ticket info, additional info (consistent `Not Collected` casing, collection date, expiration timestamp), **Cancel Booking** button with JS `confirm()` dialog (shown only for uncollected `pending`/`confirmed` bookings with strict `in_array(..., true)`), and **← Back to Bookings** links.
 - **Dashboards:** Linked **Booking Management** cards on both `resources/views/admin/dashboard.blade.php` and `resources/views/super_admin/dashboard.blade.php` to `route('admin.bookings.index')`.
-- **Verification:** `php -l` passed on `Admin/BookingController.php`, `Customer/BookingController.php`, and `routes/web.php`; `route:list --name=admin.bookings -v` confirmed both routes enforce `web`, `auth`, `role:admin,super_admin`; `php artisan view:cache` passed; `npm run build` passed (`91 ms`, `public/build/assets/app-Dql0Rhg8.css`); `php artisan test`: **`112` passed, `625` assertions, `0` failures**.
-- **Not Yet Completed:** Admin booking cancellation (releasing seats while preserving history), dedicated automated feature tests for `admin.bookings.index` / `admin.bookings.show`, and live browser QA verification of the new Admin Booking pages.
+- **Automated Tests (`tests/Feature/AdminBookingManagementTest.php` — 11 tests):**
+  - Guest, customer, and inactive-admin access control on all 3 routes (`index`, `show`, `cancel`).
+  - Empty state (`No bookings yet`), Admin & Super Admin list + collection status + role-aware dashboard links + singular/plural badge wording (`1 Booking` vs `0 Bookings`).
+  - All 6 **Cancel Booking** visibility combinations (`pending`/`confirmed` × `collected`/`uncollected`, `cancelled`, `expired`).
+  - Admin cancelling `confirmed` booking (preserves `payment_status = paid`, `bookings`, and `booking_seats`; verifies released seat can be rebooked).
+  - Super Admin cancelling `pending` booking (preserves `payment_status = pending`).
+  - Blocking cancellation of `collected`, already `cancelled`, and `expired` bookings.
+- **Verification Results:**
+  - `php -l` passed on `Admin/BookingController.php`, `Customer/BookingController.php`, `routes/web.php`, and `AdminBookingManagementTest.php`.
+  - `php artisan route:list --name=admin.bookings -v` confirmed all 3 routes enforce `web`, `auth`, `role:admin,super_admin`.
+  - `php artisan view:cache` passed; `npm run build` passed (`98 ms`, `public/build/assets/app-BhoubjWM.css`).
+  - `php artisan test`: **`123` passed, `691` assertions, `0` failures** (`885 ms`).
+  - Live Chrome QA (`0` console errors/warnings, `0` failed requests on Admin pages): Customer `403` Forbidden, Admin `/admin/bookings` list & pagination (`19` rows across 2 pages), Booking Details (`#20`, `#14`, `#8`, `#16`, `#12`, `#9`), Cancel Booking button visibility & confirm-dialog dismiss safety check on `#14` (no cancellation submitted), fixed zero-clipping desktop `1440×900` table & mobile `390×844` scroll hint, and consistent `Not Collected` casing on `#14`.
+  - *Limitations (not run live to avoid modifying real bookings):* actual cancellation execution and the 3 DB-absent combinations (`Pending/Cancelled/Expired + Collected`) were verified via PHPUnit instead; Super Admin middleware verified via `route:list` and PHPUnit.
 
 ## Current Stage
 
-**Admin Booking Management (List & Details) + Controller Reorganization — COMPLETED** (January 2, 2027):
-- **Completed & Verified:** Authentication, Role Middleware & Dashboards, Movie Management CRUD, Cinema Management CRUD, Hall Management CRUD (including hall-level seat types), Role-Aware Navigation & Super Admin Dashboard, Seat Management, Showtime Management, **Timezone (`Asia/Phnom_Penh`)**, **Customer Showtime Browsing (`/showtimes`)**, **`bookings.expires_at`**, **Customer Seat Selection UI/JS**, **Demo Payment Page & Reservation Expiration Flow** (`9084940`), **Demo Payment Success & Failure**, **Digital Ticket & QR Code Generation** (manually verified with MySQL and iPhone camera QR scan), **Digital Ticket Scan Dialogs and My Tickets Upcoming/History** (`php artisan test`: **`112` passed, `625` assertions, `0` failures**; live Chrome QA passed), **Controller Folder Reorganization** (`Customer/BookingController.php` + aliases), and **Admin Booking Management List & Details**.
-- **Not Yet Completed:** Admin Booking Cancellation & dedicated tests, Super Admin Account Management, Final UI Redesign, and remaining optional browser checks/polish.
-- **Next Stage:** **Admin Booking Cancellation & Testing** → Super Admin Account Management → Final UI Redesign.
+**Admin Booking Management — COMPLETED & VERIFIED** (January 2, 2027):
+- **Completed & Verified:** Authentication, Role Middleware & Dashboards, Movie Management CRUD, Cinema Management CRUD, Hall Management CRUD (including hall-level seat types), Role-Aware Navigation & Super Admin Dashboard, Seat Management, Showtime Management, **Timezone (`Asia/Phnom_Penh`)**, **Customer Showtime Browsing (`/showtimes`)**, **`bookings.expires_at`**, **Customer Seat Selection UI/JS**, **Demo Payment Page & Reservation Expiration Flow** (`9084940`), **Demo Payment Success & Failure**, **Digital Ticket & QR Code Generation**, **Digital Ticket Scan Dialogs and My Tickets Upcoming/History**, **Controller Folder Reorganization**, and **Admin Booking Management** (`php artisan test`: **`123` passed, `691` assertions, `0` failures**; live Chrome QA passed).
+- **Not Yet Completed:** Super Admin Account Management, Final UI Redesign, and remaining optional browser checks/polish.
+- **Next Stage:** **Super Admin Account Management** → Final UI Redesign.
 
 ## Pending Tasks
 
@@ -845,7 +859,7 @@
 - [x] Develop My Tickets Page (completed and verified January 2, 2027 — `bookings.my-tickets`, `BookingController::myTickets()`, `customer/bookings/index.blade.php`, dashboard link, 2 stale `BookingTest.php` redirect assertions fixed, manual Customer A / Customer B tests passed).
 - [x] Develop Digital Ticket Scan Dialogs and My Tickets Upcoming/History (completed & verified January 2, 2027 — centered `<dialog>` modals for Successful Scan / Failed Scan, `lockForUpdate()` + atomic `whereNull('collected_at')` duplicate-collection protection, **Upcoming** / **History** tabs on My Tickets using `collected_at`, **`112` total tests / `625` assertions / `0` failures**, and live Chrome browser QA passed at `1440×900` & `390×844` with `0` console errors/warnings and `0` failed network requests).
 - [x] Reorganize booking controller into `Customer/BookingController.php` and standardize `routes/web.php` aliases (`AdminShowtimeController`, `CustomerShowtimeController`, `AdminBookingController`, `CustomerBookingController`) (completed & verified January 2, 2027).
-- [ ] Develop Admin Booking Management *(List & Details completed January 2, 2027 — `admin.bookings.index` / `admin.bookings.show`, Tailwind CSS 4 views, Admin & Super Admin dashboard links; **cancellation, automated feature tests, and live browser QA remain pending**)*.
+- [x] Develop Admin Booking Management (completed & verified January 2, 2027 — `admin.bookings.index`, `admin.bookings.show`, `admin.bookings.cancel`, `lockForUpdate()` cancellation preserving payment/seat history, **Ticket Collection** column, QA layout fixes, 11 tests in `tests/Feature/AdminBookingManagementTest.php`, **`123` total tests / `691` assertions / `0` failures**, and live Chrome QA passed).
 - [x] Develop admin dashboard (base dashboard view completed December 24, 2026; Movie, Cinema, Hall, Seat, Showtime, and Booking Management cards linked).
 
 ### Finalization

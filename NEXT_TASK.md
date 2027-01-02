@@ -2,7 +2,7 @@
 
 ## Current Stage
 
-**Admin Booking Management (List & Details) + Controller Reorganization — COMPLETED** (January 2, 2027) — Authentication, Role Middleware & Dashboards, Movie Management CRUD, Cinema Management CRUD, Hall Management CRUD (including hall-level seat types), Role-Aware Navigation & Super Admin Dashboard, Seat Management, Showtime Management, Timezone (`Asia/Phnom_Penh`), `bookings.expires_at`, Customer Showtime Browsing (`/showtimes`), Seat Selection page & JS, `Customer\BookingController::store()`, Demo Payment Page & reservation expiration handling (`9084940`), Demo Payment Success & Failure, Digital Ticket & QR Code Generation, **Digital Ticket Scan Dialogs and My Tickets Upcoming/History** (automated + live Chrome QA passed), **Controller Folder Reorganization** (`Customer/BookingController.php` + `routes/web.php` aliases), and **Admin Booking Management List & Details** (`admin.bookings.index`, `admin.bookings.show`, dashboard links) are complete (**`112` passed, `625` assertions, `0` failures**). **Next Stage: Admin Booking Cancellation & Testing.**
+**Admin Booking Management — COMPLETED & VERIFIED** (January 2, 2027) — Authentication, Role Middleware & Dashboards, Movie Management CRUD, Cinema Management CRUD, Hall Management CRUD (including hall-level seat types), Role-Aware Navigation & Super Admin Dashboard, Seat Management, Showtime Management, Timezone (`Asia/Phnom_Penh`), `bookings.expires_at`, Customer Showtime Browsing (`/showtimes`), Seat Selection page & JS, `Customer\BookingController::store()`, Demo Payment Page & reservation expiration handling (`9084940`), Demo Payment Success & Failure, Digital Ticket & QR Code Generation, **Digital Ticket Scan Dialogs and My Tickets Upcoming/History**, **Controller Folder Reorganization**, and **Admin Booking Management** (List, Details, **Ticket Collection** column, **Cancel Booking** with transaction/`lockForUpdate()`, collected-ticket guard, seat release, QA layout fixes, and 11 feature tests) are all complete and verified (**`123` passed, `691` assertions, `0` failures**; live Chrome QA passed). **Next Stage: Super Admin Account Management.**
 
 **Development Approach:** Build and verify all **backend** logic first with simple functional UI for testing. Frontend/UI redesign is deferred until all backend features are complete.
 
@@ -78,7 +78,7 @@
 
 ## Next Main Goal
 
-**Admin Booking Management — Cancellation & Automated Tests** — followed by **Super Admin Account Management** → **Final UI Redesign**.
+**Super Admin Account Management** — create, view, edit, and deactivate Admin accounts (put its controller under `app/Http/Controllers/SuperAdmin/`) — followed by **Final UI Redesign**.
 
 ### Completed: Seat Management (December 29, 2026)
 
@@ -159,17 +159,16 @@
 - **Automated Verification:** `php artisan test tests/Feature/BookingTest.php` (**`56` passed, `254` assertions**), `php artisan test` (**`112` passed, `625` assertions, `0` failures**), `php -l BookingController.php`, `route:list` middleware checks, `php artisan view:cache`, and `npm run build` (`92 ms`).
 - **Live Browser QA (`http://127.0.0.1:8000`, Chrome):** Failed Scan dialog, Successful Scan dialog, **X** close behavior, **Try Again** behavior, **Done** redirect to `/my-tickets`, Upcoming/History filtering, **Upcoming** empty state (**"No Upcoming Tickets"**), refresh persistence, and responsive layouts (`1440×900` & `390×844`) all **PASS** with `0` console errors, `0` warnings, and `0` failed network requests. *(Limitations: cross-customer access and duplicate POST replay were covered by PHPUnit rather than repeated in the browser; real phone touch testing is still recommended; the **No Ticket History** empty state was covered by PHPUnit because four collected tickets existed.)*
 
-### Completed Later on January 2, 2027: Controller Reorganization & Admin Booking Management (List & Details)
+### Completed Later on January 2, 2027: Controller Reorganization & Complete Admin Booking Management
 - **Controller Reorganization:** Moved `app/Http/Controllers/BookingController.php` → `app/Http/Controllers/Customer/BookingController.php` (`namespace App\Http\Controllers\Customer;` + `use App\Http\Controllers\Controller;`). Standardized aliases in `routes/web.php`: `AdminShowtimeController`, `CustomerShowtimeController`, `AdminBookingController`, and `CustomerBookingController`. Kept `AuthController.php` and `Controller.php` at root.
-- **Admin Booking Management (List & Details):** Created `app/Http/Controllers/Admin/BookingController.php` (`index()` paginated 10/page, `show(Booking $booking)` with eager-loaded `user`, `showtime.movie`, `showtime.hall.cinema`, `bookingSeats.seat`), registered `GET /admin/bookings` (`admin.bookings.index`) and `GET /admin/bookings/{booking}` (`admin.bookings.show`) inside `['auth', 'role:admin,super_admin']`, created `resources/views/admin/bookings/index.blade.php` and `show.blade.php` with Tailwind CSS 4, and linked **Booking Management** cards on both `admin/dashboard.blade.php` and `super_admin/dashboard.blade.php`.
-- **Verification:** `php -l` passed, `route:list --name=admin.bookings -v` confirmed `web`, `auth`, `role:admin,super_admin`, `php artisan view:cache` passed, `npm run build` passed (`91 ms`), and `php artisan test` passed (**`112` passed, `625` assertions, `0` failures**).
+- **Admin Booking Management (List, Details, Cancellation & QA Fixes):** `Admin\BookingController` (`index()`, `show()`, `cancel()` inside `DB::transaction()` with `lockForUpdate()`, strict `in_array(..., true)`, collected-ticket guard, preserving `payment_status` and `booking_seats` while releasing seats), 3 role-protected routes (`admin.bookings.index`, `admin.bookings.show`, `admin.bookings.cancel`), Tailwind CSS 4 views (`index.blade.php` widened to `max-w-[96rem]` so all 10 columns fit at `1440×900`, mobile scroll hint, singular/plural wording, single pagination footer; `show.blade.php` consistent `Not Collected` casing + confirmation dialog), and Admin/Super Admin dashboard links.
+- **Verification:** `tests/Feature/AdminBookingManagementTest.php` (**11 tests** covering access control, empty state, list/collection status, all 6 button-visibility rules, cancellation & seat rebooking, and guards); full suite **`123` passed, `691` assertions, `0` failures**; `php -l`, `route:list`, `view:cache`, `npm run build` (`98 ms`), and live Chrome QA passed (`0` console errors/warnings, `0` failed requests).
 
 ### Remaining Work (In Order — Backend First, Simple Test UI)
-1. **Admin Booking Management — Cancellation & Testing (Next Main Task — NOT STARTED):**
-   - Add Admin/Super Admin booking cancellation (releasing seats while preserving history), add dedicated feature tests for `admin.bookings.*` (access control, list, details, cancellation), and verify in the browser.
-2. **Super Admin Account Management** (create `app/Http/Controllers/SuperAdmin/` when starting this stage).
-3. **Final UI Redesign** (deferred until all backend features are complete).
-4. **Optional follow-ups (separate from core stages):** real phone touch check for My Tickets tabs, minor blank-line/wording cleanup, empty-state/visual browser checks for Movies & Cinemas, empty-hall seat map message, friendly redirect when expired booking's showtime has already started/been cancelled, dedicated automated feature tests for Movies/Cinemas, and optional Showtime logic enhancements (movie-duration conflict re-check, `> 24h` window, past-date/operating-hours rules).
+1. **Super Admin Account Management (Next Main Task — NOT STARTED):**
+   - Create `app/Http/Controllers/SuperAdmin/` controller and views to create, view, edit, and deactivate Admin accounts (restricted to `['auth', 'role:super_admin']`).
+2. **Final UI Redesign** (deferred until all backend features are complete).
+3. **Optional follow-ups (separate from core stages):** real phone touch check for My Tickets tabs, matching Admin Booking pagination button colors to the light theme, minor blank-line/wording cleanup, empty-state/visual browser checks for Movies & Cinemas, empty-hall seat map message, friendly redirect when expired booking's showtime has already started/been cancelled, dedicated automated feature tests for Movies/Cinemas, and optional Showtime logic enhancements (movie-duration conflict re-check, `> 24h` window, past-date/operating-hours rules).
 
 ### Approved Booking & Payment Status Mapping (Reference)
 

@@ -10,7 +10,7 @@
 
 <body class="min-h-screen bg-slate-100 text-slate-800">
 
-    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-[96rem] px-4 py-8 sm:px-6 lg:px-8">
 
         <!-- Header -->
         <div class="mb-8 overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-violet-900 p-8 text-white shadow-xl">
@@ -104,10 +104,15 @@
                 </div>
 
                 <span class="w-fit rounded-full bg-indigo-50 px-4 py-2 text-xs font-semibold text-indigo-700">
-                    {{ $bookings->total() }} Bookings
+                    {{ $bookings->total() }} {{ \Illuminate\Support\Str::plural('Booking', $bookings->total()) }}
                 </span>
 
             </div>
+
+            <!-- Mobile / Tablet Scroll Hint -->
+            <p class="border-b border-slate-100 bg-slate-50 px-6 py-2 text-xs text-slate-500 lg:hidden">
+                Scroll horizontally to view all columns &rarr;
+            </p>
 
             <!-- Table -->
             <div class="overflow-x-auto">
@@ -116,39 +121,43 @@
 
                     <thead class="bg-slate-50">
                         <tr>
-                            <th class="whitespace-nowrap px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
-                                Booking Reference
+                            <th class="whitespace-nowrap px-3.5 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500 xl:px-4">
+                                Reference
                             </th>
 
-                            <th class="whitespace-nowrap px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
+                            <th class="whitespace-nowrap px-3.5 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500 xl:px-4">
                                 Customer
                             </th>
 
-                            <th class="whitespace-nowrap px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
+                            <th class="whitespace-nowrap px-3.5 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500 xl:px-4">
                                 Movie & Showtime
                             </th>
 
-                            <th class="whitespace-nowrap px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
+                            <th class="whitespace-nowrap px-3.5 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500 xl:px-4">
                                 Cinema & Hall
                             </th>
 
-                            <th class="whitespace-nowrap px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
+                            <th class="whitespace-nowrap px-3.5 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500 xl:px-4">
                                 Seats
                             </th>
 
-                            <th class="whitespace-nowrap px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
+                            <th class="whitespace-nowrap px-3.5 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500 xl:px-4">
                                 Amount
                             </th>
 
-                            <th class="whitespace-nowrap px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
-                                Booking Status
+                            <th class="whitespace-nowrap px-3.5 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500 xl:px-4">
+                                Booking
                             </th>
 
-                            <th class="whitespace-nowrap px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
-                                Payment Status
+                            <th class="whitespace-nowrap px-3.5 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500 xl:px-4">
+                                Payment
                             </th>
 
-                            <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+                            <th class="whitespace-nowrap px-3.5 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500 xl:px-4">
+                                Collection
+                            </th>
+
+                            <th class="whitespace-nowrap px-3.5 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500 xl:px-4">
                                 Action
                             </th>
                         </tr>
@@ -161,67 +170,65 @@
                         <tr class="transition duration-200 hover:bg-indigo-50/40">
 
                             <!-- Booking Reference -->
-                            <td class="whitespace-nowrap px-6 py-5">
-                                <p class="font-bold text-indigo-700">
+                            <td class="whitespace-nowrap px-3.5 py-4 xl:px-4">
+                                <p class="text-sm font-bold text-indigo-700">
                                     {{ $booking->booking_reference }}
                                 </p>
 
-                                <p class="mt-1 text-xs text-slate-400">
+                                <p class="mt-0.5 text-xs text-slate-400">
                                     {{ $booking->created_at->format('M d, Y') }}
                                 </p>
                             </td>
 
                             <!-- Customer -->
-                            <td class="whitespace-nowrap px-6 py-5">
-                                <p class="font-semibold text-slate-900">
+                            <td class="whitespace-nowrap px-3.5 py-4 xl:px-4">
+                                <p class="text-sm font-semibold text-slate-900">
                                     {{ $booking->user?->name ?? 'Unknown Customer' }}
                                 </p>
 
-                                <p class="mt-1 text-xs text-slate-500">
+                                <p class="mt-0.5 text-xs text-slate-500">
                                     {{ $booking->user?->email ?? 'N/A' }}
                                 </p>
                             </td>
 
                             <!-- Movie & Showtime -->
-                            <td class="px-6 py-5">
-                                <p class="font-semibold text-slate-900">
+                            <td class="min-w-[150px] px-3.5 py-4 xl:px-4">
+                                <p class="text-sm font-semibold text-slate-900">
                                     {{ $booking->showtime?->movie?->title ?? 'Movie unavailable' }}
                                 </p>
 
                                 @if ($booking->showtime)
-                                <p class="mt-1 whitespace-nowrap text-xs text-slate-500">
+                                <p class="mt-0.5 whitespace-nowrap text-xs text-slate-500">
                                     {{ $booking->showtime->show_date?->format('M d, Y') ?? 'Date unavailable' }}
-                                </p>
-
-                                <p class="mt-1 whitespace-nowrap text-xs text-slate-500">
+                                    &middot;
                                     {{ \Carbon\Carbon::parse($booking->showtime->start_time)->format('h:i A') }}
                                 </p>
                                 @else
-                                <p class="mt-1 text-xs text-slate-500">
+                                <p class="mt-0.5 text-xs text-slate-500">
                                     Showtime unavailable
                                 </p>
                                 @endif
                             </td>
 
                             <!-- Cinema & Hall -->
-                            <td class="px-6 py-5">
-                                <p class="font-medium text-slate-800">
+                            <td class="min-w-[150px] px-3.5 py-4 xl:px-4">
+                                <p class="text-sm font-medium text-slate-800">
                                     {{ $booking->showtime?->hall?->cinema?->name ?? 'N/A' }}
                                 </p>
 
-                                <p class="mt-1 text-xs text-slate-500">
+                                <p class="mt-0.5 text-xs text-slate-500">
                                     {{ $booking->showtime?->hall?->name ?? 'Hall unavailable' }}
                                 </p>
                             </td>
 
                             <!-- Seats -->
-                            <td class="px-6 py-5">
+                            <td class="px-3.5 py-4 xl:px-4">
                                 <div class="flex flex-wrap gap-1">
 
                                     @forelse ($booking->bookingSeats as $bookingSeat)
 
                                     @if ($bookingSeat->seat)
-                                    <span class="rounded-md bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-700">
+                                    <span class="rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">
                                         {{ $bookingSeat->seat->seat_row }}{{ $bookingSeat->seat->seat_number }}
                                     </span>
                                     @endif
@@ -236,35 +243,35 @@
                             </td>
 
                             <!-- Amount -->
-                            <td class="whitespace-nowrap px-6 py-5 text-sm font-bold text-slate-900">
+                            <td class="whitespace-nowrap px-3.5 py-4 text-sm font-bold text-slate-900 xl:px-4">
                                 ${{ number_format((float) $booking->total_amount, 2) }}
                             </td>
 
                             <!-- Booking Status -->
-                            <td class="whitespace-nowrap px-6 py-5">
+                            <td class="whitespace-nowrap px-3.5 py-4 xl:px-4">
 
                                 @if ($booking->booking_status === 'confirmed')
-                                <span class="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
+                                <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
                                     Confirmed
                                 </span>
 
                                 @elseif ($booking->booking_status === 'pending')
-                                <span class="rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700">
+                                <span class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">
                                     Pending
                                 </span>
 
                                 @elseif ($booking->booking_status === 'cancelled')
-                                <span class="rounded-full bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700">
+                                <span class="rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700">
                                     Cancelled
                                 </span>
 
                                 @elseif ($booking->booking_status === 'expired')
-                                <span class="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">
+                                <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
                                     Expired
                                 </span>
 
                                 @else
-                                <span class="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">
+                                <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
                                     {{ ucfirst($booking->booking_status) }}
                                 </span>
                                 @endif
@@ -272,45 +279,59 @@
                             </td>
 
                             <!-- Payment Status -->
-                            <td class="whitespace-nowrap px-6 py-5">
+                            <td class="whitespace-nowrap px-3.5 py-4 xl:px-4">
 
                                 @if ($booking->payment_status === 'paid')
-                                <span class="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
+                                <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
                                     Paid
                                 </span>
 
                                 @elseif ($booking->payment_status === 'pending')
-                                <span class="rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700">
+                                <span class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">
                                     Pending
                                 </span>
 
                                 @elseif ($booking->payment_status === 'failed')
-                                <span class="rounded-full bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700">
+                                <span class="rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700">
                                     Failed
                                 </span>
 
                                 @else
-                                <span class="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">
+                                <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
                                     {{ ucfirst($booking->payment_status) }}
                                 </span>
                                 @endif
 
                             </td>
 
-                            <td class="whitespace-nowrap px-6 py-4">
-                                <a href="{{ route('admin.bookings.show', $booking) }}"
-                                    class="inline-flex items-center rounded-lg bg-indigo-50 px-3 py-2 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100">
-                                    View Details →
-                                </a>
+                            <!-- Ticket Collection Status -->
+                            <td class="whitespace-nowrap px-3.5 py-4 xl:px-4">
+
+                                @if ($booking->collected_at !== null)
+                                <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                                    Collected
+                                </span>
+                                @else
+                                <span class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">
+                                    Not Collected
+                                </span>
+                                @endif
+
                             </td>
 
+                            <td class="whitespace-nowrap px-3.5 py-4 xl:px-4">
+                                <a href="{{ route('admin.bookings.show', $booking) }}"
+                                    class="inline-flex items-center rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100">
+                                    View Details &rarr;
+                                </a>
+                            </td>
 
                         </tr>
 
                         @empty
 
                         <tr>
-                            <td colspan="9" class="px-6 py-20 text-center">
+                            <td colspan="10" class="px-6 py-20 text-center">
 
                                 <div class="mx-auto max-w-sm">
 
@@ -341,24 +362,18 @@
             </div>
 
             <!-- Pagination Footer -->
-            <div class="flex flex-col justify-between gap-4 border-t border-slate-100 bg-slate-50 px-6 py-4 sm:flex-row sm:items-center">
-
-                <p class="text-xs text-slate-500">
-                    Showing {{ $bookings->count() }} of {{ $bookings->total() }} bookings
-                </p>
-
-                <div>
-                    {{ $bookings->links() }}
-                </div>
-
+            @if ($bookings->hasPages())
+            <div class="border-t border-slate-100 bg-slate-50 px-6 py-4">
+                {{ $bookings->links() }}
             </div>
+            @endif
 
         </div>
 
         <!-- Footer -->
         <div class="mt-6 text-center">
             <p class="text-xs text-slate-400">
-                © {{ date('Y') }} CineBook. Administration Panel.
+                &copy; {{ date('Y') }} CineBook. Administration Panel.
             </p>
         </div>
 

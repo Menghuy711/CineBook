@@ -37,6 +37,19 @@
 
         </div>
 
+        <!-- Success and Error Messages -->
+        @if (session('success'))
+        <div class="mb-6 rounded-lg border border-green-200 bg-green-50 p-4 text-sm font-medium text-green-700">
+            {{ session('success') }}
+        </div>
+        @endif
+
+        @if (session('error'))
+        <div class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700">
+            {{ session('error') }}
+        </div>
+        @endif
+
         <!-- Booking Status -->
         <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
 
@@ -238,14 +251,14 @@
                     <div>
                         <p class="text-sm text-gray-500">Ticket Collection Status</p>
                         <p class="mt-1 font-semibold text-gray-900">
-                            {{ $booking->collected_at ? 'Collected' : 'Not collected' }}
+                            {{ $booking->collected_at ? 'Collected' : 'Not Collected' }}
                         </p>
                     </div>
 
                     <div>
                         <p class="text-sm text-gray-500">Ticket Collection Date</p>
                         <p class="mt-1 font-semibold text-gray-900">
-                            {{ $booking->collected_at?->format('F d, Y h:i A') ?? 'Not collected' }}
+                            {{ $booking->collected_at?->format('F d, Y h:i A') ?? 'Not Collected' }}
                         </p>
                     </div>
 
@@ -263,10 +276,30 @@
         </div>
 
         <!-- Footer -->
-        <div class="mt-8 flex justify-end">
+        <div class="mt-8 flex flex-col justify-between gap-4 sm:flex-row">
+
+            <div>
+                @if (
+                in_array($booking->booking_status, ['pending', 'confirmed'], true)
+                && $booking->collected_at === null
+                )
+                <form action="{{ route('admin.bookings.cancel', $booking) }}"
+                    method="POST"
+                    onsubmit="return confirm('Are you sure you want to cancel this booking? This action cannot be undone.');">
+
+                    @csrf
+
+                    <button type="submit"
+                        class="rounded-lg bg-red-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-700">
+                        Cancel Booking
+                    </button>
+
+                </form>
+                @endif
+            </div>
 
             <a href="{{ route('admin.bookings.index') }}"
-                class="rounded-lg bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700">
+                class="rounded-lg bg-indigo-600 px-5 py-3 text-center text-sm font-semibold text-white transition hover:bg-indigo-700">
                 ← Back to Booking List
             </a>
 
