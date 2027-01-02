@@ -56,7 +56,7 @@ All three roles share one `users` table and one login page. After login, Laravel
 
 ## 6. Current Development Progress
 
-**Current Stage:** Digital Ticket Scan Dialogs and My Tickets Upcoming/History COMPLETED (January 2, 2027) — Showtime Management, `Admin/SeatController.php` expired-pending booking check (`86cde61`), Customer Showtime Browsing (`/showtimes`), `Asia/Phnom_Penh` timezone, `expires_at`, Seat Selection UI/JS, Demo Payment Page & reservation expiration handling (`9084940`), **Demo Payment Success & Failure**, **Digital Ticket & QR Code Generation** (manually verified with MySQL & iPhone camera scan), and **Digital Ticket Scan Dialogs and My Tickets Upcoming/History** (`bookings.my-tickets`, centered modal dialogs with transaction/lock/atomic duplicate-collection protection) are all complete and verified in both automated tests (**`112` tests passed, `625` assertions, `0` failures**) and live Chrome browser QA (`1440×900` & `390×844`, `0` console errors/warnings, `0` failed requests). **Next Stage:** **Admin Booking Management** *(Admin booking management, Super Admin account management, and final UI redesign remain pending).*
+**Current Stage:** Admin Booking Management (List & Details) + Controller Reorganization COMPLETED (January 2, 2027) — Showtime Management, `Admin/SeatController.php` expired-pending booking check (`86cde61`), Customer Showtime Browsing (`/showtimes`), `Asia/Phnom_Penh` timezone, `expires_at`, Seat Selection UI/JS, Demo Payment Page & reservation expiration handling (`9084940`), **Demo Payment Success & Failure**, **Digital Ticket & QR Code Generation**, **Digital Ticket Scan Dialogs and My Tickets Upcoming/History** (`112` tests passed, `625` assertions; live Chrome QA passed), **Controller Folder Reorganization** (`Customer/BookingController.php` + clear `routes/web.php` aliases), and **Admin Booking Management List & Details** (`admin.bookings.index`, `admin.bookings.show`, Admin & Super Admin dashboard links) are complete. **Next Stage:** **Admin Booking Cancellation & Testing** *(followed by Super Admin Account Management and final UI redesign).*
 
 ### Completed
 - Project planning, requirements, and system rules (`PROJECT_CONTEXT.md`, `DEVELOPMENT_RULES.md`, `SYSTEM_REQUIREMENTS.md`).
@@ -85,15 +85,18 @@ All three roles share one `users` table and one login page. After login, Laravel
 - **Digital Ticket & QR Code Generation completed and manually verified** (January 2, 2027): `bookings.ticket`, `BookingController::showTicket()`, ownership & `confirmed`/`paid` checks, `resources/views/customer/bookings/ticket.blade.php`, redirect after successful demo payment, unique UUID `qr_token`, SVG QR rendering via `defectivecode/qrcode` `5.0.0`, MySQL check, and iPhone camera QR scan match.
 - **Digital Ticket Scan Dialogs and My Tickets Upcoming/History completed and verified** (January 2, 2027): `GET /my-tickets` (`bookings.my-tickets`) separates valid customer tickets into **Upcoming** (`collected_at IS NULL`) and **History** (`collected_at IS NOT NULL`) tabs in `resources/views/customer/bookings/index.blade.php` with empty states and responsive Tailwind CSS 4 ticket cards; `POST /bookings/{booking}/ticket/scan-success` and `scan-fail` display centered native `<dialog>` modals (with **X** / **Try Again** / **Done** actions), never mutate `collected_at` on failed scan, and prevent duplicate/concurrent collection via `DB::transaction()`, `lockForUpdate()`, and an atomic `whereNull('collected_at')` update (**`112` passed, `625` assertions, `0` failures**; live Chrome QA passed at `1440×900` & `390×844`).
 
+- **Controller Reorganization & Admin Booking Management (List & Details) completed** (January 2, 2027): moved customer booking controller to `app/Http/Controllers/Customer/BookingController.php`, added clear aliases in `routes/web.php` (`AdminShowtimeController`, `CustomerShowtimeController`, `AdminBookingController`, `CustomerBookingController`), created `app/Http/Controllers/Admin/BookingController.php` (`index()` & `show()`) with role-protected routes (`['auth', 'role:admin,super_admin']`), built Tailwind CSS 4 views under `resources/views/admin/bookings/`, and linked **Booking Management** on both Admin and Super Admin dashboards (`view:cache`, `npm run build`, and **`112` passed, `625` assertions** verified).
+
 ### Not Yet Completed
-- **Admin booking management/cancellation** and **Super Admin account management**.
+- **Admin booking cancellation & automated feature tests** (plus live browser QA of `/admin/bookings`).
+- **Super Admin account management**.
 - Final frontend/UI redesign (deferred until all backend features are complete).
 - Minor non-blocking follow-ups: real phone touch check for My Tickets tabs, Movie & Cinema empty-state live checks, remaining Hall index/delete browser checks, minor styling/accessibility/pluralization polish, and dedicated automated feature tests for Movies and Cinemas.
 - Expanded automated test coverage for remaining authentication/role scenarios and final end-to-end testing.
 
 ## 7. Upcoming Development Tasks
 
-1. **Admin Booking Management** (view and manage bookings, including cancelling confirmed bookings and releasing seats).
+1. **Admin Booking Management — Cancellation & Testing** (cancel confirmed bookings, release seats, preserve history, add automated tests & browser QA).
 2. **Super Admin Account Management** (create, view, edit, and deactivate Admin accounts).
 3. Final UI redesign, expanded automated tests, and final end-to-end testing.
 

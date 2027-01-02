@@ -151,11 +151,28 @@
 
                 </a>
 
-                <div class="rounded-md border border-gray-200 p-4">
-                    <h3 class="font-semibold">Booking Management</h3>
-                    <p class="text-sm text-gray-600">View and manage bookings.</p>
-                </div>
+                <a href="{{ route('admin.bookings.index') }}"
+                    class="group block rounded-xl border border-gray-200 bg-white p-5 transition duration-200 hover:-translate-y-1 hover:border-indigo-300 hover:shadow-lg">
 
+                    <div class="mb-4 flex items-center justify-between">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-100 text-2xl transition group-hover:bg-indigo-600">
+                            🎟️
+                        </div>
+
+                        <span class="text-sm font-semibold text-indigo-600 transition group-hover:translate-x-1">
+                            Manage Bookings →
+                        </span>
+                    </div>
+
+                    <h3 class="text-lg font-bold text-gray-900">
+                        Booking Management
+                    </h3>
+
+                    <p class="mt-2 text-sm text-gray-500">
+                        View booking details, check payment statuses, and manage customer bookings.
+                    </p>
+
+                </a>
             </div>
 
             <form method="POST" action="{{ route('logout') }}" class="mt-8">

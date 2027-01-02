@@ -7,9 +7,11 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\HallController;
 use App\Http\Controllers\Admin\SeatController;
 
-use App\Http\Controllers\Admin\ShowtimeController;
-use App\Http\Controllers\BookingController;
+use App\Http\Controllers\Admin\ShowtimeController as AdminShowtimeController;
+use App\Http\Controllers\Admin\BookingController as AdminBookingController;
+use App\Http\Controllers\Customer\BookingController as CustomerBookingController;
 use App\Http\Controllers\Customer\ShowtimeController as CustomerShowtimeController;
+
 
 Route::get('/', function () {
     return view('welcome');
@@ -44,47 +46,48 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
         ->name('customer.showtimes.index');
 
     // Customer Seat Selection
-    Route::get('/showtimes/{showtime}/seats', [BookingController::class, 'selectSeats'])
+    Route::get('/showtimes/{showtime}/seats', [CustomerBookingController::class, 'selectSeats'])
         ->name('bookings.seats');
 
     // Create Temporary Booking
-    Route::post('/showtimes/{showtime}/bookings', [BookingController::class, 'store'])
+    Route::post('/showtimes/{showtime}/bookings', [CustomerBookingController::class, 'store'])
         ->name('bookings.store');
 
     // Demo Payment Page
-    Route::get('/bookings/{booking}/payment', [BookingController::class, 'showPayment'])
+    Route::get('/bookings/{booking}/payment', [CustomerBookingController::class, 'showPayment'])
         ->name('bookings.payment');
 
-    Route::post('/bookings/{booking}/expire', [BookingController::class, 'expire'])
+    Route::post('/bookings/{booking}/expire', [CustomerBookingController::class, 'expire'])
         ->name('bookings.expire');
 
     // Successful Demo Payment
-    Route::post('/bookings/{booking}/pay', [BookingController::class, 'pay'])
+    Route::post('/bookings/{booking}/pay', [CustomerBookingController::class, 'pay'])
         ->name('bookings.pay');
 
     // Failed Demo Payment
-    Route::post('/bookings/{booking}/fail', [BookingController::class, 'fail'])
+    Route::post('/bookings/{booking}/fail', [CustomerBookingController::class, 'fail'])
         ->name('bookings.fail');
 
     // Digital Ticket
-    Route::get('/bookings/{booking}/ticket', [BookingController::class, 'showTicket'])
+    Route::get('/bookings/{booking}/ticket', [CustomerBookingController::class, 'showTicket'])
         ->name('bookings.ticket');
 
     // QR Scan Simulation - Successful Scan
-    Route::post('/bookings/{booking}/ticket/scan-success', [BookingController::class, 'scanSuccess'])
+    Route::post('/bookings/{booking}/ticket/scan-success', [CustomerBookingController::class, 'scanSuccess'])
         ->name('bookings.ticket.scan-success');
 
     // QR Scan Simulation - Failed Scan
-    Route::post('/bookings/{booking}/ticket/scan-fail', [BookingController::class, 'scanFail'])
+    Route::post('/bookings/{booking}/ticket/scan-fail', [CustomerBookingController::class, 'scanFail'])
         ->name('bookings.ticket.scan-fail');
 
     // My Tickets
-    Route::get('/my-tickets', [BookingController::class, 'myTickets'])
+    Route::get('/my-tickets', [CustomerBookingController::class, 'myTickets'])
         ->name('bookings.my-tickets');
 });
 
 // ====== Admin =====
 Route::middleware(['auth', 'role:admin'])->group(function () {
+
     Route::get('/admin/dashboard', function () {
         return view('admin.dashboard');
     })->name('admin.dashboard');
@@ -113,5 +116,13 @@ Route::middleware(['auth', 'role:admin,super_admin'])->group(function () {
     Route::resource('/admin/seats', SeatController::class)->except(['show']);
 
     // Showtime Management
-    Route::resource('/admin/showtimes', ShowtimeController::class)->except(['show']);
+    Route::resource('/admin/showtimes', AdminShowtimeController::class)->except(['show']);
+
+    // Admin Booking Management
+    Route::get('/admin/bookings', [AdminBookingController::class, 'index'])
+        ->name('admin.bookings.index');
+
+    // Booking Details
+    Route::get('/admin/bookings/{booking}', [AdminBookingController::class, 'show'])
+        ->name('admin.bookings.show');
 });
