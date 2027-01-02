@@ -802,9 +802,29 @@
   - Live Chrome QA (`0` console errors/warnings, `0` failed requests on Admin pages): Customer `403` Forbidden, Admin `/admin/bookings` list & pagination (`19` rows across 2 pages), Booking Details (`#20`, `#14`, `#8`, `#16`, `#12`, `#9`), Cancel Booking button visibility & confirm-dialog dismiss safety check on `#14` (no cancellation submitted), fixed zero-clipping desktop `1440×900` table & mobile `390×844` scroll hint, and consistent `Not Collected` casing on `#14`.
   - *Limitations (not run live to avoid modifying real bookings):* actual cancellation execution and the 3 DB-absent combinations (`Pending/Cancelled/Expired + Collected`) were verified via PHPUnit instead; Super Admin middleware verified via `route:list` and PHPUnit.
 
+### Super Admin Account Management Preparation & Planning Confirmed (January 2, 2027)
+
+- **Status:** **PLANNING CONFIRMED & STRUCTURE PREPARED — IMPLEMENTATION NOT STARTED.**
+- **Empty placeholder files prepared:**
+  - Controllers: `app/Http/Controllers/SuperAdmin/AdminController.php`, `app/Http/Controllers/SuperAdmin/CustomerController.php`
+  - Admin views: `resources/views/super_admin/admins/index.blade.php`, `create.blade.php`, `show.blade.php`, `edit.blade.php`
+  - Customer views: `resources/views/super_admin/customers/index.blade.php`, `show.blade.php`
+- **Confirmed scope (two separate management sections):**
+  - **Admin Account Management:** create, view list, search, view details, edit, deactivate, and reactivate Admin accounts.
+  - **Customer Account Management:** view list, search, view details, deactivate, and reactivate Customer accounts.
+- **Confirmed security & database rules:**
+  - Restricted strictly to `super_admin` (`['auth', 'role:super_admin']`); `admin` and `customer` users denied (`403`).
+  - Never permanently delete accounts; preserve all `bookings`, `booking_seats`, and digital ticket records.
+  - Deactivated accounts cannot log in, and deactivation clears the user's active `sessions` rows for immediate logout.
+  - Admin and Customer accounts can be reactivated by Super Admin; prevent Super Admin self-deactivation and enforce role checks on all routes.
+  - Keep `role` and `status` excluded from `User::$fillable`; no new migrations needed (`users` already has `id`, `name`, `email`, `password`, `role`, `status`, timestamps, and `User::bookings()` exists).
+- **Dashboard note:** `resources/views/super_admin/dashboard.blade.php` will be updated during implementation to display two separate linked cards (**Admin Account Management** and **Customer Account Management**).
+- **Pre-implementation audit completed:** Verified `SESSION_DRIVER=database` in local `.env` (supports immediate `sessions` table clearing on deactivation), confirmed no new migrations are needed, confirmed `User::$fillable` protects `role`/`status`, and verified **`php artisan test`: `123` passed, `691` assertions, `0` failures** (`1077 ms`).
+- **Implementation status:** Routes, controller logic, Blade markup, dashboard links, and automated tests are **not yet implemented**.
+
 ## Current Stage
 
-**Admin Booking Management — COMPLETED & VERIFIED** (January 2, 2027):
+**Admin Booking Management — COMPLETED & VERIFIED; Super Admin Account Management — PLANNING CONFIRMED / NOT STARTED** (January 2, 2027):
 - **Completed & Verified:** Authentication, Role Middleware & Dashboards, Movie Management CRUD, Cinema Management CRUD, Hall Management CRUD (including hall-level seat types), Role-Aware Navigation & Super Admin Dashboard, Seat Management, Showtime Management, **Timezone (`Asia/Phnom_Penh`)**, **Customer Showtime Browsing (`/showtimes`)**, **`bookings.expires_at`**, **Customer Seat Selection UI/JS**, **Demo Payment Page & Reservation Expiration Flow** (`9084940`), **Demo Payment Success & Failure**, **Digital Ticket & QR Code Generation**, **Digital Ticket Scan Dialogs and My Tickets Upcoming/History**, **Controller Folder Reorganization**, and **Admin Booking Management** (`php artisan test`: **`123` passed, `691` assertions, `0` failures**; live Chrome QA passed).
 - **Not Yet Completed:** Super Admin Account Management, Final UI Redesign, and remaining optional browser checks/polish.
 - **Next Stage:** **Super Admin Account Management** → Final UI Redesign.
@@ -860,6 +880,7 @@
 - [x] Develop Digital Ticket Scan Dialogs and My Tickets Upcoming/History (completed & verified January 2, 2027 — centered `<dialog>` modals for Successful Scan / Failed Scan, `lockForUpdate()` + atomic `whereNull('collected_at')` duplicate-collection protection, **Upcoming** / **History** tabs on My Tickets using `collected_at`, **`112` total tests / `625` assertions / `0` failures**, and live Chrome browser QA passed at `1440×900` & `390×844` with `0` console errors/warnings and `0` failed network requests).
 - [x] Reorganize booking controller into `Customer/BookingController.php` and standardize `routes/web.php` aliases (`AdminShowtimeController`, `CustomerShowtimeController`, `AdminBookingController`, `CustomerBookingController`) (completed & verified January 2, 2027).
 - [x] Develop Admin Booking Management (completed & verified January 2, 2027 — `admin.bookings.index`, `admin.bookings.show`, `admin.bookings.cancel`, `lockForUpdate()` cancellation preserving payment/seat history, **Ticket Collection** column, QA layout fixes, 11 tests in `tests/Feature/AdminBookingManagementTest.php`, **`123` total tests / `691` assertions / `0` failures**, and live Chrome QA passed).
+- [ ] Develop Super Admin Account Management *(planning confirmed & empty folder/file structure prepared January 2, 2027 — **Admin Account Management** + **Customer Account Management**; implementation not started)*.
 - [x] Develop admin dashboard (base dashboard view completed December 24, 2026; Movie, Cinema, Hall, Seat, Showtime, and Booking Management cards linked).
 
 ### Finalization

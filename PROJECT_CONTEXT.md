@@ -55,6 +55,26 @@ The main purpose of CineBook is to make movie ticket booking easier and more con
 - Manage bookings.
 - View booking records.
 
+### Super Admin Features *(Planning Confirmed January 2, 2027 — Implementation Not Started)*
+Super Admin Account Management consists of **two separate management sections** with separate pages and controllers (restricted strictly to `['auth', 'role:super_admin']`):
+- **Admin Account Management:** Create, view list, search, view details, edit, deactivate, and reactivate Admin accounts.
+- **Customer Account Management:** View list, search, view details, deactivate, and reactivate Customer accounts.
+
+#### Account Management Security & History Preservation Rules
+- Only `super_admin` can access Admin Account Management and Customer Account Management (`admin` and `customer` users are denied with HTTP `403`).
+- Never permanently delete Admin or Customer accounts — preserve all existing `bookings`, `booking_seats`, and digital ticket records.
+- Deactivated accounts (`status = 'inactive'`) cannot log in; active session records for a deactivated user are cleared immediately so the user is logged out right away.
+- Super Admin can reactivate previously deactivated Admin and Customer accounts (`status = 'active'`).
+- Prevent Super Admin from accidentally deactivating their own account, and enforce role checks so Admin routes only affect `admin` accounts and Customer routes only affect `customer` accounts.
+- Keep existing `RoleMiddleware` and `User` model mass-assignment security (`role` and `status` remain **excluded** from `$fillable` and are assigned explicitly in controllers).
+- **No new migrations needed:** the existing `users` table (`id`, `name`, `email`, `password`, `role`, `status`, timestamps) and `User::bookings()` relationship already support these rules.
+
+#### Planned Architecture (Empty Placeholder Files Created)
+- Controllers: `app/Http/Controllers/SuperAdmin/AdminController.php`, `app/Http/Controllers/SuperAdmin/CustomerController.php`
+- Admin views: `resources/views/super_admin/admins/{index,create,show,edit}.blade.php`
+- Customer views: `resources/views/super_admin/customers/{index,show}.blade.php`
+- Dashboard (`resources/views/super_admin/dashboard.blade.php`): two separate cards/links (**Admin Account Management** and **Customer Account Management**)
+
 ## 5. Cinema Seating Business Rules (Legend Cinema Model)
 
 Hall-level seat-type rules and Seat Management (seat generation) are **completed & verified** (December 29, 2026).
@@ -158,7 +178,7 @@ Showtime Management is **implemented & verified** (December 30, 2026).
 7. Develop showtime management *(completed & verified December 30, 2026)*.
 8. Develop seat selection *(foundation & automated tests completed January 1, 2027 — Customer Showtime Browsing and Seat Selection UI/JS browser-tested; final UI redesign deferred until backend is complete)*.
 9. Develop ticket booking *(**completed & verified January 1, 2027** — `expires_at`, `BookingController::store()`, Demo Payment Page, countdown, expiration handling, and **Demo Payment Success & Failure** complete; **`101` tests passed, `540` assertions**, live Chrome & `npm run build` passed; no real payment integration)*.
-10. Develop Digital Ticket (with QR code), My Tickets (Upcoming & History tabs), and QR Scan Simulation *(**completed & verified January 2, 2027**)*; **Controller Reorganization** & **Admin Booking Management** *(List, Details, Cancellation, QA fixes, 11 tests — **`123` total tests / `691` assertions** + live Chrome QA passed)* completed January 2, 2027; next: **Super Admin Account Management**.
+10. Develop Digital Ticket (with QR code), My Tickets (Upcoming & History tabs), and QR Scan Simulation *(**completed & verified January 2, 2027**)*; **Controller Reorganization** & **Admin Booking Management** *(List, Details, Cancellation, QA fixes, 11 tests — **`123` total tests / `691` assertions** + live Chrome QA passed)* completed January 2, 2027; next: **Super Admin Account Management** *(Admin + Customer Account Management — planning confirmed, structure prepared, implementation not started)*.
 11. Test the complete system.
 
 ## 9. Development Rules

@@ -2,7 +2,7 @@
 
 ## Current Stage
 
-**Admin Booking Management — COMPLETED & VERIFIED** (January 2, 2027) — Authentication, Role Middleware & Dashboards, Movie Management CRUD, Cinema Management CRUD, Hall Management CRUD (including hall-level seat types), Role-Aware Navigation & Super Admin Dashboard, Seat Management, Showtime Management, Timezone (`Asia/Phnom_Penh`), `bookings.expires_at`, Customer Showtime Browsing (`/showtimes`), Seat Selection page & JS, `Customer\BookingController::store()`, Demo Payment Page & reservation expiration handling (`9084940`), Demo Payment Success & Failure, Digital Ticket & QR Code Generation, **Digital Ticket Scan Dialogs and My Tickets Upcoming/History**, **Controller Folder Reorganization**, and **Admin Booking Management** (List, Details, **Ticket Collection** column, **Cancel Booking** with transaction/`lockForUpdate()`, collected-ticket guard, seat release, QA layout fixes, and 11 feature tests) are all complete and verified (**`123` passed, `691` assertions, `0` failures**; live Chrome QA passed). **Next Stage: Super Admin Account Management.**
+**Super Admin Account Management — PLANNING & PREPARATION COMPLETE / IMPLEMENTATION NOT STARTED** (January 2, 2027) — All prior features up through **Admin Booking Management** are complete and verified (**`123` passed, `691` assertions, `0` failures**; live Chrome QA passed). The empty folder/file structure for Super Admin Account Management is prepared, and requirements are confirmed for **both** Admin Account Management and Customer Account Management. **Implementation has not started yet.**
 
 **Development Approach:** Build and verify all **backend** logic first with simple functional UI for testing. Frontend/UI redesign is deferred until all backend features are complete.
 
@@ -78,7 +78,7 @@
 
 ## Next Main Goal
 
-**Super Admin Account Management** — create, view, edit, and deactivate Admin accounts (put its controller under `app/Http/Controllers/SuperAdmin/`) — followed by **Final UI Redesign**.
+**Super Admin Account Management** — implement two separate sections (**Admin Account Management** and **Customer Account Management**) strictly restricted to `['auth', 'role:super_admin']` — followed by **Final UI Redesign**.
 
 ### Completed: Seat Management (December 29, 2026)
 
@@ -165,8 +165,25 @@
 - **Verification:** `tests/Feature/AdminBookingManagementTest.php` (**11 tests** covering access control, empty state, list/collection status, all 6 button-visibility rules, cancellation & seat rebooking, and guards); full suite **`123` passed, `691` assertions, `0` failures**; `php -l`, `route:list`, `view:cache`, `npm run build` (`98 ms`), and live Chrome QA passed (`0` console errors/warnings, `0` failed requests).
 
 ### Remaining Work (In Order — Backend First, Simple Test UI)
-1. **Super Admin Account Management (Next Main Task — NOT STARTED):**
-   - Create `app/Http/Controllers/SuperAdmin/` controller and views to create, view, edit, and deactivate Admin accounts (restricted to `['auth', 'role:super_admin']`).
+1. **Super Admin Account Management (Current Stage — Planning Complete, Implementation Not Started):**
+   - **Existing placeholder files prepared (all empty):**
+     - `app/Http/Controllers/SuperAdmin/AdminController.php` & `CustomerController.php`
+     - `resources/views/super_admin/admins/{index,create,show,edit}.blade.php`
+     - `resources/views/super_admin/customers/{index,show}.blade.php`
+   - **Confirmed requirements & security rules:**
+     - **Admin Account Management:** create, view list, search, view details, edit (optional password, `Rule::unique()->ignore()`), deactivate, and reactivate.
+     - **Customer Account Management:** view list, search (grouped closure to prevent leaking non-customers), view details (preserving bookings), deactivate, and reactivate.
+     - Only `super_admin` access (`403` for `admin`, `customer`, and inactive users).
+     - Never permanently delete accounts; preserve all `bookings`, `booking_seats`, and digital ticket records.
+     - Deactivation clears active `sessions` rows for immediate logout (`SESSION_DRIVER=database` confirmed locally) and blocks login; prevent self-deactivation; enforce role checks (`admin` vs `customer`).
+     - Keep `role`/`status` out of `User::$fillable`; no new migrations needed.
+   - **Small, beginner-friendly implementation steps:**
+     1. Register `super_admin.admins.*` and `super_admin.customers.*` routes inside `['auth', 'role:super_admin']` in `routes/web.php`.
+     2. Implement `SuperAdmin\AdminController` and views (`index`, `create`, `edit`, and details view) with search, optional password on edit, deactivate, reactivate, and session clearing.
+     3. Implement `SuperAdmin\CustomerController` and views (`index`, `show`) with grouped search, preserved booking history, deactivate, reactivate, and session clearing.
+     4. Update `resources/views/super_admin/dashboard.blade.php` with two separate linked cards (**Admin Account Management** and **Customer Account Management**).
+     5. Add automated feature tests (`tests/Feature/SuperAdminAccountManagementTest.php`) covering access control, Admin CRUD/search/deactivate/reactivate, Customer list/search isolation/details/deactivate/reactivate, session clearing, self-deactivation protection, wrong-role ID guards, and preserved booking history.
+     6. Run `php -l`, `route:list`, `view:cache`, `npm run build`, `php artisan test`, and live Chrome QA before updating docs and committing.
 2. **Final UI Redesign** (deferred until all backend features are complete).
 3. **Optional follow-ups (separate from core stages):** real phone touch check for My Tickets tabs, matching Admin Booking pagination button colors to the light theme, minor blank-line/wording cleanup, empty-state/visual browser checks for Movies & Cinemas, empty-hall seat map message, friendly redirect when expired booking's showtime has already started/been cancelled, dedicated automated feature tests for Movies/Cinemas, and optional Showtime logic enhancements (movie-duration conflict re-check, `> 24h` window, past-date/operating-hours rules).
 

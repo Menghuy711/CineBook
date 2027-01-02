@@ -42,10 +42,20 @@ The system has three user roles:
 
 ### Super Admin
 - Has all Admin permissions.
-- Create Admin accounts.
-- View Admin accounts.
-- Edit Admin accounts.
-- Deactivate Admin accounts.
+- **Admin Account Management** *(planning confirmed January 2, 2027 — implementation not started)*:
+  - Create Admin accounts.
+  - View the Admin account list.
+  - Search Admin accounts.
+  - View Admin details.
+  - Edit Admin information.
+  - Deactivate Admin accounts.
+  - Reactivate Admin accounts.
+- **Customer Account Management** *(planning confirmed January 2, 2027 — implementation not started)*:
+  - View the Customer account list.
+  - Search Customer accounts.
+  - View Customer details.
+  - Deactivate Customer accounts.
+  - Reactivate Customer accounts.
 
 ### Authentication Decisions
 - Use one shared login page for all roles.
@@ -89,11 +99,32 @@ The system has three user roles:
 
 ## 5. Essential Super Admin Features
 
-- Super Admin dashboard.
+*(Confirmed January 2, 2027 — folder/file structure prepared, implementation not yet started. Admin and Customer management must remain separate sections with separate controllers and views.)*
+
+### A. Admin Account Management
 - Create Admin accounts.
-- View Admin accounts.
-- Edit Admin accounts.
+- View the Admin account list.
+- Search Admin accounts.
+- View Admin details (`resources/views/super_admin/admins/show.blade.php`).
+- Edit Admin information (password optional on edit; unique email ignoring the current Admin).
 - Deactivate Admin accounts.
+- Reactivate Admin accounts.
+
+### B. Customer Account Management
+- View the Customer account list.
+- Search Customer accounts (search grouped safely so non-customer accounts are never leaked).
+- View Customer details (including preserved booking history).
+- Deactivate Customer accounts.
+- Reactivate Customer accounts.
+
+### Account Management Security & History Rules
+1. **Strict access control:** Only `super_admin` (`['auth', 'role:super_admin']`) can access Admin Account Management and Customer Account Management. Both `admin` and `customer` users (and inactive users) are blocked with HTTP `403`.
+2. **Never permanently delete accounts:** Do not implement `destroy()` or permanent deletion for Admin or Customer accounts.
+3. **Preserve booking & ticket history:** Customer deactivation must never delete or modify existing `bookings`, `booking_seats`, or digital ticket records.
+4. **Login & active session enforcement:** Deactivated accounts (`status = 'inactive'`) cannot log in. When an Admin or Customer account is deactivated, clear that user's active records in the `sessions` table so they are immediately logged out.
+5. **Reactivation:** Super Admin can reactivate deactivated Admin and Customer accounts (`status = 'active'`).
+6. **Self-deactivation & role guards:** Prevent Super Admin from deactivating their own account, and ensure Admin routes operate only on `role = 'admin'` and Customer routes operate only on `role = 'customer'`.
+7. **Mass-assignment & schema protection:** Keep `role` and `status` **out** of `User::$fillable` and assign them explicitly in controllers. No new database migrations or tables are required (`users` already contains `id`, `name`, `email`, `password`, `role`, `status`, and timestamps, and `User::bookings()` already exists).
 
 ## 6. Database Design — 9 Main Tables
 

@@ -6,7 +6,7 @@
 
 CineBook is a web-based movie ticket booking system developed as a full-stack final course project.
 
-It allows customers to browse movies, view cinema branches and showtimes, select available seats, book movie tickets with a simulated (demo) payment flow, view Digital Tickets (with unique QR code) in **My Tickets**, and simulate QR scan collection. Cinema administrators manage movies, cinemas, halls, seats, showtimes, and bookings through an admin dashboard, while the Super Admin manages Admin accounts.
+It allows customers to browse movies, view cinema branches and showtimes, select available seats, book movie tickets with a simulated (demo) payment flow, view Digital Tickets (with unique QR code) in **My Tickets**, and simulate QR scan collection. Cinema administrators manage movies, cinemas, halls, seats, showtimes, and bookings through an admin dashboard, while the Super Admin manages both Admin accounts and Customer accounts.
 
 ## 2. Project Purpose
 
@@ -28,7 +28,7 @@ All three roles share one `users` table and one login page. After login, Laravel
 
 - **Customer (`customer`):** Registers an account, browses movies, selects seats, books tickets via demo payment, and views their own booking history and Digital Tickets (with unique QR code and simulated scan collection).
 - **Admin (`admin`):** Created by the Super Admin. Manages movies, cinema branches, halls, seats, seat categories/prices, showtimes, and bookings.
-- **Super Admin (`super_admin`):** Created manually by the developer. Has all Admin management features through the Super Admin Dashboard (and does not access `/admin/dashboard` directly — Option A) and can create, view, edit, and deactivate Admin accounts.
+- **Super Admin (`super_admin`):** Created manually by the developer. Has all Admin management features through the Super Admin Dashboard (and does not access `/admin/dashboard` directly — Option A) and manages two separate account sections: **Admin Account Management** (create, view, search, view details, edit, deactivate, and reactivate) and **Customer Account Management** (view, search, view details, deactivate, and reactivate). Accounts are never permanently deleted.
 
 ## 5. Main System Features
 
@@ -52,7 +52,9 @@ All three roles share one `users` table and one login page. After login, Laravel
 
 ### Super Admin
 - Super Admin dashboard (includes all Admin permissions).
-- Create, view, edit, and deactivate Admin accounts.
+- **Admin Account Management:** Create, view, search, view details, edit, deactivate, and reactivate Admin accounts *(planned — structure prepared, implementation not started)*.
+- **Customer Account Management:** View, search, view details, deactivate, and reactivate Customer accounts *(planned — structure prepared, implementation not started)*.
+- Deactivating any account clears its active session records, blocks login, and preserves all booking, booking-seat, and digital ticket history (accounts are never permanently deleted).
 
 ## 6. Current Development Progress
 
@@ -88,14 +90,16 @@ All three roles share one `users` table and one login page. After login, Laravel
 - **Controller Reorganization & Admin Booking Management completed and verified** (January 2, 2027): moved customer booking controller to `app/Http/Controllers/Customer/BookingController.php`, added clear aliases in `routes/web.php`, completed `Admin\BookingController` (`index()`, `show()`, `cancel()` with `DB::transaction()` + `lockForUpdate()`, collected-ticket guard, preserving `payment_status` & `booking_seats` while releasing seats), built Tailwind CSS 4 views (`index.blade.php` widened to `max-w-[96rem]` with **Ticket Collection** column and zero clipping at `1440×900`; `show.blade.php` with **Cancel Booking** confirm dialog and consistent `Not Collected` casing), linked Admin & Super Admin dashboards, added `tests/Feature/AdminBookingManagementTest.php` (`11` tests), and verified **`123` passed, `691` assertions, `0` failures** plus live Chrome QA.
 
 ### Not Yet Completed
-- **Super Admin account management** (create, view, edit, and deactivate Admin accounts).
+- **Super Admin Account Management** — folder/file structure prepared and requirements confirmed (January 2, 2027), **implementation not started**:
+  - **Admin Account Management** (create, view, search, details, edit, deactivate, reactivate).
+  - **Customer Account Management** (view, search, details, deactivate, reactivate).
 - Final frontend/UI redesign (deferred until all backend features are complete).
 - Minor non-blocking follow-ups: real phone touch check for My Tickets tabs, matching Admin Booking pagination button colors to the light theme, Movie & Cinema empty-state live checks, remaining Hall index/delete browser checks, minor styling/accessibility/pluralization polish, and dedicated automated feature tests for Movies and Cinemas.
 - Expanded automated test coverage for remaining authentication/role scenarios and final end-to-end testing.
 
 ## 7. Upcoming Development Tasks
 
-1. **Super Admin Account Management** (create, view, edit, and deactivate Admin accounts).
+1. **Super Admin Account Management** (separate **Admin Account Management** and **Customer Account Management** sections with deactivation, reactivation, session clearing, and history preservation).
 2. Final UI redesign, expanded automated tests, and final end-to-end testing.
 
 ## Developer
