@@ -65,6 +65,10 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     // Failed Demo Payment
     Route::post('/bookings/{booking}/fail', [BookingController::class, 'fail'])
         ->name('bookings.fail');
+
+    // Digital Ticket
+    Route::get('/bookings/{booking}/ticket', [BookingController::class, 'showTicket'])
+        ->name('bookings.ticket');
 });
 
 // ====== Admin =====

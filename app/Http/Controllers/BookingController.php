@@ -16,6 +16,8 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
+use DefectiveCode\QrCode\Laravel\Facades\QrCode;
+
 
 class BookingController extends Controller
 {
@@ -348,10 +350,11 @@ class BookingController extends Controller
                 return 'expired';
             }
 
-            // Confirm the booking after successful demo payment.
+            // Confirm the booking and generate a unique QR token.
             $lockedBooking->update([
                 'booking_status' => 'confirmed',
                 'payment_status' => 'paid',
+                'qr_token' => (string) Str::uuid(),
             ]);
 
             return 'paid';
@@ -364,9 +367,9 @@ class BookingController extends Controller
                 ->with('error', 'Your reservation has expired. Please select your seats again.');
         }
 
-        // Temporary destination until the Digital Ticket page is implemented.
+        // Redirect the customer to their digital ticket.
         return redirect()
-            ->route('customer.dashboard')
+            ->route('bookings.ticket', $booking)
             ->with('success', 'Demo payment successful! Your booking is confirmed.');
     }
 
@@ -431,5 +434,38 @@ class BookingController extends Controller
         return redirect()
             ->route('bookings.seats', $booking->showtime_id)
             ->with('error', 'Demo payment failed. Your reservation has been cancelled. Please try booking again.');
+    }
+
+    public function showTicket(Booking $booking): View
+    {
+        // Make sure the logged-in customer owns this booking.
+        abort_unless(
+            (int) $booking->user_id === (int) Auth::id(),
+            403
+        );
+
+        // Only confirmed and paid bookings can display a ticket.
+        abort_unless(
+            $booking->booking_status === 'confirmed' &&
+                $booking->payment_status === 'paid',
+            404
+        );
+
+        // Make sure the booking has a QR token.
+        abort_unless($booking->qr_token, 404);
+
+        // Load all information needed for the digital ticket.
+        $booking->load([
+            'showtime.movie',
+            'showtime.hall.cinema',
+            'bookingSeats.seat.seatType',
+        ]);
+
+        // Generate the QR code using the booking's unique token.
+        $qrCode = QrCode::size(250)
+            ->margin(4)
+            ->generate($booking->qr_token);
+
+        return view('customer.bookings.ticket', compact('booking', 'qrCode'));
     }
 }
