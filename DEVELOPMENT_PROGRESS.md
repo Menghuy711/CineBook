@@ -572,7 +572,7 @@
 
 ### Demo Payment Decision Confirmed (January 1, 2027)
 
-- **Status:** **CONFIRMED** — The Demo Payment Page and reservation expiration flow have now been implemented (see below). **Pay Now (Demo)** and **Simulate Payment Failure** are **not** implemented yet.
+- **Status:** **COMPLETED & VERIFIED** — The Demo Payment Page, reservation expiration flow, **Pay Now (Demo)**, and **Simulate Payment Failure** are all implemented and tested (see *Demo Payment Success & Failure Completed* below). Only the **Digital Ticket & QR Code** page remains to be implemented.
 - [x] **Confirmed payment approach: Option 2 — Demo Payment**
   - Uses a static ABA KHQR image for visual demonstration only (`storage/app/public/payment/aba-khqr.JPG`, displayed via `asset('storage/payment/aba-khqr.JPG')`; replaceable manually with the same filename and path).
   - Payment page displays: booking reference, movie title and poster, cinema and hall info, showtime date and time, selected seats, total amount, static ABA KHQR image, 10-minute reservation countdown, demo instructions, and the required disclaimer (*"This is a demonstration payment system. The ABA KHQR is displayed for reference only. CineBook does not verify actual bank transfers. No real payment is processed."*).
@@ -631,22 +631,14 @@
 - The fallback `🎬` poster has **not** yet been tested live.
 - The actual expiration flow has **not** yet been tested live.
 - The browser visual test intentionally did **not** wait for expiration.
-- **Pay Now (Demo)** and **Simulate Payment Failure** were subsequently started locally (see *Uncommitted Work In Progress* below) and are **not yet tested or completed**.
+- **Note:** **Pay Now (Demo)** and **Simulate Payment Failure** were subsequently completed and verified (see *Demo Payment Success & Failure Completed* below).
 
-### Uncommitted Work In Progress & Dependency Updates (January 1, 2027)
+### Digital Ticket / QR Prep & Dependency Updates (January 1, 2027)
 
-- **Status:** **PARTIALLY IMPLEMENTED / PREP ONLY — NOT YET TESTED OR COMMITTED.**
+- **Status:** **PREP ONLY (Committed in `554450c`) — Feature Not Yet Implemented.** *(Note: Demo Payment Success & Failure work started in the same session has since been completed and verified; see section below.)*
 
-#### 1. Demo Payment Success & Failure (Partially Implemented — Untested)
-- **Routes (`routes/web.php`):** Added `POST /bookings/{booking}/pay` (`bookings.pay`) and `POST /bookings/{booking}/fail` (`bookings.fail`) inside `['auth', 'role:customer']`.
-- **Controller (`app/Http/Controllers/BookingController.php`):** Added `pay()` (`confirmed`/`paid`, currently redirecting temporarily to `customer.dashboard`) and `fail()` (`cancelled`/`failed`, redirecting to `bookings.seats`). Both use `DB::transaction()`, `lockForUpdate()`, ownership checks before and after locking, `pending`/`pending` check (`404` otherwise), and server-side `expires_at` check (`expired`/`pending` if missing or past).
-- **View (`resources/views/customer/bookings/payment.blade.php`):** Added **Pay Now (Demo Success)** and **Simulate Payment Failure** forms with `@csrf`; updated instruction step 4 to `"Choose a demo payment result below."`.
-- **Remaining to finish & verify:**
-  - [ ] Display `session('success')` on `customer/dashboard.blade.php` (currently not rendered, so `pay()`'s flash message is invisible).
-  - [ ] Display `session('error')` on `customer/bookings/seats.blade.php` (currently not rendered, so `fail()` / expired redirects' flash message is invisible).
-  - [ ] Disable/hide both payment buttons in `payment.blade.php` JS when expiration occurs and on submit (prevent double-click / simultaneous pay + fail requests).
-  - [ ] Add automated feature tests in `tests/Feature/BookingTest.php` for `bookings.pay` and `bookings.fail` (**0** tests exist yet).
-  - [ ] Perform live browser testing for both buttons.
+#### 1. Demo Payment Success & Failure (Superseded — Now Completed)
+- All items from this initial WIP checkpoint (`session('success')` on `customer/dashboard.blade.php`, `session('error')` on `customer/bookings/seats.blade.php`, disabling buttons on expiration/submit, `BookingTest.php` tests, and live Chrome testing) were completed and verified — see **Demo Payment Success & Failure Completed** below.
 
 #### 2. Digital Ticket / QR Database & Package Prep (Prep Only — Feature Not Implemented)
 - **Migration (`database/migrations/2027_01_01_160630_add_ticket_fields_to_bookings_table.php`, untracked):** Adds nullable unique `qr_token` (`string`) and nullable `collected_at` (`timestamp`) to `bookings`. *(MySQL `php artisan migrate:status` could **not** be verified inside the sandbox — `127.0.0.1:3306` returned `Operation not permitted`.)*
@@ -660,7 +652,7 @@
 
 ### Demo Payment Success & Failure Completed (January 1, 2027)
 
-- **Status:** **COMPLETED & VERIFIED** (local working tree ready to commit after review).
+- **Status:** **COMPLETED & VERIFIED** (committed & pushed).
 - **Implemented functionality:**
   - [x] Demo payment page with static ABA KHQR image (`asset('storage/payment/aba-khqr.JPG')`), movie poster + `🎬` fallback, countdown, and disclaimer.
   - [x] **Pay Now (Demo Success)** (`POST /bookings/{booking}/pay`, `bookings.pay`) → updates `booking_status = confirmed`, `payment_status = paid`.

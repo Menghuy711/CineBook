@@ -399,7 +399,7 @@ Approved prices:
 
 ## 9. Booking Process
 
-The agreed customer booking process (steps 1–5 implemented as foundation on December 31, 2026; steps 6–11 demo payment, countdown, expiration handling, and receipt **not yet implemented**):
+The agreed customer booking process (steps 1–8, 10, and 11 are **completed and tested** as of January 1, 2027; step 9's **Digital Ticket & unique QR code** page is **not yet implemented** — successful demo payments currently redirect temporarily to `customer.dashboard`):
 
 1. Customer selects a movie.
 2. Customer selects a cinema and showtime.
@@ -459,7 +459,7 @@ The payment page must clearly communicate:
 - No PDF ticket/receipt generation (Digital Ticket is displayed on the website only).
 - No physical e-ticket machine, physical QR scanner, or printer integration.
 
-### Temporary Seat Reservation & Expiration Rules (Approved December 30, 2026 — Not Yet Implemented)
+### Temporary Seat Reservation & Expiration Rules (Approved December 30, 2026 — Implemented & Tested)
 
 - **10-minute reservation hold:** Creating a `pending` booking temporarily reserves the selected seats for 10 minutes.
 - **Database field:** Store the server-calculated expiration timestamp in `bookings.expires_at`.
